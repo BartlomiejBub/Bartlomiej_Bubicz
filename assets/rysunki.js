@@ -75,20 +75,22 @@ export function svgWykresu(opis) {
   czesci.push(`<path class="os" d="M${M} ${r(osX)}H${W - M}M${r(osY)} ${H - M}V${M}"/>`);
   czesci.push(`<path class="os" d="M${W - M - 6} ${r(osX - 3.5)}L${W - M} ${r(osX)}L${W - M - 6} ${r(osX + 3.5)}M${r(osY - 3.5)} ${M + 6}L${r(osY)} ${M}L${r(osY + 3.5)} ${M + 6}"/>`);
   czesci.push(`<text class="tm" x="${W - M - 2}" y="${r(osX - 6)}" text-anchor="end">${esc(opis.osie?.[0] ?? "x")}</text><text class="tm" x="${r(osY + 6)}" y="${M + 10}">${esc(opis.osie?.[1] ?? "y")}</text>`);
-  // liczby przy osiach (co druga, gdy gęsto); gdy oś leży przy brzegu rysunku, liczby stoją po jej wewnętrznej stronie
+  // liczby przy osiach (co druga, gdy gęsto); gdy oś leży przy brzegu rysunku, liczby stoją po jej wewnętrznej stronie.
+  // Wstawiamy je na końcu (w to samo miejsce rysunku), bo liczbę przykrytą podpisem punktu albo funkcji pomijamy.
   const coIle = (k, zakres, dlugosc) => Math.max(1, Math.ceil(28 / ((k / zakres) * dlugosc)));
   const nx = coIle(kx, x1 - x0, W), ny = coIle(ky, y1 - y0, H);
+  const liczby = [], miejsceLiczb = czesci.push("") - 1;
   for (let i = Math.ceil(x0 / kx); i * kx <= x1 + 1e-9; i++) {
     if (i === 0 || i % nx) continue;
     const p = sx(i * kx);
     if (p < M + 10 || p > W - M - 14) continue;
-    czesci.push(`<text class="tm" x="${r(p)}" y="${r(osX > H - M - 15 ? osX - 5 : osX + 13)}" text-anchor="middle">${esc(pi ? podpisPi(i) : formatuj(i * kx, 6))}</text>`);
+    liczby.push({ x: p, y: osX > H - M - 15 ? osX - 5 : osX + 13, kotwica: "middle", tekst: pi ? podpisPi(i) : formatuj(i * kx, 6) });
   }
   for (let i = Math.ceil(y0 / ky); i * ky <= y1 + 1e-9; i++) {
     if (i === 0 || i % ny) continue;
     const p = sy(i * ky);
     if (p < M + 14 || p > H - M - 6) continue;
-    czesci.push(`<text class="tm" x="${r(osY < M + 30 ? osY + 5 : osY - 4)}" y="${r(p + 4)}" text-anchor="${osY < M + 30 ? "start" : "end"}">${esc(formatuj(i * ky, 6))}</text>`);
+    liczby.push({ x: osY < M + 30 ? osY + 5 : osY - 4, y: p + 4, kotwica: osY < M + 30 ? "start" : "end", tekst: formatuj(i * ky, 6) });
   }
   // proste (asymptoty, oś symetrii)
   for (const p of opis.proste ?? []) {
@@ -136,8 +138,11 @@ export function svgWykresu(opis) {
   for (const k of krzywe) czesci.push(`<path class="wykres" stroke="${k.kolor}" d="${k.d}"/>`);
   // podpis funkcji: wolne miejsce przy końcu krzywej, a gdy go nie ma – przy innym jej punkcie (bez nachodzenia na krzywe i podpisy)
   const wszystkie = krzywe.flatMap((k) => k.slad);
+  // nazwa osi OX (przy jej prawym końcu) – podpis funkcji nie może jej dotykać, bo „(½)ˣ x” czyta się jak iloczyn
+  const nazwyOsi = [[W - M - 2 - 6 * (opis.osie?.[0] ?? "x").length, osX - 14, W - M - 2, osX - 5]];
   const koliduje = (pr) => {
     if (pr[0] < M || pr[2] > W - M || pr[1] < M || pr[3] > H - M) return true;
+    if (nazwyOsi.some((z) => pr[0] < z[2] + 3 && pr[2] > z[0] - 3 && pr[1] < z[3] + 1 && pr[3] > z[1] - 1)) return true;
     if (zajete.some((z) => pr[0] < z[2] + 2 && pr[2] > z[0] - 2 && pr[1] < z[3] + 1 && pr[3] > z[1] - 1)) return true;
     return wszystkie.some(([x, y]) => x > pr[0] - 2 && x < pr[2] + 2 && y > pr[1] - 2 && y < pr[3] + 2);
   };
@@ -154,6 +159,11 @@ export function svgWykresu(opis) {
     zajete.push(prostokat(...miejsce.slice(0, 2), f.podpis, miejsce[2]));
     czesci.push(`<text class="t" fill="${kolor}" x="${r(miejsce[0])}" y="${r(miejsce[1])}" text-anchor="${miejsce[2]}">${esc(f.podpis)}</text>`);
   }
+  // liczby przy osiach bez tych, które przykrywa albo dotyka podpis (mała czcionka: ok. 6 px na znak, odstęp 3 px)
+  czesci[miejsceLiczb] = liczby.filter(({ x, y, kotwica, tekst }) => {
+    const w = 6 * tekst.length, lewo = kotwica === "start" ? x : kotwica === "end" ? x - w : x - w / 2;
+    return !zajete.some((z) => lewo < z[2] + 3 && lewo + w > z[0] - 3 && y - 8 < z[3] && y + 1 > z[1]);
+  }).map(({ x, y, kotwica, tekst }) => `<text class="tm" x="${r(x)}" y="${r(y)}" text-anchor="${kotwica}">${esc(tekst)}</text>`).join("");
   // punkty
   (opis.punkty ?? []).forEach((p, i) => {
     czesci.push(`<circle class="k" cx="${r(sx(p.x))}" cy="${r(sy(p.y))}" r="3.5"/>`);
