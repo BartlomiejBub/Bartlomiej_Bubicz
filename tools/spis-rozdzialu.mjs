@@ -1,7 +1,7 @@
 // Spis rozdziału „Do szkoły” z numerami linii – żeby nie czytać całego pliku, tylko potrzebne fragmenty.
 //   node tools/spis-rozdzialu.mjs lo4-statystyka        (id rozdziału z assets/szkola.js)
 //   node tools/spis-rozdzialu.mjs klasy/lo4/statystyka.js
-// Wypisuje tematy (zakres linii), karty ściągi, zadania (nr, typ, początek treści) i generatory, każde z numerem linii.
+// Wypisuje tematy (zakres linii), karty ściągi, zadania i zadania otwarte (nr, typ, początek treści) i generatory, każde z numerem linii.
 // Numery linii zmieniają się po każdej edycji – wtedy uruchom spis jeszcze raz albo szukaj po nazwie/nr.
 import { readFileSync } from "node:fs";
 import { KLASY } from "../assets/szkola.js";
@@ -32,7 +32,7 @@ const starty = [];
 let poz = 0;
 for (const t of N.tematy) { const i = znajdz("nazwa", t.nazwa, poz); starty.push(i); if (i >= 0) poz = i + 1; }
 console.log(`${arg} – assets/${plik}, ${linie.length} linii, tematów ${N.tematy.length}`);
-const ile = { karty: 0, zadania: 0, zamkniete: 0, generatory: 0, wykresy: 0, rysunki: 0 };
+const ile = { karty: 0, zadania: 0, zamkniete: 0, otwarte: 0, generatory: 0, wykresy: 0, rysunki: 0 };
 N.tematy.forEach((t, k) => {
   const od = starty[k], doo = (starty.slice(k + 1).find((x) => x >= 0) ?? linie.length) - 1;
   console.log(`\nTEMAT ${k + 1} „${t.nazwa}” (linie ${od + 1}–${doo + 1})`);
@@ -43,10 +43,10 @@ N.tematy.forEach((t, k) => {
     console.log(`  karta ${L(i)} „${w.nazwa}”${w.wykres ? " [wykres]" : ""}${w.rysunek ? " [rysunek]" : ""}${/poza wymaganiami/.test(JSON.stringify(w)) ? " [poza podstawą]" : ""}`);
   }
   p = Math.max(od, 0);
-  for (const z of t.zadania ?? []) {
+  for (const z of [...(t.zadania ?? []), ...(t.otwarte ?? []).map((o) => ({ ...o, otwarte: true }))]) {
     const i = znajdz("nr", z.nr, p); if (i >= 0) p = i + 1;
-    ile.zadania++; if (z.opcje) ile.zamkniete++;
-    const typ = z.opcje ? `zamkn., poprawna ${"ABCDEFGH"[z.poprawna] ?? "?"}` : "otwarte";
+    ile.zadania++; if (z.opcje) ile.zamkniete++; if (z.otwarte) ile.otwarte++;
+    const typ = z.opcje ? `zamkn., poprawna ${"ABCDEFGH"[z.poprawna] ?? "?"}` : z.otwarte ? `otwarte${z.punkty ? `, ${z.punkty} pkt` : ""}` : "P/F albo inne";
     console.log(`  zad. ${L(i)} nr ${z.nr} [${typ}${z.rysunek ? ", rysunek" : ""}${/poza wymaganiami/.test(z.tresc ?? "") ? ", poza podstawą" : ""}] ${krotko(z.tresc)}`);
   }
   p = Math.max(od, 0);
@@ -56,4 +56,4 @@ N.tematy.forEach((t, k) => {
     console.log(`  gen. ${L(i)} ${g.id} „${g.nazwa}”`);
   }
 });
-console.log(`\nRazem: kart ${ile.karty} (wykresy ${ile.wykresy}, rysunki ${ile.rysunki}), zadań ${ile.zadania} (zamkniętych ${ile.zamkniete}), generatorów ${ile.generatory}`);
+console.log(`\nRazem: kart ${ile.karty} (wykresy ${ile.wykresy}, rysunki ${ile.rysunki}), zadań ${ile.zadania} (zamkniętych ${ile.zamkniete}, otwartych ${ile.otwarte}), generatorów ${ile.generatory}`);

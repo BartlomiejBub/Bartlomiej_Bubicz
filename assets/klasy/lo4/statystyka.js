@@ -1,6 +1,6 @@
 // Klasa 4 (liceum i technikum) · rozdział 2 „Statystyka. Rachunek prawdopodobieństwa” – Matematyka 4, zakres podstawowy (Pazdro).
 // Własne materiały rozdziału: ściąga, zadania i generatory dla tej klasy (nic nie jest współdzielone z innymi rozdziałami).
-// Bez rysunków: dane podane w tabelach opisanych tekstem albo listą liczb, drzewka opisane słowami.
+// Rysunki (pole `rysunek`) tylko na kartach: diagram kołowy i słupkowy, drzewka, diagramy Venna, tabela wyników dwóch kostek; w zadaniach dane są opisane tekstem.
 // Zgodnie z podstawą programową 2024: bez odchylenia standardowego, skali centylowej i wartości oczekiwanej;
 // kombinatoryka bez wzorów na kombinacje i symbolu Newtona (wszystko regułą mnożenia); bez prawdopodobieństwa warunkowego.
 import { Q, q } from "../../generatory/wspolne.js";
@@ -70,11 +70,11 @@ const kwadrat = (x) => Number.isInteger(Math.sqrt(x));
 
 /** Kolory kul: mianownik liczby pojedynczej i dopełniacz liczby mnogiej („białych jest 5”). */
 const KOLORY = [
-  { sg: "biała", gen: "białych" },
-  { sg: "czerwona", gen: "czerwonych" },
-  { sg: "zielona", gen: "zielonych" },
-  { sg: "niebieska", gen: "niebieskich" },
-  { sg: "żółta", gen: "żółtych" },
+  { sg: "biała", gen: "białych", bie: "białą", mn: "białe" },
+  { sg: "czerwona", gen: "czerwonych", bie: "czerwoną", mn: "czerwone" },
+  { sg: "zielona", gen: "zielonych", bie: "zieloną", mn: "zielone" },
+  { sg: "niebieska", gen: "niebieskich", bie: "niebieską", mn: "niebieskie" },
+  { sg: "żółta", gen: "żółtych", bie: "żółtą", mn: "żółte" },
 ];
 
 const KONTEKSTY = [
@@ -121,8 +121,18 @@ export default {
           slownie: "Dane zapisujemy w tabeli: obok każdej wartości piszemy, ile razy wystąpiła (to jej liczność). Na diagramie słupkowym wysokość słupka to liczność, a na kołowym kąt wycinka jest proporcjonalny do liczności – całe koło to wszystkie dane.",
           tex: "\\alpha=\\frac{n_i}{n}\\cdot360^\\circ\\qquad p=\\frac{n_i}{n}\\cdot100\\%",
           litery: "$n_i$ – liczność jednej wartości, $n$ – liczba wszystkich danych, $\\alpha$ – kąt wycinka, $p$ – jaki procent danych.",
-          przyklad: "Wśród $40$ uczniów $10$ jeździ do szkoły rowerem. Kąt wycinka: $\\frac{10}{40}\\cdot360^\\circ=90^\\circ$, czyli $25\\%$ uczniów.",
+          przyklad: "Wśród $40$ uczniów $10$ jeździ do szkoły rowerem. Kąt wycinka: $\\frac{10}{40}\\cdot360^\\circ=90^\\circ$, czyli $25\\%$ uczniów. Na rysunku: autobus $15$ osób ($135^\\circ$), rower $10$ ($90^\\circ$), pieszo $10$ ($90^\\circ$), samochód $5$ ($45^\\circ$). Razem $40$ osób i $360^\\circ$.",
           uwaga: "Sprawdź, czy liczności dają razem $n$, a kąty wszystkich wycinków razem $360^\\circ$.",
+          rysunek: `<svg viewBox="0 0 300 180"><line class="l" x1="150" y1="90" x2="150" y2="35"/><path class="l" d="M150 90L150 35A55 55 0 0 1 188.89 128.89Z"/><text class="tm" x="210.05" y="69.13">autobus 135°</text><line class="l" x1="150" y1="90" x2="188.89" y2="128.89"/><path class="w" d="M150 90L188.89 128.89A55 55 0 0 1 111.11 128.89Z"/><path class="a" d="M150 90L188.89 128.89A55 55 0 0 1 111.11 128.89Z"/><text class="tm" x="150" y="163" text-anchor="middle">rower 90°</text><line class="l" x1="150" y1="90" x2="111.11" y2="128.89"/><path class="l" d="M150 90L111.11 128.89A55 55 0 0 1 111.11 51.11Z"/><text class="tm" x="85" y="94" text-anchor="end">pieszo 90°</text><line class="l" x1="150" y1="90" x2="111.11" y2="51.11"/><path class="l" d="M150 90L111.11 51.11A55 55 0 0 1 150 35Z"/><text class="tm" x="125.13" y="33.95" text-anchor="end">samochód 45°</text></svg>`,
+        },
+        {
+          nazwa: "Odczyt danych z diagramu słupkowego",
+          slownie: "Wysokość słupka to liczność danej wartości, czyli to, ile razy ta wartość wystąpiła. Żeby poznać liczbę wszystkich danych, dodaj wysokości wszystkich słupków. Najwyższy słupek wskazuje wartość, która występuje najczęściej.",
+          tex: "n=n_1+n_2+\\ldots+n_k",
+          litery: "$n_i$ – wysokość słupka (liczność wartości), $n$ – liczba wszystkich danych.",
+          przyklad: "Na rysunku oceny $2, 3, 4, 5, 6$ mają słupki o wysokościach $2, 4, 7, 5, 2$. Uczniów jest $2+4+7+5+2=20$. Najwyższy słupek ma ocena $4$. Średnia ocen: $\\frac{2\\cdot2+3\\cdot4+4\\cdot7+5\\cdot5+6\\cdot2}{20}=\\frac{81}{20}=4{,}05$.",
+          uwaga: "Wysokość słupka to liczba uczniów, a nie ocena. Nie dodawaj ocen $2+3+4+5+6$, żeby policzyć uczniów.",
+          rysunek: `<svg viewBox="0 0 300 190"><line class="l" x1="50" y1="150" x2="290" y2="150"/><line class="l" x1="50" y1="150" x2="50" y2="30"/><line class="l" x1="46" y1="150" x2="50" y2="150"/><text class="tm" x="42" y="154" text-anchor="end">0</text><line class="l" x1="46" y1="118" x2="50" y2="118"/><text class="tm" x="42" y="122" text-anchor="end">2</text><line class="l" x1="46" y1="86" x2="50" y2="86"/><text class="tm" x="42" y="90" text-anchor="end">4</text><line class="l" x1="46" y1="54" x2="50" y2="54"/><text class="tm" x="42" y="58" text-anchor="end">6</text><rect class="w2" x="64" y="118" width="30" height="32"/><line class="l" x1="64" y1="150" x2="64" y2="118"/><line class="l" x1="64" y1="118" x2="94" y2="118"/><line class="l" x1="94" y1="118" x2="94" y2="150"/><text class="tm" x="79" y="113" text-anchor="middle">2</text><text class="tm" x="79" y="164" text-anchor="middle">2</text><rect class="w2" x="112" y="86" width="30" height="64"/><line class="l" x1="112" y1="150" x2="112" y2="86"/><line class="l" x1="112" y1="86" x2="142" y2="86"/><line class="l" x1="142" y1="86" x2="142" y2="150"/><text class="tm" x="127" y="81" text-anchor="middle">4</text><text class="tm" x="127" y="164" text-anchor="middle">3</text><rect class="w" x="160" y="38" width="30" height="112"/><line class="l" x1="160" y1="150" x2="160" y2="38"/><line class="l" x1="160" y1="38" x2="190" y2="38"/><line class="l" x1="190" y1="38" x2="190" y2="150"/><text class="ta" x="175" y="33" text-anchor="middle">7</text><text class="tm" x="175" y="164" text-anchor="middle">4</text><rect class="w2" x="208" y="70" width="30" height="80"/><line class="l" x1="208" y1="150" x2="208" y2="70"/><line class="l" x1="208" y1="70" x2="238" y2="70"/><line class="l" x1="238" y1="70" x2="238" y2="150"/><text class="tm" x="223" y="65" text-anchor="middle">5</text><text class="tm" x="223" y="164" text-anchor="middle">5</text><rect class="w2" x="256" y="118" width="30" height="32"/><line class="l" x1="256" y1="150" x2="256" y2="118"/><line class="l" x1="256" y1="118" x2="286" y2="118"/><line class="l" x1="286" y1="118" x2="286" y2="150"/><text class="tm" x="271" y="113" text-anchor="middle">2</text><text class="tm" x="271" y="164" text-anchor="middle">6</text><text class="tm" x="170" y="178" text-anchor="middle">ocena</text><text class="tm" x="54" y="20">liczba uczniów</text></svg>`,
         },
         {
           nazwa: "Średnia arytmetyczna",
@@ -182,6 +192,12 @@ export default {
         },
         {
           nr: "5",
+          tresc: "Na diagramie kołowym wycinek odpowiadający jednej odpowiedzi ma kąt $72^\\circ$. Jaką część wszystkich badanych stanowi ta odpowiedź (w procentach)? **Wybierz właściwą odpowiedź.**",
+          opcje: ["$20\\%$", "$72\\%$", "$36\\%$", "$5\\%$"],
+          poprawna: 0,
+        },
+        {
+          nr: "6",
           tresc: "**Dla każdego zdania wybierz P, jeśli jest prawdziwe, albo F, jeśli jest fałszywe.**",
           czesci: [
             { tekst: "Jeśli każdą z danych zwiększymy o $3$, to średnia arytmetyczna też zwiększy się o $3$.", litery: "PF", poprawna: 0 },
@@ -192,16 +208,22 @@ export default {
       ],
       otwarte: [
         {
-          nr: "6",
+          nr: "7",
           punkty: 2,
           tresc: "W klasie zapytano uczniów o liczbę rodzeństwa. Wyniki (liczba rodzeństwa – liczba uczniów): $0$ – $4$, $1$ – $8$, $2$ – $6$, $3$ – $2$. Oblicz średnią liczbę rodzeństwa przypadającą na jednego ucznia oraz jaki procent uczniów ma dokładnie jedno rodzeństwo. **Zapisz obliczenia.**",
           rozwiazanie: "Liczba uczniów: $n=4+8+6+2=20$.\n\nSuma liczb rodzeństwa: $0\\cdot4+1\\cdot8+2\\cdot6+3\\cdot2=0+8+12+6=26$.\n\nŚrednia: $\\bar{x}=\\frac{26}{20}=1{,}3$.\n\nDokładnie jedno rodzeństwo ma $8$ uczniów, czyli $\\frac{8}{20}\\cdot100\\%=40\\%$.\n\nOdpowiedź: Średnio jest $1{,}3$ rodzeństwa na ucznia, a jedno rodzeństwo ma $40\\%$ uczniów.",
         },
         {
-          nr: "7",
+          nr: "8",
           punkty: 2,
           tresc: "Ocena końcowa z matematyki jest średnią ważoną: ocena ze sprawdzianu ma wagę $3$, z kartkówki wagę $2$, a z aktywności wagę $1$. Olek dostał ze sprawdzianu $4$, z kartkówki $5$, a z aktywności $6$. Oblicz jego średnią ważoną i rozstrzygnij, czy jest ona co najmniej równa $4{,}5$. **Zapisz obliczenia.**",
           rozwiazanie: "Licznik: $4\\cdot3+5\\cdot2+6\\cdot1=12+10+6=28$.\n\nMianownik (suma wag): $3+2+1=6$.\n\nŚrednia ważona: $\\frac{28}{6}=\\frac{14}{3}=4\\frac{2}{3}$.\n\nPorównanie: $\\frac{28}{6}>\\frac{27}{6}=4{,}5$.\n\nOdpowiedź: Średnia ważona Olka to $4\\frac{2}{3}$, więc jest większa niż $4{,}5$.",
+        },
+        {
+          nr: "9",
+          punkty: 2,
+          tresc: "Marta ma z matematyki cztery oceny: $3, 4, 5, 4$. Oblicz ich średnią. Jaką ocenę musi dostać z piątego sprawdzianu, żeby średnia wszystkich pięciu ocen była równa $4{,}2$? **Zapisz obliczenia.**",
+          rozwiazanie: "Suma czterech ocen: $3+4+5+4=16$. Średnia: $\\frac{16}{4}=4$.\n\nŚrednia pięciu ocen ma być równa $4{,}2$, więc suma pięciu ocen to $5\\cdot4{,}2=21$.\n\nPiąta ocena: $21-16=5$.\n\nOdpowiedź: Średnia czterech ocen to $4$. Marta musi dostać ocenę $5$.",
         },
       ],
       generatory: [
@@ -323,8 +345,15 @@ export default {
           nazwa: "Moda (dominanta)",
           slownie: "Moda to wartość, która występuje najczęściej. Jeśli kilka wartości ma tę samą największą liczność, moda jest kilka. Gdy wszystkie wartości występują tyle samo razy (np. wszystkie są różne), moda nie istnieje.",
           litery: "Moda to wartość (nie jej liczność).",
-          przyklad: "Dane: $2, 3, 3, 5, 3, 2$. Wartość $3$ występuje $3$ razy, $2$ występuje $2$ razy, $5$ raz. Moda to $3$. W danych $4, 4, 7, 7, 9$ są dwie mody: $4$ i $7$. W danych $1, 2, 3$ mody nie ma.",
-          uwaga: "Moda to wartość, która się powtarza najczęściej (tu $3$), a nie liczba jej wystąpień (tu $3$ razy).",
+          przyklad: "Dane: $2, 3, 3, 5, 3, 3, 2$. Wartość $3$ występuje $4$ razy, $2$ występuje $2$ razy, $5$ raz. Moda to $3$. W danych $4, 4, 7, 7, 9$ są dwie mody: $4$ i $7$. W danych $1, 2, 3$ mody nie ma.",
+          uwaga: "Moda to wartość, która występuje najczęściej (tu $3$), a nie liczba jej wystąpień (tu $4$ razy).",
+        },
+        {
+          nazwa: "Mediana i moda z tabeli liczności",
+          slownie: "Najpierw dodaj liczności, żeby poznać liczbę danych $n$. Potem w myślach wypisz dane rosnąco: najpierw wszystkie najmniejsze wartości (tyle razy, ile wynosi ich liczność), potem następne. Wskaż środkową (albo dwie środkowe) i policz medianę. Moda to wartość z największą licznością.",
+          litery: "Moda to wartość, a nie jej liczność.",
+          przyklad: "Wynik kartkówki – liczność: $3$ – $2$, $4$ – $5$, $5$ – $4$, $6$ – $3$. Danych jest $2+5+4+3=14$ (parzyście wiele), więc mediana to średnia $7.$ i $8.$ danej. Dane rosnąco: $3, 3$ (miejsca $1.$–$2.$), $4, 4, 4, 4, 4$ (miejsca $3.$–$7.$), $5, 5, 5, 5$ (miejsca $8.$–$11.$), $6, 6, 6$. Siódma dana to $4$, ósma to $5$, więc $\\text{Me}=\\frac{4+5}{2}=4{,}5$. Największa liczność ($5$) jest przy wyniku $4$, więc moda to $4$.",
+          uwaga: "Moda to $4$ (wartość), a nie $5$ (liczność). Mediany nie bierz z kolumny liczności ani z kolumny wartości „na oko”.",
         },
         {
           nazwa: "Mediana a średnia",
@@ -340,25 +369,31 @@ export default {
       ],
       zadania: [
         {
-          nr: "8",
+          nr: "10",
           tresc: "Jaka jest mediana liczb $9, 3, 7, 1, 4$? **Wybierz właściwą odpowiedź.**",
           opcje: ["$7$", "$4{,}8$", "$4$", "$3{,}5$"],
           poprawna: 2,
         },
         {
-          nr: "9",
+          nr: "11",
           tresc: "Wyniki skoku w dal (w metrach) sześciu zawodników to: $6, 3, 9, 4, 5, 4$. Jaka jest mediana tych wyników? **Wybierz właściwą odpowiedź.**",
           opcje: ["$4{,}5$", "$4$", "$5$", "$5{,}5$"],
           poprawna: 0,
         },
         {
-          nr: "10",
+          nr: "12",
           tresc: "W tabeli podano rozmiary butów uczniów jednej klasy (rozmiar – liczba osób): $38$ – $4$, $39$ – $7$, $40$ – $7$, $41$ – $2$. Jaka jest moda rozmiarów butów w tej klasie? **Wybierz właściwą odpowiedź.**",
           opcje: ["$7$", "$39$ i $40$", "$40$", "$39$"],
           poprawna: 1,
         },
         {
-          nr: "11",
+          nr: "13",
+          tresc: "W tabeli podano liczbę rodzeństwa uczniów jednej klasy (liczba rodzeństwa – liczba uczniów): $0$ – $5$, $1$ – $5$, $2$ – $6$, $3$ – $4$. Jaka jest mediana liczby rodzeństwa? **Wybierz właściwą odpowiedź.**",
+          opcje: ["$1$", "$2$", "$1{,}45$", "$1{,}5$"],
+          poprawna: 3,
+        },
+        {
+          nr: "14",
           tresc: "**Dla każdego zdania wybierz P, jeśli jest prawdziwe, albo F, jeśli jest fałszywe.**",
           czesci: [
             { tekst: "Dla liczb $2, 7, 7, 9$ mediana jest równa $7$.", litery: "PF", poprawna: 0 },
@@ -367,7 +402,7 @@ export default {
           ],
         },
         {
-          nr: "12",
+          nr: "15",
           tresc: "Do zestawu liczb $2, 5, 7, 8, 8$ dopisano liczbę $100$. Jak zmieniła się mediana? **Wybierz właściwą odpowiedź.**",
           opcje: ["Nie zmieniła się.", "Wzrosła o $93$.", "Wzrosła o $1$.", "Wzrosła o $0{,}5$."],
           poprawna: 3,
@@ -375,13 +410,13 @@ export default {
       ],
       otwarte: [
         {
-          nr: "13",
+          nr: "16",
           punkty: 2,
           tresc: "Dziesięcioro uczniów zapisało, ile minut zajęło im odrobienie pracy domowej: $15, 20, 10, 25, 20, 30, 15, 20, 45, 10$. Oblicz średnią, medianę i modę tych danych. **Zapisz obliczenia.**",
           rozwiazanie: "Średnia: suma to $15+20+10+25+20+30+15+20+45+10=210$, danych jest $10$, więc $\\bar{x}=\\frac{210}{10}=21$.\n\nMediana: po uporządkowaniu mamy $10, 10, 15, 15, 20, 20, 20, 25, 30, 45$. Danych jest $10$ (parzyście wiele), środkowe to $5.$ i $6.$ liczba, czyli $20$ i $20$. $\\text{Me}=\\frac{20+20}{2}=20$.\n\nModa: liczba $20$ występuje $3$ razy, $10$ i $15$ po $2$ razy, pozostałe raz. Moda to $20$.\n\nOdpowiedź: średnia $21$ minut, mediana $20$ minut, moda $20$ minut.",
         },
         {
-          nr: "14",
+          nr: "17",
           punkty: 3,
           tresc: "Dane są trzy liczby: $4, 8, 6$. Jaką liczbę należy do nich dopisać, aby mediana czterech liczb była równa $7$? Podaj wszystkie takie liczby. **Zapisz obliczenia.**",
           rozwiazanie: "Trzy liczby po uporządkowaniu: $4, 6, 8$. Dopisaną liczbę oznaczmy $x$. Dla czterech liczb mediana to średnia dwóch środkowych liczb. Rozważamy, gdzie po uporządkowaniu stanie $x$.\n\nGdy $x\\le4$: kolejność $x, 4, 6, 8$, środkowe $4$ i $6$, mediana $5$. Nie pasuje.\n\nGdy $4<x<6$: kolejność $4, x, 6, 8$, środkowe $x$ i $6$. Z równania $\\frac{x+6}{2}=7$ mamy $x=8$, co jest sprzeczne z $x<6$. Nie pasuje.\n\nGdy $6\\le x\\le8$: kolejność $4, 6, x, 8$, środkowe $6$ i $x$. Z równania $\\frac{6+x}{2}=7$ mamy $x=8$. Pasuje: $4, 6, 8, 8$ ma medianę $\\frac{6+8}{2}=7$.\n\nGdy $x>8$: kolejność $4, 6, 8, x$, środkowe $6$ i $8$, mediana $\\frac{6+8}{2}=7$. Pasuje każde takie $x$.\n\nOdpowiedź: Mediana jest równa $7$ dla każdej dopisanej liczby większej lub równej $8$.",
@@ -466,8 +501,9 @@ export default {
           slownie: "Gdy wybór składa się z kilku kroków wykonywanych kolejno (to i to), liczby możliwości w kolejnych krokach mnożymy.",
           tex: "n_1\\cdot n_2\\cdot\\ldots\\cdot n_k",
           litery: "$n_1, n_2, \\ldots$ – liczby możliwości w kolejnych krokach.",
-          przyklad: "Kod: jedna litera z $3$ liter i dwie cyfry (mogą się powtarzać). Kodów jest $3\\cdot10\\cdot10=300$.",
+          przyklad: "Zestaw: jedna z $2$ koszulek ($K_1$, $K_2$) i jedne z $3$ spodni ($S_1$, $S_2$, $S_3$). Zestawów jest $2\\cdot3=6$ (każda droga na rysunku to jeden zestaw). Kod: jedna litera z $3$ liter i dwie cyfry (mogą się powtarzać). Kodów jest $3\\cdot10\\cdot10=300$.",
           uwaga: "Jeśli czegoś nie wolno powtórzyć, w następnym kroku jest o jedną możliwość mniej.",
+          rysunek: `<svg viewBox="0 0 300 180"><line class="l" x1="20" y1="90" x2="105" y2="50"/><line class="l" x1="105" y1="50" x2="190" y2="20"/><line class="l" x1="105" y1="50" x2="190" y2="50"/><line class="l" x1="105" y1="50" x2="190" y2="80"/><line class="l" x1="20" y1="90" x2="105" y2="130"/><line class="l" x1="105" y1="130" x2="190" y2="100"/><line class="l" x1="105" y1="130" x2="190" y2="130"/><line class="l" x1="105" y1="130" x2="190" y2="160"/><circle class="k" cx="20" cy="90" r="3"/><circle class="k" cx="105" cy="50" r="3"/><text class="t" x="101" y="39" text-anchor="middle">K₁</text><circle class="k" cx="190" cy="20" r="3"/><text class="t" x="198" y="24">K₁S₁</text><circle class="k" cx="190" cy="50" r="3"/><text class="t" x="198" y="54">K₁S₂</text><circle class="k" cx="190" cy="80" r="3"/><text class="t" x="198" y="84">K₁S₃</text><circle class="k" cx="105" cy="130" r="3"/><text class="t" x="101" y="151" text-anchor="middle">K₂</text><circle class="k" cx="190" cy="100" r="3"/><text class="t" x="198" y="104">K₂S₁</text><circle class="k" cx="190" cy="130" r="3"/><text class="t" x="198" y="134">K₂S₂</text><circle class="k" cx="190" cy="160" r="3"/><text class="t" x="198" y="164">K₂S₃</text><text class="ta" x="240" y="100">2·3=6</text><text class="tm" x="240" y="114">dróg</text></svg>`,
         },
         {
           nazwa: "Reguła dodawania",
@@ -509,31 +545,37 @@ export default {
       ],
       zadania: [
         {
-          nr: "15",
+          nr: "18",
           tresc: "Z cyfr $1, 2, 3, 4, 5$ tworzymy liczby trzycyfrowe o różnych cyfrach. Ile jest takich liczb? **Wybierz właściwą odpowiedź.**",
           opcje: ["$15$", "$125$", "$60$", "$10$"],
           poprawna: 2,
         },
         {
-          nr: "16",
+          nr: "19",
           tresc: "W bibliotece jest $7$ różnych powieści historycznych i $5$ różnych powieści fantasy. Na ile sposobów można wybrać jedną powieść do wypożyczenia? **Wybierz właściwą odpowiedź.**",
           opcje: ["$35$", "$12$", "$2$", "$7$"],
           poprawna: 1,
         },
         {
-          nr: "17",
+          nr: "20",
           tresc: "Na półce stoi w jednym rzędzie $5$ różnych książek. Na ile sposobów można je ustawić? **Wybierz właściwą odpowiedź.**",
           opcje: ["$24$", "$25$", "$5$", "$120$"],
           poprawna: 3,
         },
         {
-          nr: "18",
+          nr: "21",
           tresc: "W turnieju szachowym gra $6$ zawodników, każdy z każdym dokładnie jedną partię. Ile partii zostanie rozegranych? **Wybierz właściwą odpowiedź.**",
           opcje: ["$15$", "$30$", "$36$", "$21$"],
           poprawna: 0,
         },
         {
-          nr: "19",
+          nr: "22",
+          tresc: "Z cyfr $0, 1, 2, 3$ tworzymy liczby trzycyfrowe. Cyfry mogą się powtarzać. Ile jest takich liczb? **Wybierz właściwą odpowiedź.**",
+          opcje: ["$27$", "$64$", "$48$", "$36$"],
+          poprawna: 2,
+        },
+        {
+          nr: "23",
           tresc: "**Dla każdego zdania wybierz P, jeśli jest prawdziwe, albo F, jeśli jest fałszywe.**",
           czesci: [
             { tekst: "Liczb trzycyfrowych podzielnych przez $5$ jest $180$.", litery: "PF", poprawna: 0 },
@@ -544,13 +586,13 @@ export default {
       ],
       otwarte: [
         {
-          nr: "20",
+          nr: "24",
           punkty: 3,
           tresc: "Z cyfr $0, 1, 2, 3, 4$ tworzymy liczby trzycyfrowe o różnych cyfrach. a) Ile jest wszystkich takich liczb? b) Ile z nich jest parzystych? **Zapisz obliczenia.**",
           rozwiazanie: "a) Cyfrą setek nie może być $0$: $4$ możliwości. Cyfrę dziesiątek wybieramy spośród $4$ pozostałych cyfr (może być $0$): $4$ możliwości. Cyfrę jedności spośród $3$ pozostałych: $3$ możliwości. Liczb jest $4\\cdot4\\cdot3=48$.\n\nb) Liczba jest parzysta, gdy kończy się cyfrą $0$, $2$ albo $4$. Rozważamy przypadki.\n\nOstatnia cyfra $0$: cyfra setek na $4$ sposoby, dziesiątek na $3$ sposoby, razem $4\\cdot3=12$.\n\nOstatnia cyfra $2$ albo $4$ (dwie możliwości): cyfra setek nie jest $0$ ani cyfrą jedności, więc $3$ możliwości; cyfra dziesiątek spośród $3$ pozostałych: $3$ możliwości. Razem $2\\cdot3\\cdot3=18$.\n\nPrzypadki się wykluczają, więc dodajemy: $12+18=30$.\n\nOdpowiedź: a) $48$ liczb, b) $30$ liczb parzystych.",
         },
         {
-          nr: "21",
+          nr: "25",
           punkty: 3,
           tresc: "Do konkursu zgłosiło się $5$ chłopców i $4$ dziewczęta. Na ile sposobów można wybrać dwie osoby (kolejność nie ma znaczenia): a) dowolne, b) chłopca i dziewczynę, c) dwie osoby tej samej płci? **Zapisz obliczenia.**",
           rozwiazanie: "a) Wszystkich osób jest $9$. Kolejno: $9\\cdot8=72$, a każda para liczy się dwa razy, więc par jest $\\frac{72}{2}=36$.\n\nb) Chłopca wybieramy na $5$ sposobów, dziewczynę na $4$: $5\\cdot4=20$ (tu kolejność jest narzucona: chłopiec, dziewczyna).\n\nc) Dwóch chłopców: $\\frac{5\\cdot4}{2}=10$. Dwie dziewczyny: $\\frac{4\\cdot3}{2}=6$. Przypadki się wykluczają, więc $10+6=16$.\n\nSprawdzenie: $20+16=36$, czyli tyle, ile w punkcie a).\n\nOdpowiedź: a) $36$, b) $20$, c) $16$ sposobów.",
@@ -663,6 +705,52 @@ export default {
             );
           },
         },
+        {
+          id: "liczby-z-zerem",
+          nazwa: "Liczby z cyfr, wśród których jest zero",
+          opis: "Liczby trzycyfrowe z cyfr zawierających zero (wszystkie, parzyste albo podzielne przez 5), z powtórzeniami albo bez.",
+          generuj(r) {
+            const m = r.int(4, 6);
+            const rodzaj = r.int(0, 2);
+            const powt = r.chance();
+            const cyfry = probuj(() => {
+              const c = [0, ...r.shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, m - 1).sort((x, y) => x - y)];
+              const e = c.filter((x) => x % 2 === 0).length;
+              if (rodzaj === 1 && e < 2) return null;
+              if (rodzaj === 2 && !c.includes(5)) return null;
+              return c;
+            });
+            const e = cyfry.filter((x) => x % 2 === 0).length;
+            const warunek = ["Ile jest wszystkich takich liczb?", "Ile z nich jest parzystych?", "Ile z nich jest podzielnych przez $5$?"][rodzaj];
+            const tresc = `Z cyfr $${cyfry.join(", ")}$ tworzymy liczby trzycyfrowe${powt ? " (cyfry mogą się powtarzać)" : " o różnych cyfrach"}. ${warunek}`;
+            const setki = `Cyfra setek nie może być zerem: $${m - 1}$ możliwości.`;
+            let kroki, w;
+            if (rodzaj === 0) {
+              w = powt ? (m - 1) * m * m : (m - 1) * (m - 1) * (m - 2);
+              kroki = powt
+                ? [setki, `Cyfra dziesiątek: $${m}$ możliwości, cyfra jedności: $${m}$ możliwości.`, `Mnożymy: $${m - 1}\\cdot${m}\\cdot${m}=${w}$.`]
+                : [setki, `Cyfra dziesiątek: zero już może być, ale nie ta sama cyfra co setek: $${m - 1}$ możliwości.`, `Cyfra jedności: $${m - 2}$ możliwości (dwie cyfry są już użyte).`, `Mnożymy: $${m - 1}\\cdot${m - 1}\\cdot${m - 2}=${w}$.`];
+            } else {
+              const ost = rodzaj === 1 ? e : 2;
+              const nazwaOst = rodzaj === 1 ? `parzystych cyfr jest $${e}$` : "cyfra jedności to $0$ albo $5$, czyli $2$ możliwości";
+              if (powt) {
+                w = (m - 1) * m * ost;
+                kroki = [`Zaczynamy od cyfry jedności: ${nazwaOst}.`, `Cyfra setek: $${m - 1}$ możliwości (nie zero). Cyfra dziesiątek: $${m}$ możliwości.`, `Mnożymy: $${m - 1}\\cdot${m}\\cdot${ost}=${w}$.`];
+              } else {
+                const zero = (m - 1) * (m - 2);
+                const innej = (ost - 1) * (m - 2) * (m - 2);
+                w = zero + innej;
+                kroki = [
+                  `Dwa przypadki: ${rodzaj === 1 ? "cyfra jedności to $0$ albo parzysta cyfra różna od zera" : "cyfra jedności to $0$ albo $5$"}.`,
+                  `Jedności $0$: cyfra setek $${m - 1}$ możliwości, dziesiątek $${m - 2}$ możliwości: $${m - 1}\\cdot${m - 2}=${zero}$.`,
+                  `Jedności ${rodzaj === 1 ? "parzysta, różna od zera" : "równe $5$"} ($${ost - 1}$ ${ost - 1 === 1 ? "możliwość" : "możliwości"}): setek $${m - 2}$ możliwości (nie zero i nie cyfra jedności), dziesiątek $${m - 2}$ możliwości: $${ost - 1}\\cdot${m - 2}\\cdot${m - 2}=${innej}$.`,
+                  `Przypadki się wykluczają, więc dodajemy: $${zero}+${innej}=${w}$.`,
+                ];
+              }
+            }
+            return zadanie(tresc, kroki, q(w), "Liczba liczb $=$");
+          },
+        },
       ],
     },
 
@@ -673,7 +761,7 @@ export default {
       sciaga: [
         {
           nazwa: "Doświadczenie losowe i zdarzenia",
-          slownie: "W doświadczeniu losowym znamy wszystkie możliwe wyniki, ale nie umiemy przewidzieć, który wypadnie. Zbiór wszystkich wyników to $\\Omega$. Zdarzenie to dowolny podzbiór $\\Omega$, a jego elementy sprzyjają zdarzeniu.",
+          slownie: "W doświadczeniu losowym znamy wszystkie możliwe wyniki, ale nie umiemy przewidzieć, który wypadnie. Pojedynczy wynik to zdarzenie elementarne. Zbiór wszystkich wyników to $\\Omega$. Zdarzenie to dowolny podzbiór $\\Omega$, a jego elementy sprzyjają zdarzeniu.",
           tex: "\\Omega=\\{1,2,3,4,5,6\\}\\qquad A=\\{2,4,6\\}",
           litery: "$\\Omega$ – zbiór wszystkich wyników, $A$ – zdarzenie „wypadła liczba parzysta”.",
           przyklad: "Rzut kostką: $\\Omega=\\{1,2,3,4,5,6\\}$. Zdarzenie „wypadło więcej niż $4$ oczek” to $\\{5,6\\}$.",
@@ -685,7 +773,8 @@ export default {
           tex: "A\\cup B\\qquad A\\cap B\\qquad A\\setminus B\\qquad A'=\\Omega\\setminus A",
           litery: "Zdarzenia rozłączne (wykluczające się) mają $A\\cap B=\\varnothing$.",
           przyklad: "Kostka, $A=\\{2,4,6\\}$, $B=\\{4,5,6\\}$. $A\\cup B=\\{2,4,5,6\\}$, $A\\cap B=\\{4,6\\}$, $A\\setminus B=\\{2\\}$, $A'=\\{1,3,5\\}$.",
-          uwaga: "W sumie $A\\cup B$ elementy wspólne zapisujemy tylko raz.",
+          uwaga: "W sumie $A\\cup B$ elementy wspólne zapisujemy tylko raz. Na rysunku część wspólna $A\\cap B$ jest zacieniowana.",
+          rysunek: `<svg viewBox="0 0 300 160"><line class="l" x1="20" y1="10" x2="280" y2="10"/><line class="l" x1="280" y1="10" x2="280" y2="150"/><line class="l" x1="280" y1="150" x2="20" y2="150"/><line class="l" x1="20" y1="150" x2="20" y2="10"/><path class="w" d="M150 46.46A45 45 0 0 0 150 113.54A45 45 0 0 0 150 46.46Z"/><circle class="l" cx="120" cy="80" r="45"/><circle class="l" cx="180" cy="80" r="45"/><text class="t" x="30" y="28">Ω</text><text class="t" x="95" y="34" text-anchor="middle">A</text><text class="t" x="205" y="34" text-anchor="middle">B</text><text class="tm" x="98" y="84" text-anchor="middle">2</text><text class="tm" x="150" y="74" text-anchor="middle">4</text><text class="tm" x="150" y="94" text-anchor="middle">6</text><text class="tm" x="204" y="84" text-anchor="middle">5</text><text class="tm" x="45" y="62" text-anchor="middle">1</text><text class="tm" x="45" y="120" text-anchor="middle">3</text></svg>`,
         },
         {
           nazwa: "Własności prawdopodobieństwa",
@@ -700,8 +789,9 @@ export default {
           slownie: "Dla zdarzeń rozłącznych prawdopodobieństwa dodajemy. Dla dowolnych zdarzeń odejmujemy część wspólną, żeby nie policzyć jej dwa razy.",
           tex: "P(A\\cup B)=P(A)+P(B)-P(A\\cap B)",
           litery: "Gdy $A\\cap B=\\varnothing$, to $P(A\\cap B)=0$ i wzór upraszcza się do $P(A)+P(B)$.",
-          przyklad: "$P(A)=0{,}5$, $P(B)=0{,}4$, $P(A\\cap B)=0{,}2$. Wtedy $P(A\\cup B)=0{,}5+0{,}4-0{,}2=0{,}7$.",
+          przyklad: "$P(A)=0{,}5$, $P(B)=0{,}4$, $P(A\\cap B)=0{,}2$. Wtedy $P(A\\cup B)=0{,}5+0{,}4-0{,}2=0{,}7$. Na rysunku liczby w częściach to ich prawdopodobieństwa: $0{,}3+0{,}2+0{,}2=0{,}7$, a poza kołami zostaje $0{,}3$.",
           uwaga: "Nie dodawaj prawdopodobieństw zdarzeń, które mogą zajść jednocześnie, bez odjęcia części wspólnej.",
+          rysunek: `<svg viewBox="0 0 300 160"><line class="l" x1="20" y1="10" x2="280" y2="10"/><line class="l" x1="280" y1="10" x2="280" y2="150"/><line class="l" x1="280" y1="150" x2="20" y2="150"/><line class="l" x1="20" y1="150" x2="20" y2="10"/><path class="w" d="M150 46.46A45 45 0 0 0 150 113.54A45 45 0 0 0 150 46.46Z"/><circle class="l" cx="120" cy="80" r="45"/><circle class="l" cx="180" cy="80" r="45"/><text class="t" x="30" y="28">Ω</text><text class="t" x="95" y="34" text-anchor="middle">A</text><text class="t" x="205" y="34" text-anchor="middle">B</text><text class="tm" x="98" y="84" text-anchor="middle">0,3</text><text class="tm" x="150" y="74" text-anchor="middle">0,2</text><text class="tm" x="204" y="84" text-anchor="middle">0,2</text><text class="tm" x="45" y="62" text-anchor="middle">0,3</text><text class="tm" x="45" y="120" text-anchor="middle"></text></svg>`,
         },
       ],
       jak: [
@@ -712,31 +802,37 @@ export default {
       ],
       zadania: [
         {
-          nr: "22",
+          nr: "26",
           tresc: "Rzucamy raz sześcienną kostką. Zdarzenie $A$ polega na tym, że wypadła liczba oczek większa od $4$. Który zbiór opisuje zdarzenie $A$? **Wybierz właściwą odpowiedź.**",
           opcje: ["$\\{4,5,6\\}$", "$\\{5,6\\}$", "$\\{1,2,3,4\\}$", "$\\{6\\}$"],
           poprawna: 1,
         },
         {
-          nr: "23",
+          nr: "27",
           tresc: "Zdarzenia $A$ i $B$ są rozłączne, $P(A)=0{,}3$ i $P(B)=0{,}5$. Ile wynosi $P(A\\cup B)$? **Wybierz właściwą odpowiedź.**",
           opcje: ["$0{,}15$", "$0{,}2$", "$0{,}8$", "$0{,}5$"],
           poprawna: 2,
         },
         {
-          nr: "24",
+          nr: "28",
           tresc: "Dla zdarzeń $A$ i $B$ mamy $P(A)=0{,}6$, $P(B)=0{,}5$ i $P(A\\cup B)=0{,}8$. Ile wynosi $P(A\\cap B)$? **Wybierz właściwą odpowiedź.**",
           opcje: ["$1{,}1$", "$0{,}3$", "$0{,}1$", "$0{,}2$"],
           poprawna: 1,
         },
         {
-          nr: "25",
+          nr: "29",
           tresc: "Prawdopodobieństwo, że autobus przyjedzie punktualnie, wynosi $0{,}85$. Jakie jest prawdopodobieństwo zdarzenia przeciwnego, czyli że autobus się spóźni lub przyjedzie za wcześnie? **Wybierz właściwą odpowiedź.**",
           opcje: ["$0{,}85$", "$1{,}85$", "$0{,}05$", "$0{,}15$"],
           poprawna: 3,
         },
         {
-          nr: "26",
+          nr: "30",
+          tresc: "Rzucamy raz sześcienną kostką. Zdarzenie $A$: wypadła liczba podzielna przez $3$. Zdarzenie $B$: wypadła liczba nieparzysta. Ile elementów ma zbiór $A\\cup B$? **Wybierz właściwą odpowiedź.**",
+          opcje: ["$4$", "$3$", "$5$", "$6$"],
+          poprawna: 0,
+        },
+        {
+          nr: "31",
           tresc: "**Dla każdego zdania wybierz P, jeśli jest prawdziwe, albo F, jeśli jest fałszywe.**",
           czesci: [
             { tekst: "Zdarzenia $A$ i $A'$ są zawsze rozłączne.", litery: "PF", poprawna: 0 },
@@ -747,13 +843,13 @@ export default {
       ],
       otwarte: [
         {
-          nr: "27",
+          nr: "32",
           punkty: 2,
           tresc: "Rzucamy raz sześcienną kostką. Zdarzenie $A$: wypadła liczba parzysta, zdarzenie $B$: wypadła liczba podzielna przez $3$. Wypisz elementy zbiorów $A\\cup B$, $A\\cap B$, $A\\setminus B$ i $A'$. Następnie, wiedząc, że $P(A)=\\frac{1}{2}$, $P(B)=\\frac{1}{3}$ i $P(A\\cap B)=\\frac{1}{6}$, oblicz $P(A\\cup B)$ wzorem. **Zapisz obliczenia.**",
           rozwiazanie: "$A=\\{2,4,6\\}$, $B=\\{3,6\\}$.\n\n$A\\cup B=\\{2,3,4,6\\}$, $A\\cap B=\\{6\\}$, $A\\setminus B=\\{2,4\\}$, $A'=\\{1,3,5\\}$.\n\nWzór: $P(A\\cup B)=P(A)+P(B)-P(A\\cap B)=\\frac{1}{2}+\\frac{1}{3}-\\frac{1}{6}=\\frac{3}{6}+\\frac{2}{6}-\\frac{1}{6}=\\frac{4}{6}=\\frac{2}{3}$.\n\nSprawdzenie: zbiór $A\\cup B$ ma $4$ z $6$ wyników, czyli $\\frac{4}{6}=\\frac{2}{3}$.\n\nOdpowiedź: $P(A\\cup B)=\\frac{2}{3}$.",
         },
         {
-          nr: "28",
+          nr: "33",
           punkty: 2,
           tresc: "Dla zdarzeń $A$ i $B$ mamy $P(A)=0{,}4$, $P(B)=0{,}35$ i $P(A\\cup B)=0{,}6$. Oblicz $P(A\\cap B)$ oraz prawdopodobieństwo zdarzenia polegającego na tym, że nie zajdzie ani $A$, ani $B$. **Zapisz obliczenia.**",
           rozwiazanie: "Ze wzoru $P(A\\cup B)=P(A)+P(B)-P(A\\cap B)$ mamy $P(A\\cap B)=P(A)+P(B)-P(A\\cup B)$.\n\n$P(A\\cap B)=0{,}4+0{,}35-0{,}6=0{,}15$.\n\nNie zajdzie ani $A$, ani $B$ to zdarzenie przeciwne do $A\\cup B$, czyli $(A\\cup B)'$.\n\n$P((A\\cup B)')=1-P(A\\cup B)=1-0{,}6=0{,}4$.\n\nOdpowiedź: $P(A\\cap B)=0{,}15$, a szansa, że nie zajdzie ani $A$, ani $B$, wynosi $0{,}4$.",
@@ -768,12 +864,14 @@ export default {
             const n = r.pick([8, 10, 12]);
             const t = (k) => q(k, n).tex();
             const tryb = r.int(0, 3);
+            /** Gdy w treści ułamki są skrócone, w rozwiązaniu najpierw zapisujemy je z mianownikiem $n$. */
+            const wspolny = (...ps) => (ps.some(([, k]) => t(k) !== `\\frac{${k}}{${n}}`) ? [`Zapisujemy ułamki z mianownikiem $${n}$: ${ps.map(([nazwa, k]) => `$P(${nazwa})=${t(k)}=\\frac{${k}}{${n}}$`).join(", ")}.`] : []);
             if (tryb === 3) {
               const a = r.int(1, n - 1);
               return zadanieP(
                 `Prawdopodobieństwo zdarzenia $A$ jest równe $${t(a)}$. Oblicz prawdopodobieństwo zdarzenia przeciwnego $A'$.`,
                 n - a, n,
-                [`$P(A')=1-P(A)=1-\\frac{${a}}{${n}}=\\frac{${n}}{${n}}-\\frac{${a}}{${n}}=\\frac{${n - a}}{${n}}$.`],
+                [...wspolny(["A", a]), `$P(A')=1-P(A)=1-\\frac{${a}}{${n}}=\\frac{${n}}{${n}}-\\frac{${a}}{${n}}=\\frac{${n - a}}{${n}}$.`],
               );
             }
             if (tryb === 2) {
@@ -781,7 +879,7 @@ export default {
               return zadanieP(
                 `Zdarzenia $A$ i $B$ wykluczają się, $P(A)=${t(a)}$ i $P(B)=${t(b)}$. Oblicz $P(A\\cup B)$.`,
                 a + b, n,
-                [`Zdarzenia są rozłączne, więc $P(A\\cup B)=P(A)+P(B)=\\frac{${a}}{${n}}+\\frac{${b}}{${n}}=\\frac{${a + b}}{${n}}$.`],
+                [...wspolny(["A", a], ["B", b]), `Zdarzenia są rozłączne, więc $P(A\\cup B)=P(A)+P(B)=\\frac{${a}}{${n}}+\\frac{${b}}{${n}}=\\frac{${a + b}}{${n}}$.`],
               );
             }
             const a = r.int(2, n - 2), b = r.int(2, n - 2);
@@ -791,13 +889,13 @@ export default {
               return zadanieP(
                 `Dla zdarzeń $A$ i $B$ mamy $P(A)=${t(a)}$, $P(B)=${t(b)}$ i $P(A\\cap B)=${t(c)}$. Oblicz $P(A\\cup B)$.`,
                 u, n,
-                [`$P(A\\cup B)=P(A)+P(B)-P(A\\cap B)=\\frac{${a}}{${n}}+\\frac{${b}}{${n}}-\\frac{${c}}{${n}}=\\frac{${a}+${b}-${c}}{${n}}=\\frac{${u}}{${n}}$.`],
+                [...wspolny(["A", a], ["B", b], ["A\\cap B", c]), `$P(A\\cup B)=P(A)+P(B)-P(A\\cap B)=\\frac{${a}}{${n}}+\\frac{${b}}{${n}}-\\frac{${c}}{${n}}=\\frac{${a}+${b}-${c}}{${n}}=\\frac{${u}}{${n}}$.`],
               );
             }
             return zadanieP(
               `Dla zdarzeń $A$ i $B$ mamy $P(A)=${t(a)}$, $P(B)=${t(b)}$ i $P(A\\cup B)=${t(u)}$. Oblicz $P(A\\cap B)$.`,
               c, n,
-              [`Ze wzoru $P(A\\cup B)=P(A)+P(B)-P(A\\cap B)$ mamy $P(A\\cap B)=P(A)+P(B)-P(A\\cup B)$.`, `$P(A\\cap B)=\\frac{${a}}{${n}}+\\frac{${b}}{${n}}-\\frac{${u}}{${n}}=\\frac{${a}+${b}-${u}}{${n}}=\\frac{${c}}{${n}}$.`],
+              [...wspolny(["A", a], ["B", b], ["A\\cup B", u]), `Ze wzoru $P(A\\cup B)=P(A)+P(B)-P(A\\cap B)$ mamy $P(A\\cap B)=P(A)+P(B)-P(A\\cup B)$.`, `$P(A\\cap B)=\\frac{${a}}{${n}}+\\frac{${b}}{${n}}-\\frac{${u}}{${n}}=\\frac{${a}+${b}-${u}}{${n}}=\\frac{${c}}{${n}}$.`],
             );
           },
         },
@@ -862,8 +960,9 @@ export default {
           slownie: "Wynikiem rzutu dwiema kostkami jest para (oczka na pierwszej, oczka na drugiej). Takich par jest $36$ i wszystkie są jednakowo możliwe. Pary $(1,4)$ i $(4,1)$ to różne wyniki.",
           tex: "|\\Omega|=6\\cdot6=36",
           litery: "Liczba par o danej sumie $s$: dla $s=2,3,4,5,6,7$ jest ich $1, 2, 3, 4, 5, 6$, a dla $s=8,\\ldots,12$ jest $5, 4, 3, 2, 1$.",
-          przyklad: "Suma $5$: $(1,4), (2,3), (3,2), (4,1)$ – cztery pary, więc $P=\\frac{4}{36}=\\frac{1}{9}$.",
+          przyklad: "Suma $5$: $(1,4), (2,3), (3,2), (4,1)$ – cztery pary (zaznaczone na rysunku), więc $P=\\frac{4}{36}=\\frac{1}{9}$.",
           uwaga: "Sumy $2$ i $7$ nie są jednakowo prawdopodobne: $2$ ma jedną parę, a $7$ ma sześć.",
+          rysunek: `<svg viewBox="0 0 300 200"><rect class="w" x="60" y="92" width="24" height="24"/><rect class="w" x="84" y="68" width="24" height="24"/><rect class="w" x="108" y="44" width="24" height="24"/><rect class="w" x="132" y="20" width="24" height="24"/><line class="l" x1="60" y1="20" x2="60" y2="164"/><line class="l" x1="60" y1="20" x2="204" y2="20"/><line class="p" x1="84" y1="20" x2="84" y2="164"/><line class="p" x1="60" y1="44" x2="204" y2="44"/><line class="p" x1="108" y1="20" x2="108" y2="164"/><line class="p" x1="60" y1="68" x2="204" y2="68"/><line class="p" x1="132" y1="20" x2="132" y2="164"/><line class="p" x1="60" y1="92" x2="204" y2="92"/><line class="p" x1="156" y1="20" x2="156" y2="164"/><line class="p" x1="60" y1="116" x2="204" y2="116"/><line class="p" x1="180" y1="20" x2="180" y2="164"/><line class="p" x1="60" y1="140" x2="204" y2="140"/><line class="l" x1="204" y1="20" x2="204" y2="164"/><line class="l" x1="60" y1="164" x2="204" y2="164"/><circle class="k" cx="72" cy="104" r="4"/><circle class="k" cx="96" cy="80" r="4"/><circle class="k" cx="120" cy="56" r="4"/><circle class="k" cx="144" cy="32" r="4"/><text class="tm" x="72" y="178" text-anchor="middle">1</text><text class="tm" x="52" y="36" text-anchor="end">1</text><text class="tm" x="96" y="178" text-anchor="middle">2</text><text class="tm" x="52" y="60" text-anchor="end">2</text><text class="tm" x="120" y="178" text-anchor="middle">3</text><text class="tm" x="52" y="84" text-anchor="end">3</text><text class="tm" x="144" y="178" text-anchor="middle">4</text><text class="tm" x="52" y="108" text-anchor="end">4</text><text class="tm" x="168" y="178" text-anchor="middle">5</text><text class="tm" x="52" y="132" text-anchor="end">5</text><text class="tm" x="192" y="178" text-anchor="middle">6</text><text class="tm" x="52" y="156" text-anchor="end">6</text><text class="tm" x="132" y="194" text-anchor="middle">pierwsza kostka</text><text class="tm" x="212" y="80">druga</text><text class="tm" x="212" y="93">kostka</text><text class="ta" x="212" y="130">suma 5:</text><text class="tm" x="212" y="144">4 pary z 36</text></svg>`,
         },
         {
           nazwa: "Losowanie jednej kuli lub karty",
@@ -896,31 +995,37 @@ export default {
       ],
       zadania: [
         {
-          nr: "29",
+          nr: "34",
           tresc: "W pudełku jest $20$ kul ponumerowanych liczbami od $1$ do $20$. Losujemy jedną kulę. Jakie jest prawdopodobieństwo, że numer tej kuli jest podzielny przez $4$? **Wybierz właściwą odpowiedź.**",
           opcje: ["$\\frac{1}{4}$", "$\\frac{1}{5}$", "$\\frac{1}{20}$", "$\\frac{3}{20}$"],
           poprawna: 0,
         },
         {
-          nr: "30",
+          nr: "35",
+          tresc: "Rzucamy dwa razy symetryczną sześcienną kostką. Jakie jest prawdopodobieństwo, że szóstka wypadnie co najmniej raz? **Wybierz właściwą odpowiedź.**",
+          opcje: ["$\\frac{1}{6}$", "$\\frac{11}{36}$", "$\\frac{5}{36}$", "$\\frac{25}{36}$"],
+          poprawna: 1,
+        },
+        {
+          nr: "36",
           tresc: "Rzucamy dwa razy symetryczną sześcienną kostką. Jakie jest prawdopodobieństwo, że suma wyrzuconych oczek jest równa $8$? **Wybierz właściwą odpowiedź.**",
           opcje: ["$\\frac{1}{11}$", "$\\frac{5}{36}$", "$\\frac{1}{6}$", "$\\frac{5}{12}$"],
           poprawna: 1,
         },
         {
-          nr: "31",
+          nr: "37",
           tresc: "W urnie wszystkie kule różnią się tylko kolorem: białych jest $5$, czerwonych $3$, a zielonych $2$. Losujemy jedną kulę. Jakie jest prawdopodobieństwo, że wylosowana kula nie jest czerwona? **Wybierz właściwą odpowiedź.**",
           opcje: ["$\\frac{3}{10}$", "$\\frac{3}{7}$", "$\\frac{7}{10}$", "$\\frac{1}{2}$"],
           poprawna: 2,
         },
         {
-          nr: "32",
+          nr: "38",
           tresc: "W pudełku jest $4$ kul białych i $2$ czarne (kule różnią się tylko kolorem). Losujemy jednocześnie dwie kule. Jakie jest prawdopodobieństwo, że obie są białe? **Wybierz właściwą odpowiedź.**",
           opcje: ["$\\frac{2}{3}$", "$\\frac{4}{9}$", "$\\frac{1}{3}$", "$\\frac{2}{5}$"],
           poprawna: 3,
         },
         {
-          nr: "33",
+          nr: "39",
           tresc: "**Dla każdego zdania wybierz P, jeśli jest prawdziwe, albo F, jeśli jest fałszywe.**",
           czesci: [
             { tekst: "Przy rzucie dwiema kostkami suma oczek równa $2$ jest tak samo prawdopodobna jak suma równa $7$.", litery: "PF", poprawna: 1 },
@@ -931,13 +1036,13 @@ export default {
       ],
       otwarte: [
         {
-          nr: "34",
+          nr: "40",
           punkty: 3,
           tresc: "Rzucamy dwa razy symetryczną sześcienną kostką. Oblicz prawdopodobieństwo, że: a) iloczyn wyrzuconych oczek jest liczbą nieparzystą, b) suma oczek wynosi co najmniej $10$, c) na żadnej kostce nie wypadła szóstka. **Zapisz obliczenia.**",
           rozwiazanie: "Wszystkich wyników jest $|\\Omega|=6\\cdot6=36$ (pary oczek).\n\na) Iloczyn jest nieparzysty, gdy obie liczby oczek są nieparzyste: po $3$ możliwości na każdej kostce, $3\\cdot3=9$ par. $P=\\frac{9}{36}=\\frac{1}{4}$.\n\nb) Suma $10$: $(4,6),(5,5),(6,4)$ – $3$ pary. Suma $11$: $(5,6),(6,5)$ – $2$ pary. Suma $12$: $(6,6)$ – $1$ para. Razem $6$ par. $P=\\frac{6}{36}=\\frac{1}{6}$.\n\nc) Bez szóstki: po $5$ możliwości na każdej kostce, $5\\cdot5=25$ par. $P=\\frac{25}{36}$.\n\nOdpowiedź: a) $\\frac{1}{4}$, b) $\\frac{1}{6}$, c) $\\frac{25}{36}$.",
         },
         {
-          nr: "35",
+          nr: "41",
           punkty: 3,
           tresc: "W pudełku są kule różniące się tylko kolorem: $2$ czerwone, $3$ niebieskie i $4$ zielone. Losujemy jednocześnie dwie kule. Oblicz prawdopodobieństwo, że wylosowane kule mają ten sam kolor. **Zapisz obliczenia.**",
           rozwiazanie: "Kul jest $9$. Dwie kule wybieramy bez uwzględniania kolejności: $|\\Omega|=\\frac{9\\cdot8}{2}=36$.\n\nSprzyjające: dwie czerwone $\\frac{2\\cdot1}{2}=1$, dwie niebieskie $\\frac{3\\cdot2}{2}=3$, dwie zielone $\\frac{4\\cdot3}{2}=6$. Przypadki się wykluczają, więc $|A|=1+3+6=10$.\n\n$P(A)=\\frac{10}{36}=\\frac{5}{18}$.\n\nOdpowiedź: Prawdopodobieństwo jest równe $\\frac{5}{18}$.",
@@ -1038,7 +1143,7 @@ export default {
               { t: "jest kierem albo asem", f: (c) => c.k === "kier" || c.f === "as" },
               { t: "jest waletem albo damą", f: (c) => c.f === "walet" || c.f === "dama" },
               { t: "ma wartość 9 albo 10", f: (c) => c.f === "9" || c.f === "10" },
-              { t: "jest trefl, ale nie jest figurą", f: (c) => c.k === "trefl" && !["walet", "dama", "król"].includes(c.f) },
+              { t: "jest treflem, ale nie jest figurą", f: (c) => c.k === "trefl" && !["walet", "dama", "król"].includes(c.f) },
             ];
             return probuj(() => {
               const W = r.pick(WARUNKI);
@@ -1048,6 +1153,45 @@ export default {
                 `Z talii $24$ kart (cztery kolory: pik, kier, karo, trefl; w każdym kolorze karty: 9, 10, walet, dama, król, as) losujemy jedną. Jakie jest prawdopodobieństwo, że wylosowana karta ${W.t}?`,
                 lk, 24,
                 ["Kart jest $4\\cdot6=24$, więc $|\\Omega|=24$.", `Kart sprzyjających zliczamy w talii: $|A|=${lk}$.`],
+              );
+            });
+          },
+        },
+        {
+          id: "losowanie-dwoch-kul",
+          nazwa: "Losowanie dwóch kul jednocześnie",
+          opis: "Z urny z trzema kolorami losujemy jednocześnie dwie kule: obie tego samego koloru, obie danego koloru albo jedna danego koloru, druga innego.",
+          generuj(r) {
+            return probuj(() => {
+              const kol = r.shuffle(KOLORY).slice(0, 3);
+              const c = kol.map(() => r.int(1, 4));
+              const N = sum(c);
+              if (N < 4 || N > 7) return null;
+              const j = r.int(0, 2);
+              const rodzaj = r.int(0, 2);
+              const omega = (N * (N - 1)) / 2;
+              const par = (x) => (x * (x - 1)) / 2;
+              let k, opis, kroki;
+              if (rodzaj === 0) {
+                if (c.filter((x) => x >= 2).length < 2) return null;
+                k = sum(c.map(par));
+                opis = "obie kule mają ten sam kolor";
+                kroki = [`Pary tego samego koloru: ${kol.map((o, i) => (c[i] === 1 ? `${o.gen} $0$ (jest tylko jedna taka kula)` : `${o.gen} $\\frac{${c[i]}\\cdot${c[i] - 1}}{2}=${par(c[i])}$`)).join(", ")}.`, `Przypadki się wykluczają, więc $|A|=${plus(c.map(par))}=${k}$.`];
+              } else if (rodzaj === 1) {
+                if (c[j] < 2) return null;
+                k = par(c[j]);
+                opis = `obie kule są ${kol[j].mn}`;
+                kroki = [`Kul ${kol[j].gen} jest $${c[j]}$, więc dwie takie kule możemy wybrać na $\\frac{${c[j]}\\cdot${c[j] - 1}}{2}=${k}$ ${pl(k, "sposób", "sposoby", "sposobów")}, czyli $|A|=${k}$.`];
+              } else {
+                k = c[j] * (N - c[j]);
+                opis = `jedna kula jest ${kol[j].sg}, a druga ma inny kolor`;
+                kroki = [`Kulę ${kol[j].bie} wybieramy na $${c[j]}$ ${pl(c[j], "sposób", "sposoby", "sposobów")}, a drugą kulę spośród $${N - c[j]}$ kul innego koloru. Kolejność nie ma znaczenia, bo każdą parę tak opisaną liczymy raz: $|A|=${c[j]}\\cdot${N - c[j]}=${k}$.`];
+              }
+              if (k === 0 || q(k, omega).d > 12) return null;
+              return zadanieP(
+                `W urnie są kule, które różnią się tylko kolorem: ${kol.map((o, i) => `$${c[i]}$ ${c[i] === 1 ? o.sg : o.mn}`).join(", ").replace(/, ([^,]*)$/, " i $1")}. Losujemy jednocześnie dwie kule. Jakie jest prawdopodobieństwo, że ${opis}?`,
+                k, omega,
+                [`Kul jest $${plus(c)}=${N}$. Dwie kule wybieramy bez kolejności: $|\\Omega|=\\frac{${N}\\cdot${N - 1}}{2}=${omega}$.`, ...kroki],
               );
             });
           },
@@ -1064,16 +1208,18 @@ export default {
           nazwa: "Drzewko doświadczenia",
           slownie: "Doświadczenie wieloetapowe przedstawiamy drzewkiem: z początku wychodzą gałęzie możliwych wyników pierwszego etapu, z końca każdej z nich gałęzie drugiego etapu i tak dalej. Na każdej gałęzi zapisujemy jej prawdopodobieństwo. Droga od początku do końca to jeden wynik.",
           litery: "Prawdopodobieństwa gałęzi wychodzących z jednego punktu dają razem $1$.",
-          przyklad: "Dwa rzuty monetą: z początku wychodzą gałęzie O i R (po $\\frac12$), z każdej z nich znowu O i R (po $\\frac12$). Dróg jest $4$: OO, OR, RO, RR.",
+          przyklad: "Dwa rzuty monetą: z początku wychodzą gałęzie O i R (po $\\frac12$), z każdej z nich znowu O i R (po $\\frac12$). Dróg jest $4$: OO, OR, RO, RR, każda o prawdopodobieństwie $\\frac12\\cdot\\frac12=\\frac14$ (rysunek).",
           uwaga: "Przy losowaniu bez zwracania prawdopodobieństwa gałęzi w drugim etapie zależą od tego, co wylosowano w pierwszym.",
+          rysunek: `<svg viewBox="0 0 300 170"><line class="l" x1="20" y1="85" x2="120" y2="45"/><text class="tm" x="65.91" y="58.79" text-anchor="middle">½</text><line class="l" x1="120" y1="45" x2="215" y2="25"/><text class="tm" x="165.23" y="28.24" text-anchor="middle">½</text><line class="l" x1="120" y1="45" x2="215" y2="65"/><text class="tm" x="165.23" y="69.76" text-anchor="middle">½</text><line class="l" x1="20" y1="85" x2="120" y2="125"/><text class="tm" x="65.91" y="119.21" text-anchor="middle">½</text><line class="l" x1="120" y1="125" x2="215" y2="105"/><text class="tm" x="165.23" y="108.24" text-anchor="middle">½</text><line class="l" x1="120" y1="125" x2="215" y2="145"/><text class="tm" x="165.23" y="149.76" text-anchor="middle">½</text><circle class="k" cx="20" cy="85" r="3"/><circle class="k" cx="120" cy="45" r="3"/><text class="t" x="120" y="36" text-anchor="middle">O</text><circle class="k" cx="215" cy="25" r="3"/><text class="t" x="223" y="29">OO  ¼</text><circle class="k" cx="215" cy="65" r="3"/><text class="t" x="223" y="69">OR  ¼</text><circle class="k" cx="120" cy="125" r="3"/><text class="t" x="120" y="142" text-anchor="middle">R</text><circle class="k" cx="215" cy="105" r="3"/><text class="t" x="223" y="109">RO  ¼</text><circle class="k" cx="215" cy="145" r="3"/><text class="t" x="223" y="149">RR  ¼</text></svg>`,
         },
         {
           nazwa: "Prawdopodobieństwo drogi",
           slownie: "Prawdopodobieństwo jednej drogi (wyniku) to iloczyn prawdopodobieństw wszystkich gałęzi na tej drodze.",
           tex: "P=p_1\\cdot p_2\\cdot\\ldots\\cdot p_k",
           litery: "$p_1, p_2, \\ldots$ – prawdopodobieństwa kolejnych gałęzi na drodze.",
-          przyklad: "Urna: $3$ kule białe i $2$ czarne. Bez zwracania: biała, potem biała: $\\frac{3}{5}\\cdot\\frac{2}{4}=\\frac{6}{20}=\\frac{3}{10}$.",
+          przyklad: "Urna: $3$ kule białe i $2$ czarne. Bez zwracania: biała, potem biała: $\\frac{3}{5}\\cdot\\frac{2}{4}=\\frac{6}{20}=\\frac{3}{10}$. Na rysunku B – kula biała, C – kula czarna; przy każdym wyniku jest prawdopodobieństwo drogi, a wszystkie cztery dają razem $1$.",
           uwaga: "Po pierwszym losowaniu bez zwracania w urnie jest o jedną kulę mniej – zmienia się mianownik.",
+          rysunek: `<svg viewBox="0 0 300 170"><line class="l" x1="20" y1="85" x2="110" y2="45"/><text class="tm" x="60.53" y="58.95" text-anchor="middle">3/5</text><line class="l" x1="110" y1="45" x2="195" y2="25"/><text class="tm" x="149.98" y="28.29" text-anchor="middle">2/4</text><line class="l" x1="110" y1="45" x2="195" y2="65"/><text class="tm" x="149.98" y="69.71" text-anchor="middle">2/4</text><line class="l" x1="20" y1="85" x2="110" y2="125"/><text class="tm" x="60.53" y="119.05" text-anchor="middle">2/5</text><line class="l" x1="110" y1="125" x2="195" y2="105"/><text class="tm" x="149.98" y="108.29" text-anchor="middle">3/4</text><line class="l" x1="110" y1="125" x2="195" y2="145"/><text class="tm" x="149.98" y="149.71" text-anchor="middle">1/4</text><circle class="k" cx="20" cy="85" r="3"/><circle class="k" cx="110" cy="45" r="3"/><text class="t" x="110" y="36" text-anchor="middle">B</text><circle class="k" cx="195" cy="25" r="3"/><text class="t" x="203" y="29">BB  3/10</text><circle class="k" cx="195" cy="65" r="3"/><text class="t" x="203" y="69">BC  3/10</text><circle class="k" cx="110" cy="125" r="3"/><text class="t" x="110" y="142" text-anchor="middle">C</text><circle class="k" cx="195" cy="105" r="3"/><text class="t" x="203" y="109">CB  3/10</text><circle class="k" cx="195" cy="145" r="3"/><text class="t" x="203" y="149">CC  1/10</text></svg>`,
         },
         {
           nazwa: "Zdarzenie złożone z kilku dróg",
@@ -1104,31 +1250,37 @@ export default {
       ],
       zadania: [
         {
-          nr: "36",
+          nr: "42",
           tresc: "Rzucamy trzy razy symetryczną monetą. Jakie jest prawdopodobieństwo, że orzeł wypadnie dokładnie raz? **Wybierz właściwą odpowiedź.**",
           opcje: ["$\\frac{1}{8}$", "$\\frac{1}{3}$", "$\\frac{3}{8}$", "$\\frac{1}{2}$"],
           poprawna: 2,
         },
         {
-          nr: "37",
+          nr: "43",
           tresc: "W urnie jest $4$ kule białe i $2$ czarne (kule różnią się tylko kolorem). Losujemy kolejno dwie kule bez zwracania. Jakie jest prawdopodobieństwo, że obie są czarne? **Wybierz właściwą odpowiedź.**",
           opcje: ["$\\frac{1}{9}$", "$\\frac{1}{15}$", "$\\frac{1}{3}$", "$\\frac{4}{15}$"],
           poprawna: 1,
         },
         {
-          nr: "38",
+          nr: "44",
           tresc: "W urnie jest $4$ kule białe i $2$ czarne (kule różnią się tylko kolorem). Losujemy kolejno dwie kule ze zwracaniem. Jakie jest prawdopodobieństwo, że wylosujemy jedną kulę białą i jedną czarną (w dowolnej kolejności)? **Wybierz właściwą odpowiedź.**",
           opcje: ["$\\frac{8}{15}$", "$\\frac{2}{9}$", "$\\frac{1}{3}$", "$\\frac{4}{9}$"],
           poprawna: 3,
         },
         {
-          nr: "39",
+          nr: "45",
           tresc: "Rzucamy raz symetryczną monetą i raz symetryczną sześcienną kostką. Jakie jest prawdopodobieństwo, że wypadnie orzeł i liczba oczek podzielna przez $3$? **Wybierz właściwą odpowiedź.**",
           opcje: ["$\\frac{1}{6}$", "$\\frac{5}{6}$", "$\\frac{1}{3}$", "$\\frac{1}{2}$"],
           poprawna: 0,
         },
         {
-          nr: "40",
+          nr: "46",
+          tresc: "W urnie jest $3$ kule białe i $5$ czarnych (kule różnią się tylko kolorem). Losujemy kolejno dwie kule bez zwracania. Jakie jest prawdopodobieństwo, że obie kule są białe? **Wybierz właściwą odpowiedź.**",
+          opcje: ["$\\frac{9}{64}$", "$\\frac{3}{8}$", "$\\frac{3}{14}$", "$\\frac{3}{28}$"],
+          poprawna: 3,
+        },
+        {
+          nr: "47",
           tresc: "**Dla każdego zdania wybierz P, jeśli jest prawdziwe, albo F, jeśli jest fałszywe.**",
           czesci: [
             { tekst: "Prawdopodobieństwo wyrzucenia trzech orłów w trzech rzutach symetryczną monetą wynosi $\\frac{1}{8}$.", litery: "PF", poprawna: 0 },
@@ -1139,13 +1291,13 @@ export default {
       ],
       otwarte: [
         {
-          nr: "41",
+          nr: "48",
           punkty: 3,
           tresc: "W urnie jest $5$ kul białych i $3$ czarne (kule różnią się tylko kolorem). Losujemy kolejno dwie kule bez zwracania. Oblicz prawdopodobieństwo, że: a) obie kule są białe, b) kule mają różne kolory. **Zapisz obliczenia.**",
           rozwiazanie: "Drzewko: w pierwszym losowaniu kula biała z prawdopodobieństwem $\\frac{5}{8}$, czarna $\\frac{3}{8}$. Po wylosowaniu białej zostaje $4$ białe i $3$ czarne (razem $7$), po wylosowaniu czarnej zostaje $5$ białych i $2$ czarne.\n\na) Droga BB: $\\frac{5}{8}\\cdot\\frac{4}{7}=\\frac{20}{56}=\\frac{5}{14}$.\n\nb) Dwie drogi: BC i CB. BC: $\\frac{5}{8}\\cdot\\frac{3}{7}=\\frac{15}{56}$. CB: $\\frac{3}{8}\\cdot\\frac{5}{7}=\\frac{15}{56}$. Drogi się wykluczają, więc dodajemy: $\\frac{15}{56}+\\frac{15}{56}=\\frac{30}{56}=\\frac{15}{28}$.\n\nOdpowiedź: a) $\\frac{5}{14}$, b) $\\frac{15}{28}$.",
         },
         {
-          nr: "42",
+          nr: "49",
           punkty: 3,
           tresc: "Rzucamy trzy razy symetryczną monetą. Oblicz prawdopodobieństwo, że: a) orzeł wypadnie dokładnie dwa razy, b) orzeł wypadnie co najmniej raz. **Zapisz obliczenia.**",
           rozwiazanie: "Każdy z $3$ rzutów daje O albo R, więc dróg jest $2\\cdot2\\cdot2=8$, każda o prawdopodobieństwie $\\frac12\\cdot\\frac12\\cdot\\frac12=\\frac18$.\n\na) Dokładnie dwa orły: OOR, ORO, ROO – $3$ drogi. $P=3\\cdot\\frac{1}{8}=\\frac{3}{8}$.\n\nb) Zdarzenie przeciwne: ani jednego orła, czyli droga RRR z prawdopodobieństwem $\\frac{1}{8}$. $P=1-\\frac{1}{8}=\\frac{7}{8}$.\n\nOdpowiedź: a) $\\frac{3}{8}$, b) $\\frac{7}{8}$.",
@@ -1188,7 +1340,7 @@ export default {
                   `Rzucamy $${n}$ razy symetryczną monetą. Jakie jest prawdopodobieństwo, że wypadnie dokładnie $${k}$ ${razy} ${od === "O" ? "orzeł" : "reszka"}?`,
                   sprzyj.length, 2 ** n,
                   [
-                    `Każda z $${n}$ rzutów daje O albo R, więc dróg jest $2^{${n}}=${2 ** n}$, każda o prawdopodobieństwie $\\frac{1}{${2 ** n}}$.`,
+                    `Każdy z $${n}$ rzutów daje O albo R, więc dróg jest $2^{${n}}=${2 ** n}$, każda o prawdopodobieństwie $\\frac{1}{${2 ** n}}$.`,
                     `Sprzyjające drogi (${od === "O" ? "O" : "R"} dokładnie $${k}$ ${razy}): ${sprzyj.join(", ")} – razem $${sprzyj.length}$.`,
                     `Dodajemy prawdopodobieństwa dróg: $${sprzyj.length}\\cdot\\frac{1}{${2 ** n}}=\\frac{${sprzyj.length}}{${2 ** n}}$.`,
                   ],
