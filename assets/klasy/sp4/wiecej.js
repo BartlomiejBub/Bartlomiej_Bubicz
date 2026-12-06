@@ -581,7 +581,7 @@ export default {
               wynik: `$${q + 1}$`,
               rozwiazanie: [
                 `Dzielimy z resztą: ${dziel}.`,
-                `Pełnych jest $${q}$. Reszta to $${reszta}$, więc nie wszystko się zmieściło. Trzeba jeszcze jednej, niepełnej grupy.`,
+                `${licz(q, ["Pełne są", "Pełnych jest"])} $${q}$. Reszta to $${reszta}$, więc nie wszystko się zmieściło. Trzeba jeszcze jednej, niepełnej grupy.`,
                 `$${q} + 1 = ${q + 1}$.`,
               ],
             };
@@ -662,7 +662,7 @@ export default {
                 `Dzielimy z resztą: ${dziel}.`,
                 reszta === 0
                   ? `Reszta to $0$, więc wszystkie grupy są pełne. Potrzeba tylu, ile wynosi iloraz: $${q}$.`
-                  : `Pełnych jest $${q}$. Reszta jest większa od $0$, więc potrzeba ${c.jeszcze}: $${q} + 1 = ${q + 1}$.`,
+                  : `${licz(q, ["Pełne są", "Pełnych jest"])} $${q}$. Reszta jest większa od $0$, więc potrzeba ${c.jeszcze}: $${q} + 1 = ${q + 1}$.`,
                 spr,
               ],
             };
@@ -892,7 +892,7 @@ export default {
             } else {
               odp = pasuje.length;
               pytanie = `Ile różnych cyfr można wpisać w miejsce $\\square$ w liczbie $${numer}$, aby liczba była podzielna przez $3$?`;
-              opisOdp = `Takich cyfr jest $${odp}$.`;
+              opisOdp = `${licz(odp, ["Są", "Jest"])} $${odp}$ ${odp === 1 ? "taka cyfra" : licz(odp, ["takie cyfry", "takich cyfr"])}.`;
             }
             const rozw = [sumaBez, `Do $${reszta}$ trzeba dodać taką cyfrę, żeby suma dzieliła się przez $${d}$. Pasują cyfry: ${lista}.`, opisOdp];
             if (tryb !== "ile") {
@@ -997,7 +997,7 @@ export default {
                 `${m === 1 ? `$${d}$` : `$${m} \\cdot ${d} = ${m * d}$`} jest mniejsze od $${N}$, a $${m + 1} \\cdot ${d} = ${(m + 1) * d}$ już nie jest.`,
                 m <= 6
                   ? `Te wielokrotności to ${Array.from({ length: m }, (_, i) => `$${(i + 1) * d}$`).join(", ")}. Jest ich $${m}$.`
-                  : `Mnożyliśmy przez $1$, $2$ i dalej aż do $${m}$, więc takich wielokrotności jest $${m}$.`,
+                  : `Mnożyliśmy przez $1$, $2$ i dalej aż do $${m}$, więc takich wielokrotności ${licz(m, ["są", "jest"])} $${m}$.`,
               ],
             };
           },
