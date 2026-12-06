@@ -31,12 +31,102 @@ const MIEJSCA = [
 /** Dwie osoby i czasowniki do zadań „ile razy więcej”; kwoty podajemy w jednostkach, które się nie odmieniają. */
 const OSOBY_K = [["Ola", "Ania"], ["Zosia", "Kasia"], ["Hania", "Marta"], ["Ewa", "Basia"]];
 const OSOBY_M = [["Kuba", "Bartek"], ["Marek", "Tomek"], ["Piotr", "Adam"], ["Jacek", "Olek"]];
+// maks – największa liczba w zadaniu „ile razy więcej”, maks3 – największa liczba w zadaniu „o ile więcej” (żeby ilości były prawdziwe)
 const CZYNNOSCI = [
-  { k: "ma", m: "ma", kpl: "mają", mpl: "mają", jedn: "zł", ile: "złotych" },
-  { k: "zaoszczędziła", m: "zaoszczędził", kpl: "zaoszczędziły", mpl: "zaoszczędzili", jedn: "zł", ile: "złotych" },
-  { k: "przebiegła", m: "przebiegł", kpl: "przebiegły", mpl: "przebiegli", jedn: "m", ile: "metrów" },
-  { k: "zebrała", m: "zebrał", kpl: "zebrały", mpl: "zebrali", jedn: "kg jabłek", ile: "kilogramów jabłek" },
+  { k: "ma", m: "ma", kpl: "mają", mpl: "mają", jedn: "zł", ile: "złotych", maks: 30, maks3: 90 },
+  { k: "zaoszczędziła", m: "zaoszczędził", kpl: "zaoszczędziły", mpl: "zaoszczędzili", jedn: "zł", ile: "złotych", maks: 30, maks3: 90 },
+  { k: "przebiegła", m: "przebiegł", kpl: "przebiegły", mpl: "przebiegli", jedn: "m", ile: "metrów", maks: 25, maks3: 90 },
+  { k: "zebrała", m: "zebrał", kpl: "zebrały", mpl: "zebrali", jedn: "kg jabłek", ile: "kilogramów jabłek", maks: 10, maks3: 40 },
 ];
+
+/** Forma rzeczownika po liczebniku: kończy się na 2, 3, 4 (ale nie 12, 13, 14) – pierwsza forma, inaczej druga („3 zeszyty”, „22 zeszyty”, „5 zeszytów”). */
+const licz = (n, [dwa, piec]) => (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? dwa : piec);
+
+/** Rzeczy do kupienia: formy po liczebniku i zakres cen w złotych (ceny z prawdziwego sklepu). */
+const ZAKUPY = [
+  { f: ["zeszyty", "zeszytów"], c: [3, 9] },
+  { f: ["długopisy", "długopisów"], c: [2, 6] },
+  { f: ["bułki", "bułek"], c: [2, 3] },
+  { f: ["batony", "batonów"], c: [2, 5] },
+  { f: ["gumki", "gumek"], c: [2, 4] },
+  { f: ["bilety", "biletów"], c: [4, 10] },
+];
+
+/** Zwierzęta i liczba ich nóg: formy po liczebniku (2–4 / 5 i więcej), „kura ma 2 nogi”. */
+const NOGI = [
+  { f: ["kury", "kur"], jedno: "Kura ma $2$ nogi", nogi: 2 },
+  { f: ["owce", "owiec"], jedno: "Owca ma $4$ nogi", nogi: 4 },
+  { f: ["biedronki", "biedronek"], jedno: "Biedronka ma $6$ nóg", nogi: 6 },
+  { f: ["pająki", "pająków"], jedno: "Pająk ma $8$ nóg", nogi: 8 },
+];
+
+// --- Rysunki: współrzędne liczymy ze wzorów (przesunięcia i odstępy są równe, długości pasków proporcjonalne do liczb).
+const r1 = (x) => Math.round(x * 10) / 10;
+
+/** Kropki w `rz` rzędach po `kol` kropek; środek lewej górnej kropki w (x0, y0), odstęp d. */
+function kropki(x0, y0, rz, kol, d, r = 4) {
+  let s = "";
+  for (let i = 0; i < rz; i++) for (let j = 0; j < kol; j++) s += `<circle class="k" cx="${r1(x0 + j * d)}" cy="${r1(y0 + i * d)}" r="${r}"/>`;
+  return s;
+}
+
+/** Rysunek: mnożenie jako rzędy kropek (3 rzędy po 5 kropek: 5 + 5 + 5). */
+function rysRzedy() {
+  let s = `<svg viewBox="0 0 300 128"><text class="tm" x="120" y="12" text-anchor="middle">po 5 w rzędzie</text>`;
+  s += kropki(76, 28, 3, 5, 22);
+  s += `<text x="8" y="54">3 rzędy</text>`;
+  ["5", "+ 5", "+ 5"].forEach((tekst, i) => (s += `<text x="196" y="${33 + i * 22}">${tekst}</text>`));
+  return s + `<text x="150" y="116" text-anchor="middle">3 · 5 = 5 + 5 + 5 = 15</text></svg>`;
+}
+
+/** Rysunek: ta sama kartka obrócona – 6 rzędów po 7 kropek i 7 rzędów po 6 kropek (42 kropki). */
+function rysObrot() {
+  return `<svg viewBox="0 0 300 156"><text x="64" y="18" text-anchor="middle">6 · 7 = 42</text><text x="215" y="18" text-anchor="middle">7 · 6 = 42</text>`
+    + kropki(22, 38, 6, 7, 14) + kropki(180, 38, 7, 6, 14)
+    + `<text x="64" y="148" text-anchor="middle">6 rzędów po 7</text><text x="215" y="148" text-anchor="middle">7 rzędów po 6</text></svg>`;
+}
+
+/** Rysunek: dwa znaczenia dzielenia 20 : 4 (4 grupy po 5 kropek, 5 grup po 4 kropki); kolory grup na przemian. */
+function rysDwaDzielenia() {
+  const grupy = (x0, y, ile, wGrupie) => {
+    let s = "";
+    const szer = (wGrupie - 1) * 10 + 16;
+    for (let g = 0; g < ile; g++) {
+      const x = x0 + g * (szer + 8);
+      s += `<rect class="${g % 2 ? "w2" : "w"}" x="${r1(x)}" y="${y}" width="${szer}" height="24"/>` + kropki(x + 8, y + 12, 1, wGrupie, 10, 3.5);
+    }
+    return s;
+  };
+  return `<svg viewBox="0 0 300 116"><text x="12" y="16">Po równo dla 4 dzieci: 20 : 4 = 5</text>` + grupy(26, 26, 4, 5)
+    + `<text x="12" y="74">Torebki po 4: 20 : 4 = 5 torebek</text>` + grupy(19, 84, 5, 4) + `</svg>`;
+}
+
+/** Rysunek: pasek Ani ($12$) i pasek Bartka z trzech takich kawałków ($36$); klamra „o 24 więcej”. */
+function rysPaski() {
+  const u = 6, x0 = 58, a = 12 * u;
+  let s = `<svg viewBox="0 0 300 130"><text x="6" y="36">Ania</text><rect class="w" x="${x0}" y="20" width="${a}" height="22"/><text x="${x0 + a / 2}" y="36" text-anchor="middle">12</text>`
+    + `<text class="tm" x="${x0}" y="62">Bartek ma 3 razy więcej: 3 · 12 = 36</text><text x="6" y="82">Bartek</text>`;
+  for (let i = 0; i < 3; i++) s += `<rect class="${i % 2 ? "w2" : "w"}" x="${x0 + i * a}" y="66" width="${a}" height="22"/><text x="${x0 + i * a + a / 2}" y="82" text-anchor="middle">12</text>`;
+  const b = x0 + a + 2, c = x0 + 3 * a - 2;
+  return s + `<path class="a" d="M${b} 94V100H${c}V94"/><text class="ta" x="${(b + c) / 2}" y="120" text-anchor="middle">o 24 więcej</text></svg>`;
+}
+
+/**
+ * Rysunek: prostokąt z dwóch części (`h` razy `p1` i `h` razy `p2`), bok 1 jednostka = u pikseli.
+ * minus – druga część jest odejmowana (kolor w2, napis „h · p2 = …” pod rysunkiem po prawej).
+ */
+function rysProstokat({ h, p1, p2, u, uy, x0 = 34, minus = false }) {
+  const w1 = p1 * u, w2 = p2 * u, y0 = 34, hh = h * uy, xk = x0 + w1 + w2;
+  const sr = x0 + w1 / 2, sr2 = x0 + w1 + w2 / 2;
+  const s = `<svg viewBox="0 0 300 ${y0 + hh + 36}"><text x="${r1(sr)}" y="26" text-anchor="middle">${p1}</text><text x="${r1(sr2)}" y="26" text-anchor="middle">${p2}</text>`
+    + `<text x="16" y="${y0 + hh / 2 + 5}" text-anchor="middle">${h}</text>`
+    + `<rect class="w" x="${x0}" y="${y0}" width="${w1}" height="${hh}"/><rect class="w2" x="${x0 + w1}" y="${y0}" width="${w2}" height="${hh}"/>`
+    + `<text x="${r1(sr)}" y="${y0 + hh / 2 + 5}" text-anchor="middle">${h} · ${p1} = ${h * p1}</text>`
+    + `<line class="p" x1="${r1(sr2)}" y1="${y0 + hh}" x2="${r1(sr2)}" y2="${y0 + hh + 10}"/>`
+    + `<text x="${r1(xk)}" y="${y0 + hh + 24}" text-anchor="end">${h} · ${p2} = ${h * p2}</text>`
+    + `<text x="${x0}" y="${y0 + hh + 24}">${minus ? `${h * (p1 + p2)} − ${h * p2} = ${h * p1}` : `${h * p1} + ${h * p2} = ${h * (p1 + p2)}`}</text></svg>`;
+  return s;
+}
 
 // --- Zadania i ściągi
 
@@ -58,19 +148,26 @@ export default {
           slownie: "Gdy jest kilka grup po tyle samo i szukamy wszystkich rzeczy, mnożymy. Gdy dzielimy rzeczy po równo albo pytamy, ile będzie grup, dzielimy.",
           tex: "5\\cdot 6=30\\qquad 30:6=5",
           przyklad: "$24$ uczniów ustawiamy w grupy po $4$. Ile grup? Dzielimy: $24 : 4 = 6$. A $6$ grup po $4$ uczniów to $6 \\cdot 4 = 24$ uczniów.",
-          uwaga: "Przed dzieleniem sprawdź, co jest całością. Całość to liczba, którą dzielimy, a nie ta, która jest mniejsza.",
+          uwaga: "Przed dzieleniem sprawdź, co jest całością. Całość to wszystkie rzeczy razem. Dzielimy ją na części, więc to ona jest większą liczbą.",
         },
         {
           nazwa: "Ile razy, a o ile",
           slownie: "„Ile razy więcej” albo „ile razy mniej” to mnożenie i dzielenie. „O ile więcej” albo „o ile mniej” to dodawanie i odejmowanie.",
-          przyklad: "Ania ma $12$ zł. Bartek ma $3$ razy więcej: $3 \\cdot 12 = 36$ zł. Kasia ma o $3$ zł więcej niż Ania: $12 + 3 = 15$ zł. Ile razy więcej ma Bartek niż Ania? $36 : 12 = 3$.",
+          przyklad: "Ania ma $12$ zł. Bartek ma $3$ razy więcej: $3 \\cdot 12 = 36$ zł. Kasia ma o $3$ zł więcej niż Ania: $12 + 3 = 15$ zł. Ile razy więcej ma Bartek niż Ania? $36 : 12 = 3$. O ile więcej ma Bartek niż Ania? $36 - 12 = 24$.",
           uwaga: "„Trzy razy więcej” to nie to samo co „o trzy więcej”. Przeczytaj uważnie, które to jest.",
+          rysunek: rysPaski(),
         },
         {
           nazwa: "Kilka działań i odpowiedź",
           slownie: "Gdy zadanie ma kilka kroków, licz po kolei i zapisuj każdy krok. Na końcu sprawdź, czy wynik ma sens, i napisz odpowiedź całym zdaniem.",
           przyklad: "Bilet kosztuje $8$ zł. Kupiono $5$ biletów i zapłacono $50$ zł. Ile pieniędzy wróci? Najpierw $5 \\cdot 8 = 40$ zł, potem $50 - 40 = 10$ zł. Odpowiedź: Wróci $10$ zł.",
           uwaga: "Odpowiedz na pytanie, które zadano. Wynik pierwszego kroku ($40$ zł) nie jest jeszcze odpowiedzią.",
+        },
+        {
+          nazwa: "Sprawdź odpowiedź z treścią",
+          slownie: "Gdy masz wynik, wróć do zadania. Włóż wynik do opowieści i zobacz, czy wszystko się zgadza. Pomyśl też, czy taki wynik jest możliwy.",
+          przyklad: "Mama włożyła $36$ jajek do pudełek po $6$. Wyszło $6$ pudełek. Sprawdzam: $6$ pudełek po $6$ jajek to $6 \\cdot 6 = 36$ jajek. Zgadza się.",
+          uwaga: "Wynik musi pasować do pytania. Jeśli pytają o pieniądze, odpowiedź ma być w złotych, a jeśli o osoby, to w osobach.",
         },
       ],
       jak: [
@@ -113,19 +210,31 @@ export default {
             { tekst: "Ola ma o $24$ klocki więcej niż Jaś.", litery: "PF", poprawna: 0 },
           ],
         },
+        {
+          nr: "6",
+          tresc: "Basia ma $6$ zł, a Ola ma $24$ zł. Ile razy więcej pieniędzy ma Ola niż Basia? **Wybierz właściwą odpowiedź.**",
+          opcje: ["$4$", "$18$", "$30$", "$144$"],
+          poprawna: 0,
+        },
+        {
+          nr: "7",
+          tresc: "Na stole stoi $5$ talerzy, a na każdym leży po $8$ ciastek. Dzieci zjadły $12$ ciastek. Które działanie pokazuje, ile ciastek zostało? **Wybierz właściwą odpowiedź.**",
+          opcje: ["$5 + 8 - 12$", "$5 \\cdot 8 + 12$", "$8 \\cdot 12 - 5$", "$5 \\cdot 8 - 12$"],
+          poprawna: 3,
+        },
       ],
       otwarte: [
         {
-          nr: "6",
+          nr: "8",
           punkty: 2,
           tresc: "W autobusie jechało $45$ osób. Na przystanku wysiadło $9$ osób, a wsiadło $3$ razy więcej osób, niż wysiadło. Ile osób jedzie teraz autobusem? **Zapisz obliczenia.**",
           rozwiazanie: "Wsiadło $3$ razy więcej osób, niż wysiadło: $3 \\cdot 9 = 27$.\n\nPo wysiadaniu zostało: $45 - 9 = 36$ osób.\n\nPotem wsiadło $27$ osób: $36 + 27 = 63$.\n\nOdpowiedź: Teraz autobusem jadą $63$ osoby.",
         },
         {
-          nr: "7",
+          nr: "9",
           punkty: 2,
-          tresc: "Klasa 4a zbiera pieniądze na wycieczkę. Każdy z $12$ uczniów wpłacił po $15$ zł. Autokar kosztuje $140$ zł, a resztę pieniędzy przeznaczono na bilety do muzeum. Ile złotych zostanie na bilety? **Zapisz obliczenia.**",
-          rozwiazanie: "Wszyscy wpłacili razem: $12 \\cdot 15 = 12 \\cdot 10 + 12 \\cdot 5 = 120 + 60 = 180$ zł.\n\nPo zapłaceniu za autokar zostanie: $180 - 140 = 40$ zł.\n\nOdpowiedź: Na bilety zostanie $40$ zł.",
+          tresc: "Klasa 4a zbiera pieniądze na wycieczkę. Każdy z $24$ uczniów wpłacił po $15$ zł. Autokar kosztuje $300$ zł, a resztę pieniędzy przeznaczono na bilety do muzeum. Ile złotych zostanie na bilety? **Zapisz obliczenia.**",
+          rozwiazanie: "Wszyscy wpłacili razem: $24 \\cdot 15 = 24 \\cdot 10 + 24 \\cdot 5 = 240 + 120 = 360$ zł.\n\nPo zapłaceniu za autokar zostanie: $360 - 300 = 60$ zł.\n\nOdpowiedź: Na bilety zostanie $60$ zł.",
         },
       ],
       generatory: [
@@ -179,7 +288,7 @@ export default {
             const tryb = r.int(0, 5);
             const n = r.int(2, 9);
             if (tryb === 0) {
-              const x = r.int(2, 30);
+              const x = r.int(2, cz.maks);
               return {
                 tresc: `${A} ${v} $${x}$ ${cz.jedn}. ${B} ${v} $${n}$ razy więcej. Ile ${cz.ile} ${v} ${B}?`,
                 pola: [{ id: "w", typ: "liczba", etykieta: `Ile ${cz.ile}` }],
@@ -200,7 +309,7 @@ export default {
               };
             }
             if (tryb === 2) {
-              const x = r.int(2, 30);
+              const x = r.int(2, cz.maks);
               return {
                 tresc: `${A} ${v} $${x}$ ${cz.jedn}. ${B} ${v} $${n}$ razy więcej. Ile ${cz.ile} ${vpl} razem?`,
                 pola: [{ id: "w", typ: "liczba", etykieta: "Razem" }],
@@ -210,7 +319,7 @@ export default {
               };
             }
             if (tryb === 3) {
-              const x = r.int(10, 90);
+              const x = r.int(10, cz.maks3);
               const d = r.int(5, 40);
               return {
                 tresc: `${A} ${v} $${x}$ ${cz.jedn}. ${B} ${v} o $${d}$ ${cz.jedn.split(" ")[0]} więcej. Ile ${cz.ile} ${vpl} razem?`,
@@ -220,7 +329,7 @@ export default {
                 rozwiazanie: [`„O $${d}$ więcej” to dodawanie: ${B} ${v} $${x} + ${d} = ${x + d}$.`, `Razem: $${x} + ${x + d} = ${2 * x + d}$.`],
               };
             }
-            const x = tryb === 4 ? r.int(2, 10) : r.int(2, 30);
+            const x = tryb === 4 ? r.int(2, 10) : r.int(2, cz.maks);
             if (tryb === 4) {
               return {
                 tresc: `${A} ${v} $${x}$ ${cz.jedn}, a ${B} ${v} $${n * x}$ ${cz.jedn.split(" ")[0]}. Ile razy więcej ${v} ${B} niż ${A}?`,
@@ -239,6 +348,42 @@ export default {
             };
           },
         },
+        {
+          id: "zadania-zakupy",
+          nazwa: "Zakupy w kilku krokach",
+          opis: "Zadanie z kilkoma działaniami: ile reszty dostaniesz albo ile zapłacisz za dwie rzeczy.",
+          generuj(r) {
+            const kob = r.chance();
+            const os = r.pick(kob ? ["Ola", "Kasia", "Ewa", "Marta"] : ["Kuba", "Marek", "Tomek", "Adam"]);
+            const kupil = kob ? "kupiła" : "kupił";
+            const a = r.pick(ZAKUPY);
+            const n = r.int(2, 9);
+            const c = r.int(a.c[0], a.c[1]);
+            if (r.chance()) {
+              const koszt = n * c;
+              const S = [10, 20, 50, 100].find((s) => s > koszt);
+              return {
+                tresc: `${os} ${kupil} $${n}$ ${licz(n, a.f)} po $${c}$ zł i ${kob ? "zapłaciła" : "zapłacił"} banknotem $${S}$ zł. Ile złotych reszty ${kob ? "dostała" : "dostał"}?`,
+                pola: [{ id: "w", typ: "liczba", etykieta: "Reszta" }],
+                odpowiedz: { w: S - koszt },
+                wynik: `$${S - koszt}$`,
+                rozwiazanie: [`Najpierw liczymy, ile kosztują zakupy: $${n} \\cdot ${c} = ${koszt}$ zł.`, `Potem odejmujemy od banknotu: $${S} - ${koszt} = ${S - koszt}$ zł.`],
+              };
+            }
+            const b = r.pick(ZAKUPY.filter((z) => z !== a));
+            const m = r.int(2, 9);
+            const d = r.int(b.c[0], b.c[1]);
+            const X = n * c;
+            const Y = m * d;
+            return {
+              tresc: `${os} ${kupil} $${n}$ ${licz(n, a.f)} po $${c}$ zł oraz $${m}$ ${licz(m, b.f)} po $${d}$ zł. Ile złotych ${kob ? "zapłaciła" : "zapłacił"} za wszystko?`,
+              pola: [{ id: "w", typ: "liczba", etykieta: "Razem" }],
+              odpowiedz: { w: X + Y },
+              wynik: `$${X + Y}$`,
+              rozwiazanie: [`Pierwsze zakupy: $${n} \\cdot ${c} = ${X}$ zł.`, `Drugie zakupy: $${m} \\cdot ${d} = ${Y}$ zł.`, `Razem: $${X} + ${Y} = ${X + Y}$ zł.`],
+            };
+          },
+        },
       ],
     },
 
@@ -253,6 +398,7 @@ export default {
           tex: "4\\cdot 6=6+6+6+6=24",
           przyklad: "$3 \\cdot 5 = 5 + 5 + 5 = 15$. To trzy grupy po pięć.",
           uwaga: "$3 \\cdot 5$ to nie jest $3 + 5$. Mnożenie to dodawanie takich samych składników.",
+          rysunek: rysRzedy(),
         },
         {
           nazwa: "Czynniki i iloczyn",
@@ -260,6 +406,7 @@ export default {
           tex: "6\\cdot 7=42",
           przyklad: "W działaniu $6 \\cdot 7 = 42$ liczby $6$ i $7$ to czynniki, a $42$ to iloczyn. Zamiana czynników nic nie zmienia: $7 \\cdot 6 = 42$.",
           uwaga: "Dzięki zamianie czynników wystarczy znać połowę tabliczki: jeśli znasz $4 \\cdot 9$, to znasz też $9 \\cdot 4$.",
+          rysunek: rysObrot(),
         },
         {
           nazwa: "Mnożenie przez 0 i przez 1",
@@ -283,25 +430,25 @@ export default {
       ],
       zadania: [
         {
-          nr: "8",
+          nr: "10",
           tresc: "Oblicz $7 \\cdot 8$. **Wybierz właściwą odpowiedź.**",
           opcje: ["$54$", "$56$", "$63$", "$49$"],
           poprawna: 1,
         },
         {
-          nr: "9",
+          nr: "11",
           tresc: "Jak nazywa się liczba $54$ w działaniu $6 \\cdot 9 = 54$? **Wybierz właściwą odpowiedź.**",
           opcje: ["iloczynem", "czynnikiem", "ilorazem", "różnicą"],
           poprawna: 0,
         },
         {
-          nr: "10",
+          nr: "12",
           tresc: "Które z działań ma wynik $0$? **Wybierz właściwą odpowiedź.**",
           opcje: ["$9 \\cdot 1$", "$9 \\cdot 9$", "$9 \\cdot 0$", "$9 + 0$"],
           poprawna: 2,
         },
         {
-          nr: "11",
+          nr: "13",
           tresc: "Wiadomo, że $7 \\cdot 6 = 42$. **Dla każdego zdania wybierz P, jeśli jest prawdziwe, albo F, jeśli jest fałszywe.**",
           czesci: [
             { tekst: "$6 \\cdot 7 = 42$", litery: "PF", poprawna: 0 },
@@ -310,21 +457,33 @@ export default {
           ],
         },
         {
-          nr: "12",
+          nr: "14",
           tresc: "Który z iloczynów jest największy? **Wybierz właściwą odpowiedź.**",
           opcje: ["$4 \\cdot 10$", "$6 \\cdot 7$", "$5 \\cdot 9$", "$8 \\cdot 5$"],
           poprawna: 2,
         },
+        {
+          nr: "15",
+          tresc: "W wytłaczance jest $6$ jajek. Ile jajek jest w $4$ takich wytłaczankach? **Wybierz właściwą odpowiedź.**",
+          opcje: ["$24$", "$10$", "$64$", "$18$"],
+          poprawna: 0,
+        },
+        {
+          nr: "16",
+          tresc: "W pudełku jest $12$ kredek. Ile kredek jest w $5$ takich pudełkach? **Wybierz właściwą odpowiedź.**",
+          opcje: ["$17$", "$48$", "$512$", "$60$"],
+          poprawna: 3,
+        },
       ],
       otwarte: [
         {
-          nr: "13",
+          nr: "17",
           punkty: 2,
           tresc: "W sali kinowej jest $9$ rzędów po $8$ miejsc. Na seans sprzedano bilety na wszystkie miejsca oprócz $5$. Ile biletów sprzedano? **Zapisz obliczenia.**",
           rozwiazanie: "Wszystkich miejsc jest: $9 \\cdot 8$. Liczymy z łatwiejszego iloczynu: $9 \\cdot 8 = 10 \\cdot 8 - 8 = 80 - 8 = 72$.\n\nNie sprzedano $5$ biletów, więc sprzedano: $72 - 5 = 67$.\n\nOdpowiedź: Sprzedano $67$ biletów.",
         },
         {
-          nr: "14",
+          nr: "18",
           punkty: 2,
           tresc: "Oblicz $8 \\cdot 7$ na dwa sposoby: raz jako $8 \\cdot 5 + 8 \\cdot 2$, a drugi raz jako $10 \\cdot 7 - 2 \\cdot 7$. Sprawdź, czy wyniki są takie same, i porównaj je z $7 \\cdot 8$. **Zapisz obliczenia.**",
           rozwiazanie: "Pierwszy sposób: $8 \\cdot 5 + 8 \\cdot 2 = 40 + 16 = 56$.\n\nDrugi sposób: $10 \\cdot 7 - 2 \\cdot 7 = 70 - 14 = 56$.\n\nWyniki są takie same. Po zamianie czynników też wychodzi $7 \\cdot 8 = 56$.\n\nOdpowiedź: $8 \\cdot 7 = 56$.",
@@ -397,6 +556,35 @@ export default {
             };
           },
         },
+        {
+          id: "tabliczka-nogi",
+          nazwa: "Nogi zwierząt",
+          opis: "Zadanie z życia: ile nóg mają razem zwierzęta jednego albo dwóch rodzajów.",
+          generuj(r) {
+            const A = r.pick(NOGI);
+            const n = r.int(2, 12);
+            if (r.chance()) {
+              return {
+                tresc: `${A.jedno}. Ile nóg ${licz(n, ["mają", "ma"])} razem $${n}$ ${licz(n, A.f)}?`,
+                pola: [{ id: "w", typ: "liczba", etykieta: "Nóg razem" }],
+                odpowiedz: { w: n * A.nogi },
+                wynik: `$${n * A.nogi}$`,
+                rozwiazanie: [`Każde zwierzę ma tyle samo nóg, więc mnożymy: $${n} \\cdot ${A.nogi} = ${n * A.nogi}$.`],
+              };
+            }
+            const B = r.pick(NOGI.filter((z) => z !== A));
+            const m = r.int(2, 12);
+            const X = n * A.nogi;
+            const Y = m * B.nogi;
+            return {
+              tresc: `${A.jedno}. ${B.jedno}. Ile nóg mają razem $${n}$ ${licz(n, A.f)} i $${m}$ ${licz(m, B.f)}?`,
+              pola: [{ id: "w", typ: "liczba", etykieta: "Nóg razem" }],
+              odpowiedz: { w: X + Y },
+              wynik: `$${X + Y}$`,
+              rozwiazanie: [`Nogi ${A.f[1]}: $${n} \\cdot ${A.nogi} = ${X}$.`, `Nogi ${B.f[1]}: $${m} \\cdot ${B.nogi} = ${Y}$.`, `Razem: $${X} + ${Y} = ${X + Y}$ nóg.`],
+            };
+          },
+        },
       ],
     },
 
@@ -410,7 +598,7 @@ export default {
           slownie: "Liczbę, którą dzielimy, nazywamy dzielną. Liczbę, przez którą dzielimy, nazywamy dzielnikiem. Wynik dzielenia to iloraz.",
           tex: "42:6=7",
           przyklad: "W działaniu $42 : 6 = 7$ liczba $42$ to dzielna, $6$ to dzielnik, a $7$ to iloraz.",
-          uwaga: "W dzieleniu kolejność jest ważna: $42 : 6 = 7$, ale $6 : 42$ to zupełnie inne działanie.",
+          uwaga: "W dzieleniu nie wolno zamieniać dzielnej z dzielnikiem. $42 : 6 = 7$, ale $6 : 42$ nie daje $7$.",
         },
         {
           nazwa: "Dzielenie i mnożenie",
@@ -421,9 +609,10 @@ export default {
         },
         {
           nazwa: "Dwa znaczenia dzielenia",
-          slownie: "Dzielenie po równo: ile dostanie każdy. Dzielenie na grupy: ile razy jedna liczba mieści się w drugiej. W obu przypadkach działanie jest takie samo.",
+          slownie: "Dzielenie po równo: ile dostanie każdy. Dzielenie przez mieszczenie: ile razy jedna liczba mieści się w drugiej, czyli ile będzie grup. W obu przypadkach działanie jest takie samo.",
           przyklad: "$20$ cukierków dla $4$ dzieci po równo: $20 : 4 = 5$ cukierków dla każdego. $20$ cukierków w torebkach po $4$: $20 : 4 = 5$ torebek.",
           uwaga: "Wynik ma inne znaczenie w każdym z tych zadań (cukierki albo torebki), więc zawsze sprawdź, o co pytają.",
+          rysunek: rysDwaDzielenia(),
         },
         {
           nazwa: "Dzielenie przez 1 i przez zero",
@@ -448,31 +637,31 @@ export default {
       ],
       zadania: [
         {
-          nr: "15",
+          nr: "19",
           tresc: "Jak nazywa się liczba $8$ w działaniu $56 : 8 = 7$? **Wybierz właściwą odpowiedź.**",
           opcje: ["dzielną", "ilorazem", "dzielnikiem", "iloczynem"],
           poprawna: 2,
         },
         {
-          nr: "16",
+          nr: "20",
           tresc: "Oblicz $63 : 7$. **Wybierz właściwą odpowiedź.**",
           opcje: ["$7$", "$8$", "$56$", "$9$"],
           poprawna: 3,
         },
         {
-          nr: "17",
+          nr: "21",
           tresc: "Jaka liczba pasuje w miejsce $\\square$ w równości $\\square : 6 = 8$? **Wybierz właściwą odpowiedź.**",
           opcje: ["$14$", "$48$", "$42$", "$54$"],
           poprawna: 1,
         },
         {
-          nr: "18",
+          nr: "22",
           tresc: "Jaka liczba pasuje w miejsce $\\square$ w równości $45 : \\square = 9$? **Wybierz właściwą odpowiedź.**",
           opcje: ["$36$", "$405$", "$5$", "$54$"],
           poprawna: 2,
         },
         {
-          nr: "19",
+          nr: "23",
           tresc: "Wiadomo, że $8 \\cdot 9 = 72$. **Dla każdego zdania wybierz P, jeśli jest prawdziwe, albo F, jeśli jest fałszywe.**",
           czesci: [
             { tekst: "$72 : 9 = 8$", litery: "PF", poprawna: 0 },
@@ -480,16 +669,33 @@ export default {
             { tekst: "$9 : 72 = 8$", litery: "PF", poprawna: 1 },
           ],
         },
+        {
+          nr: "24",
+          tresc: "Które zadanie rozwiążesz działaniem $24 : 6$? **Wybierz właściwą odpowiedź.**",
+          opcje: [
+            "W klasie jest $24$ uczniów. Ustawiamy ich w grupy po $6$. Ile będzie grup?",
+            "Jeden zeszyt kosztuje $6$ zł. Ile kosztują $24$ zeszyty?",
+            "Ola ma $24$ zł, a Ewa ma o $6$ zł mniej. Ile złotych ma Ewa?",
+            "Ola ma $6$ zł, a Ewa ma $4$ razy więcej. Ile złotych ma Ewa?",
+          ],
+          poprawna: 0,
+        },
+        {
+          nr: "25",
+          tresc: "Które z tych działań nie ma wyniku? **Wybierz właściwą odpowiedź.**",
+          opcje: ["$0 : 7$", "$7 : 1$", "$7 : 7$", "$7 : 0$"],
+          poprawna: 3,
+        },
       ],
       otwarte: [
         {
-          nr: "20",
+          nr: "26",
           punkty: 2,
           tresc: "Pani Ewa upiekła $48$ ciastek i rozłożyła je po równo na $6$ talerzyków. Ile ciastek leży na jednym talerzyku? Ile talerzyków by potrzebowała, gdyby na każdym leżały po $4$ ciastka? **Zapisz obliczenia.**",
           rozwiazanie: "Dzielimy po równo na $6$ talerzyków: $48 : 6 = 8$. Sprawdzenie: $6 \\cdot 8 = 48$.\n\nGdy na talerzyku leżą po $4$ ciastka, pytamy, ile razy $4$ mieści się w $48$: $48 : 4 = 12$. Sprawdzenie: $12 \\cdot 4 = 48$.\n\nOdpowiedź: Na jednym talerzyku leży $8$ ciastek. Po $4$ ciastka na talerzyku potrzeba $12$ talerzyków.",
         },
         {
-          nr: "21",
+          nr: "27",
           punkty: 2,
           tresc: "Znajdź brakujące liczby: $\\square : 5 = 9$, $72 : \\square = 8$ oraz $\\square : 9 = 7$. Sprawdź wyniki mnożeniem. **Zapisz obliczenia.**",
           rozwiazanie: "W pierwszej równości brakuje dzielnej, więc mnożymy: $9 \\cdot 5 = 45$. Sprawdzenie: $45 : 5 = 9$.\n\nW drugiej równości brakuje dzielnika, więc dzielimy: $72 : 8 = 9$. Sprawdzenie: $72 : 9 = 8$.\n\nW trzeciej równości brakuje dzielnej: $7 \\cdot 9 = 63$. Sprawdzenie: $63 : 9 = 7$.\n\nOdpowiedź: Brakujące liczby to $45$, $9$ i $63$.",
@@ -568,6 +774,47 @@ export default {
             };
           },
         },
+        {
+          id: "dzielenie-zadania",
+          nazwa: "Dzielenie w zadaniu",
+          opis: "Zadanie tekstowe z dzieleniem bez reszty: podział po równo albo ile razy jedna liczba mieści się w drugiej.",
+          generuj(r) {
+            const tryb = r.int(0, 2);
+            if (tryb === 0) {
+              const n = r.int(2, 10);
+              const q = r.int(3, 12);
+              const rz = r.pick([["kredki", "kredek"], ["naklejki", "naklejek"], ["cukierki", "cukierków"], ["karteczki", "karteczek"], ["zeszyty", "zeszytów"]]);
+              return {
+                tresc: `Nauczycielka rozdała po równo $${n * q}$ ${licz(n * q, rz)} między $${n}$ uczniów. Ile ${rz[1]} dostał każdy uczeń?`,
+                pola: [{ id: "w", typ: "liczba", etykieta: "Każdy uczeń" }],
+                odpowiedz: { w: q },
+                wynik: `$${q}$`,
+                rozwiazanie: [`Dzielimy po równo: $${n * q} : ${n} = ${q}$.`, `Sprawdzenie: $${n} \\cdot ${q} = ${n * q}$.`],
+              };
+            }
+            if (tryb === 1) {
+              const c = r.int(2, 9);
+              const q = r.int(3, 12);
+              const rz = r.pick([["baton", "batonów"], ["długopis", "długopisów"], ["zeszyt", "zeszytów"], ["lizak", "lizaków"]]);
+              return {
+                tresc: `Masz $${c * q}$ zł. Jeden ${rz[0]} kosztuje $${c}$ zł. Ile ${rz[1]} możesz kupić?`,
+                pola: [{ id: "w", typ: "liczba", etykieta: "Ile możesz kupić" }],
+                odpowiedz: { w: q },
+                wynik: `$${q}$`,
+                rozwiazanie: [`Pytamy, ile razy $${c}$ zł mieści się w $${c * q}$ zł, więc dzielimy: $${c * q} : ${c} = ${q}$.`, `Sprawdzenie: $${q} \\cdot ${c} = ${c * q}$.`],
+              };
+            }
+            const c = r.int(2, 6);
+            const q = r.int(3, 12);
+            return {
+              tresc: `Na wycieczkę jedzie $${c * q}$ uczniów. W jednej łódce ${licz(c, ["mieszczą się", "mieści się"])} $${c}$ ${licz(c, ["osoby", "osób"])}. Ile łódek potrzeba?`,
+              pola: [{ id: "w", typ: "liczba", etykieta: "Łódek" }],
+              odpowiedz: { w: q },
+              wynik: `$${q}$`,
+              rozwiazanie: [`Pytamy, ile razy $${c}$ mieści się w $${c * q}$, więc dzielimy: $${c * q} : ${c} = ${q}$.`, `Sprawdzenie: $${q} \\cdot ${c} = ${c * q}$.`],
+            };
+          },
+        },
       ],
     },
 
@@ -595,7 +842,14 @@ export default {
           slownie: "Czynniki można mnożyć w dowolnej kolejności. Szukamy takich par, które dadzą $10$, $100$ albo $1000$: $2 \\cdot 5$, $4 \\cdot 25$, $8 \\cdot 125$.",
           tex: "25\\cdot 7\\cdot 4=25\\cdot 4\\cdot 7",
           przyklad: "$25 \\cdot 7 \\cdot 4 = 25 \\cdot 4 \\cdot 7 = 100 \\cdot 7 = 700$.",
-          uwaga: "Zamieniać kolejność wolno przy mnożeniu. Przy dzieleniu nie wolno: $12 : 3$ to nie to samo co $3 : 12$.",
+          uwaga: "Zamieniać kolejność wolno przy mnożeniu. Przy dzieleniu nie wolno: $12 : 3 = 4$, ale $3 : 12$ nie daje $4$.",
+        },
+        {
+          nazwa: "Mnożenie przez 5 i przez 50",
+          slownie: "Razy $5$ to połowa z razy $10$. Najpierw pomnóż przez $10$, potem weź połowę, czyli podziel przez $2$. Razy $50$ to połowa z razy $100$.",
+          tex: "5\\cdot 46=460:2=230",
+          przyklad: "$5 \\cdot 46$: najpierw $46 \\cdot 10 = 460$, połowa z $460$ to $230$. A $50 \\cdot 18$: najpierw $18 \\cdot 100 = 1800$, połowa z $1800$ to $900$.",
+          uwaga: "Pamiętaj o połowie. $5 \\cdot 46$ to nie jest $460$, tylko $230$.",
         },
         {
           nazwa: "Mnożenie przez rozbicie",
@@ -603,47 +857,49 @@ export default {
           tex: "6\\cdot 43=6\\cdot 40+6\\cdot 3",
           przyklad: "$6 \\cdot 43 = 6 \\cdot 40 + 6 \\cdot 3 = 240 + 18 = 258$.",
           uwaga: "Pomnóż każdy kawałek, a nie tylko pierwszy. $6 \\cdot 40 + 3$ to nie to samo co $6 \\cdot 43$.",
+          rysunek: rysProstokat({ h: 6, p1: 40, p2: 3, u: 6, uy: 8 }),
         },
         {
           nazwa: "Prawie okrągła liczba",
           slownie: "Gdy czynnik jest tuż przy $100$ albo $1000$, mnożymy przez okrągłą liczbę i poprawiamy wynik. Czynnik trochę mniejszy od okrągłej liczby: poprawkę odejmujemy. Czynnik trochę większy: poprawkę dodajemy.",
           przyklad: "$9 \\cdot 98 = 9 \\cdot 100 - 9 \\cdot 2 = 900 - 18 = 882$. A $9 \\cdot 102 = 900 + 18 = 918$.",
           uwaga: "Poprawkę mnożymy przez drugi czynnik: odejmujemy $9 \\cdot 2$, a nie samo $2$.",
+          rysunek: rysProstokat({ h: 9, p1: 98, p2: 2, u: 2.5, uy: 6, minus: true }),
         },
       ],
       jak: [
         "Obejrzyj czynniki: czy mają zera na końcu, czy któryś jest bliski $100$ albo $1000$, czy da się utworzyć parę typu $4 \\cdot 25$.",
         "Z zerami: pomnóż liczby bez zer i dopisz wszystkie zera z obu czynników.",
-        "Gdy nie ma zer, rozbij jeden czynnik na dziesiątki i jedności albo na okrągłą liczbę z poprawką.",
+        "Gdy nie ma zer, rozbij jeden czynnik na dziesiątki i jedności albo na okrągłą liczbę z poprawką. Przy czynniku $5$ pomnóż przez $10$ i weź połowę.",
         "Oszacuj wynik (na przykład $6 \\cdot 43$ to ok. $6 \\cdot 40 = 240$) i sprawdź, czy dokładny wynik jest podobny.",
       ],
       zadania: [
         {
-          nr: "22",
+          nr: "28",
           tresc: "Oblicz $36 \\cdot 100$. **Wybierz właściwą odpowiedź.**",
           opcje: ["$360$", "$3600$", "$36\\,000$", "$136$"],
           poprawna: 1,
         },
         {
-          nr: "23",
+          nr: "29",
           tresc: "Oblicz $50 \\cdot 40$. **Wybierz właściwą odpowiedź.**",
           opcje: ["$90$", "$200$", "$20\\,000$", "$2000$"],
           poprawna: 3,
         },
         {
-          nr: "24",
+          nr: "30",
           tresc: "Oblicz sprytnie $4 \\cdot 17 \\cdot 25$ (połącz czynniki $4$ i $25$). **Wybierz właściwą odpowiedź.**",
           opcje: ["$170$", "$117$", "$1700$", "$425$"],
           poprawna: 2,
         },
         {
-          nr: "25",
+          nr: "31",
           tresc: "Oblicz $7 \\cdot 198$, zamieniając $198$ na $200 - 2$. **Wybierz właściwą odpowiedź.**",
           opcje: ["$1400$", "$1386$", "$1414$", "$1396$"],
           poprawna: 1,
         },
         {
-          nr: "26",
+          nr: "32",
           tresc: "Sprawdzamy mnożenie. **Dla każdego zdania wybierz P, jeśli jest prawdziwe, albo F, jeśli jest fałszywe.**",
           czesci: [
             { tekst: "$30 \\cdot 40 = 1200$", litery: "PF", poprawna: 0 },
@@ -651,19 +907,37 @@ export default {
             { tekst: "$8 \\cdot 25 = 200$", litery: "PF", poprawna: 0 },
           ],
         },
+        {
+          nr: "33",
+          tresc: "Oblicz $5 \\cdot 68$, mnożąc najpierw przez $10$ i biorąc połowę wyniku. **Wybierz właściwą odpowiedź.**",
+          opcje: ["$680$", "$340$", "$73$", "$3400$"],
+          poprawna: 1,
+        },
+        {
+          nr: "34",
+          tresc: "Oblicz sprytnie $2 \\cdot 39 \\cdot 5$ (połącz czynniki $2$ i $5$). **Wybierz właściwą odpowiedź.**",
+          opcje: ["$390$", "$46$", "$3900$", "$39$"],
+          poprawna: 0,
+        },
       ],
       otwarte: [
         {
-          nr: "27",
+          nr: "35",
           punkty: 2,
           tresc: "W magazynie stoi $8$ palet, a na każdej jest po $125$ kartonów. Ile kartonów jest w magazynie? Ile kartonów byłoby na $16$ takich paletach? Oblicz sprytnie. **Zapisz obliczenia.**",
           rozwiazanie: "Rozbijamy $125$ na $100 + 25$: $8 \\cdot 125 = 8 \\cdot 100 + 8 \\cdot 25$.\n\n$8 \\cdot 100 = 800$ oraz $8 \\cdot 25 = 200$, więc $8 \\cdot 125 = 800 + 200 = 1000$.\n\nPalet jest dwa razy więcej ($16 = 2 \\cdot 8$), więc kartonów też dwa razy więcej: $2 \\cdot 1000 = 2000$.\n\nOdpowiedź: W magazynie jest $1000$ kartonów, a na $16$ paletach byłoby ich $2000$.",
         },
         {
-          nr: "28",
+          nr: "36",
           punkty: 2,
           tresc: "Jeden zeszyt kosztuje $6$ zł. Ile zapłacimy za $43$ zeszyty? Rozbij liczbę $43$ na dziesiątki i jedności. **Zapisz obliczenia.**",
           rozwiazanie: "Rozbijamy $43 = 40 + 3$.\n\nZa $40$ zeszytów: $6 \\cdot 40 = 240$ zł. Za $3$ zeszyty: $6 \\cdot 3 = 18$ zł.\n\nRazem: $240 + 18 = 258$ zł.\n\nOdpowiedź: Za $43$ zeszyty zapłacimy $258$ zł.",
+        },
+        {
+          nr: "37",
+          punkty: 2,
+          tresc: "Długopisy sprzedają w paczkach po $25$ sztuk. Szkoła kupiła $12$ paczek. Ile długopisów kupiła? Oblicz sprytnie: zapisz $12$ jako $4 \\cdot 3$ i połącz czynniki $25$ i $4$. **Zapisz obliczenia.**",
+          rozwiazanie: "Zapisujemy $12 = 4 \\cdot 3$, więc $25 \\cdot 12 = 25 \\cdot 4 \\cdot 3$.\n\nŁączymy parę: $25 \\cdot 4 = 100$.\n\nPotem $100 \\cdot 3 = 300$.\n\nOdpowiedź: Szkoła kupiła $300$ długopisów.",
         },
       ],
       generatory: [
@@ -710,15 +984,26 @@ export default {
         {
           id: "sprytne-mnozenie-sposoby",
           nazwa: "Rozbij albo sparuj",
-          opis: "Pomnóż sprytnie: rozbij czynnik, użyj prawie okrągłej liczby albo połącz czynniki w parę dającą $10$, $100$ lub $1000$.",
+          opis: "Pomnóż sprytnie: rozbij czynnik, użyj prawie okrągłej liczby, pomnóż przez $5$ albo połącz czynniki w parę dającą $10$, $100$ lub $1000$.",
           generuj(r) {
-            const tryb = r.int(0, 2);
+            const tryb = r.int(0, 3);
+            if (tryb === 3) {
+              const x = r.int(12, 99);
+              const w = 5 * x;
+              return {
+                tresc: `Oblicz sprytnie: $5 \\cdot ${x}$.`,
+                pola: [{ id: "w", typ: "liczba", etykieta: "Wynik" }],
+                odpowiedz: { w },
+                wynik: `$${w}$`,
+                rozwiazanie: [`Mnożenie przez $5$ to połowa z mnożenia przez $10$: najpierw $${x} \\cdot 10 = ${10 * x}$.`, `Połowa z $${10 * x}$ to $${10 * x} : 2 = ${w}$.`],
+              };
+            }
             if (tryb === 0) {
               const a = r.int(3, 9);
               let b;
               do {
                 b = r.int(12, 99);
-              } while (b % 10 === 0);
+              } while (b % 10 <= 1);
               const m = Math.floor(b / 10) * 10;
               const n = b % 10;
               const w = a * b;
@@ -737,7 +1022,7 @@ export default {
             if (tryb === 1) {
               const a = r.int(3, 9);
               const R = r.pick([100, 200, 500, 1000]);
-              const d = r.int(1, 3);
+              const d = r.int(2, 3);
               const pod = r.chance();
               const b = pod ? R - d : R + d;
               const w = a * b;
@@ -824,31 +1109,31 @@ export default {
       ],
       zadania: [
         {
-          nr: "29",
+          nr: "38",
           tresc: "Oblicz $4700 : 100$. **Wybierz właściwą odpowiedź.**",
           opcje: ["$47$", "$470$", "$4$", "$407$"],
           poprawna: 0,
         },
         {
-          nr: "30",
+          nr: "39",
           tresc: "Oblicz $5600 : 80$ (skreśl po jednym zerze). **Wybierz właściwą odpowiedź.**",
           opcje: ["$7$", "$700$", "$70$", "$560$"],
           poprawna: 2,
         },
         {
-          nr: "31",
+          nr: "40",
           tresc: "Oblicz $156 : 3$, rozbijając $156$ na $150 + 6$. **Wybierz właściwą odpowiedź.**",
           opcje: ["$56$", "$50$", "$153$", "$52$"],
           poprawna: 3,
         },
         {
-          nr: "32",
+          nr: "41",
           tresc: "Jak można na skróty podzielić liczbę przez $5$? **Wybierz właściwą odpowiedź.**",
           opcje: ["Podzielić przez $2$ i pomnożyć przez $10$.", "Pomnożyć przez $2$ i podzielić przez $10$.", "Podzielić przez $10$ i pomnożyć przez $5$.", "Pomnożyć przez $5$ i podzielić przez $10$."],
           poprawna: 1,
         },
         {
-          nr: "33",
+          nr: "42",
           tresc: "Sprawdzamy dzielenie. **Dla każdego zdania wybierz P, jeśli jest prawdziwe, albo F, jeśli jest fałszywe.**",
           czesci: [
             { tekst: "$9000 : 100 = 900$", litery: "PF", poprawna: 1 },
@@ -856,19 +1141,37 @@ export default {
             { tekst: "$60 : 5 = 60 : 2 + 60 : 3$", litery: "PF", poprawna: 1 },
           ],
         },
+        {
+          nr: "43",
+          tresc: "Oblicz $360 : 4$, dzieląc dwa razy przez $2$. **Wybierz właściwą odpowiedź.**",
+          opcje: ["$90$", "$9$", "$180$", "$140$"],
+          poprawna: 0,
+        },
+        {
+          nr: "44",
+          tresc: "Nauczycielka rozdała po równo $144$ kartki między $6$ uczniów. Ile kartek dostał każdy uczeń? Rozbij $144$ na $120 + 24$. **Wybierz właściwą odpowiedź.**",
+          opcje: ["$20$", "$24$", "$26$", "$864$"],
+          poprawna: 1,
+        },
       ],
       otwarte: [
         {
-          nr: "34",
+          nr: "45",
           punkty: 2,
           tresc: "Wycieczka kosztuje razem $252$ zł i płaci za nią po równo $6$ osób. Ile złotych zapłaci każda osoba? Rozbij liczbę $252$ na $240 + 12$. **Zapisz obliczenia.**",
           rozwiazanie: "Rozbijamy dzielną: $252 = 240 + 12$.\n\nDzielimy każdy kawałek: $240 : 6 = 40$ oraz $12 : 6 = 2$.\n\nDodajemy: $40 + 2 = 42$.\n\nSprawdzenie: $42 \\cdot 6 = 240 + 12 = 252$.\n\nOdpowiedź: Każda osoba zapłaci $42$ zł.",
         },
         {
-          nr: "35",
+          nr: "46",
           punkty: 2,
           tresc: "Piekarnia upiekła $4800$ bułek. Ile toreb potrzeba, jeśli w każdej torbie ma być po $60$ bułek? Ile skrzyń potrzeba, jeśli w każdej skrzyni ma być po $600$ bułek? **Zapisz obliczenia.**",
           rozwiazanie: "Dzielimy $4800 : 60$. Skreślamy po jednym zerze z obu liczb: $480 : 6 = 80$.\n\nDzielimy $4800 : 600$. Skreślamy po dwa zera z obu liczb: $48 : 6 = 8$.\n\nSprawdzenie: $80 \\cdot 60 = 4800$ oraz $8 \\cdot 600 = 4800$.\n\nOdpowiedź: Potrzeba $80$ toreb albo $8$ skrzyń.",
+        },
+        {
+          nr: "47",
+          punkty: 2,
+          tresc: "Kasia ma $340$ naklejek i wkleja je do albumu. Ile stron zapełni, jeśli na każdej stronie przykleja po $5$ naklejek? Oblicz sprytnie: pomnóż przez $2$ i podziel przez $10$. A ile stron zapełni, jeśli na każdej przykleja po $4$ naklejki? Podziel dwa razy przez $2$. **Zapisz obliczenia.**",
+          rozwiazanie: "Po $5$ naklejek: $340 \\cdot 2 = 680$, potem $680 : 10 = 68$. Sprawdzenie: $68 \\cdot 5 = 340$.\n\nPo $4$ naklejki: $340 : 2 = 170$, potem $170 : 2 = 85$. Sprawdzenie: $85 \\cdot 4 = 340$.\n\nOdpowiedź: Kasia zapełni $68$ stron albo $85$ stron.",
         },
       ],
       generatory: [
