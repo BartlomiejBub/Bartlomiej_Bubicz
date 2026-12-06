@@ -579,7 +579,7 @@ export default {
                 pola: [{ id: "m", typ: "liczba", etykieta: "Pole w m²" }],
                 odpowiedz: { m: a * 100 },
                 wynik: `$${fmt(a * 100)}$ m$^2$`,
-                rozwiazanie: [`$1$ ar to $100$ m$^2$.`, `$${a} \\cdot 100 = ${fmt(a * 100)}$ m$^2$.`],
+                rozwiazanie: a == 1 ? [`$1$ ar to $100$ m$^2$.`] : [`$1$ ar to $100$ m$^2$.`, `$${a} \\cdot 100 = ${fmt(a * 100)}$ m$^2$.`],
               };
             }
             if (typ === 2) {
@@ -600,7 +600,7 @@ export default {
               pola: [{ id: "a", typ: "liczba", etykieta: "Pole w arach" }],
               odpowiedz: { a },
               wynik: `$${zap(a)}$ a`,
-              rozwiazanie: [`$1$ ha to $100$ a.`, `$${zap(h)} \\cdot 100 = ${zap(a)}$ a.`],
+              rozwiazanie: zap(h) === "1" ? [`$1$ ha to $100$ a.`] : [`$1$ ha to $100$ a.`, `$${zap(h)} \\cdot 100 = ${zap(a)}$ a.`],
             };
           },
         },
@@ -729,7 +729,7 @@ export default {
               pola: [{ id: "k", typ: "liczba", etykieta: "Koszt w zł" }],
               odpowiedz: { k: puszek * cena },
               wynik: `$${puszek * cena}$ zł`,
-              rozwiazanie: [...kr2, `Koszt: $${puszek} \\cdot ${cena} = ${puszek * cena}$ zł.`],
+              rozwiazanie: [...kr2, puszek === 1 ? `Koszt: $${cena}$ zł.` : `Koszt: $${puszek} \\cdot ${cena} = ${puszek * cena}$ zł.`],
             };
           },
         },
