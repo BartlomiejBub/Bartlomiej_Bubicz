@@ -387,7 +387,7 @@ export default {
         },
         {
           nr: "10",
-          tresc: "Dla której liczby równość $2x + 4 = 18$ jest prawdziwa? **Wybierz właściwą odpowiedź.**",
+          tresc: "Dla której liczby równanie $2x + 4 = 18$ jest prawdziwe? **Wybierz właściwą odpowiedź.**",
           opcje: ["$7$", "$9$", "$22$", "$14$"],
           poprawna: 0,
         },
@@ -493,6 +493,13 @@ export default {
       nazwa: "Jak rozwiązać równanie",
       sciaga: [
         {
+          nazwa: "Zgadywanie i dopełnianie",
+          slownie: "Proste równanie można rozwiązać w pamięci. Przy zgadywaniu wstawiasz kolejne liczby za $x$, aż obie strony wyjdą równe. Przy dopełnianiu pytasz: ile brakuje, żeby wyszedł wynik?",
+          tex: "x+7=15\\qquad 8+7=15",
+          przyklad: "W $x + 7 = 15$ pytamy: ile brakuje do $15$, gdy mamy $7$? Brakuje $8$, więc $x = 8$. W $3x = 21$ pytamy: jaką liczbę pomnożyć przez $3$, żeby wyszło $21$? Liczbę $7$, bo $3 \\cdot 7 = 21$.",
+          uwaga: "Przy większych liczbach zgadywanie trwa długo. Wtedy użyj działania odwrotnego.",
+        },
+        {
           nazwa: "Działanie odwrotne",
           slownie: "Cofamy się od końca. Dodawanie odwracamy odejmowaniem, odejmowanie dodawaniem, mnożenie dzieleniem, a dzielenie mnożeniem.",
           tex: "x+a=b\\Rightarrow x=b-a\\qquad x-a=b\\Rightarrow x=b+a\\qquad ax=b\\Rightarrow x=b:a\\qquad x:a=b\\Rightarrow x=b\\cdot a",
@@ -504,15 +511,16 @@ export default {
           nazwa: "Waga: to samo po obu stronach",
           slownie: "Równanie jest jak waga w równowadze. Gdy z obu stron dodamy albo odejmiemy tę samą liczbę, waga nadal jest w równowadze.",
           tex: "x+7-7=15-7",
+          rysunek: `<svg viewBox="0 0 300 164"><line class="l" x1="30" y1="26" x2="114" y2="26"/><line class="l" x1="72" y1="26" x2="72" y2="118"/><line class="l" x1="56" y1="118" x2="88" y2="118"/><line class="p" x1="30" y1="26" x2="3" y2="96"/><line class="p" x1="30" y1="26" x2="57" y2="96"/><line class="a" x1="3" y1="96" x2="57" y2="96"/><line class="p" x1="114" y1="26" x2="87" y2="96"/><line class="p" x1="114" y1="26" x2="141" y2="96"/><line class="a" x1="87" y1="96" x2="141" y2="96"/><circle class="k" cx="72" cy="26" r="3"/><rect class="w2" x="11" y="72" width="18" height="24"/><rect class="l" x="11" y="72" width="18" height="24"/><text class="t" x="20" y="89" text-anchor="middle">x</text><rect class="w" x="31" y="72" width="18" height="24"/><rect class="l" x="31" y="72" width="18" height="24"/><text x="40" y="89" text-anchor="middle">7</text><rect class="w" x="99" y="72" width="30" height="24"/><rect class="l" x="99" y="72" width="30" height="24"/><text x="114" y="89" text-anchor="middle">15</text><line class="l" x1="185" y1="26" x2="269" y2="26"/><line class="l" x1="227" y1="26" x2="227" y2="118"/><line class="l" x1="211" y1="118" x2="243" y2="118"/><line class="p" x1="185" y1="26" x2="158" y2="96"/><line class="p" x1="185" y1="26" x2="212" y2="96"/><line class="a" x1="158" y1="96" x2="212" y2="96"/><line class="p" x1="269" y1="26" x2="242" y2="96"/><line class="p" x1="269" y1="26" x2="296" y2="96"/><line class="a" x1="242" y1="96" x2="296" y2="96"/><circle class="k" cx="227" cy="26" r="3"/><rect class="w2" x="172" y="72" width="26" height="24"/><rect class="l" x="172" y="72" width="26" height="24"/><text class="t" x="185" y="89" text-anchor="middle">x</text><rect class="w" x="256" y="72" width="26" height="24"/><rect class="l" x="256" y="72" width="26" height="24"/><text x="269" y="89" text-anchor="middle">8</text><line class="a" x1="145" y1="60" x2="155" y2="60"/><polyline class="a" points="151,56 155,60 151,64"/><text x="72" y="140" text-anchor="middle"><tspan font-style="italic">x</tspan> + 7 = 15</text><text x="227" y="140" text-anchor="middle"><tspan font-style="italic">x</tspan> = 8</text><text class="tm" x="150" y="156" text-anchor="middle">z obu stron zdejmujemy 7</text></svg>`,
           przyklad: "W równaniu $x + 7 = 15$ odejmujemy $7$ od obu stron: $x + 7 - 7 = 15 - 7$, czyli $x = 8$.",
           uwaga: "Odejmujemy (albo dodajemy) po obu stronach znaku $=$, nie tylko po jednej.",
         },
         {
           nazwa: "Niewiadoma po minusie lub dzieleniu",
-          slownie: "Gdy $x$ jest odjemnikiem albo dzielnikiem, myślimy: ile odjęto albo przez ile dzielono. Zamieniamy to na działanie, którego wynikiem jest $x$.",
+          slownie: "Gdy $x$ jest liczbą, którą odejmujemy, albo liczbą, przez którą dzielimy, myślimy: co zrobiono z liczbą na początku? Zamieniamy to na działanie, którego wynikiem jest $x$.",
           tex: "a-x=b\\Rightarrow x=a-b\\qquad a:x=b\\Rightarrow x=a:b",
           litery: "$a$, $b$ – liczby z równania.",
-          przyklad: "W $12 - x = 5$ od $12$ odjęto $x$ i zostało $5$. Zatem $x = 12 - 5 = 7$.",
+          przyklad: "W $12 - x = 5$ od $12$ odjęto $x$ i zostało $5$. Zatem $x = 12 - 5 = 7$. W $12 : x = 3$ liczbę $12$ podzielono przez $x$ i wyszło $3$. Zatem $x = 12 : 3 = 4$.",
           uwaga: "W $12 - x = 5$ nie liczymy $5 - 12$. Przy odejmowaniu i dzieleniu kolejność ma znaczenie.",
         },
         {
@@ -660,6 +668,7 @@ export default {
           tex: "2x+5=17\\qquad 2x=17-5=12\\qquad x=12:2=6",
           przyklad: "W $2x + 5 = 17$ na końcu dodano $5$, więc odejmujemy: $2x = 12$. Potem dzielimy przez $2$: $x = 6$. Sprawdzenie: $2 \\cdot 6 + 5 = 17$.",
           uwaga: "Nie dziel od razu całej prawej strony. Z $2x + 5 = 17$ nie wychodzi $17 : 2$.",
+          rysunek: `<svg viewBox="0 0 300 124"><text class="tm" x="150" y="14" text-anchor="middle">Co zrobiono z liczbą x</text><rect class="w2" x="20" y="20" width="50" height="30"/><rect class="l" x="20" y="20" width="50" height="30"/><text class="t" x="45" y="40" text-anchor="middle">x</text><rect class="w" x="125" y="20" width="50" height="30"/><rect class="l" x="125" y="20" width="50" height="30"/><text x="150" y="40" text-anchor="middle">2x</text><rect class="w" x="230" y="20" width="50" height="30"/><rect class="l" x="230" y="20" width="50" height="30"/><text x="255" y="40" text-anchor="middle">17</text><line class="a" x1="75" y1="35" x2="120" y2="35"/><polyline class="a" points="116,31 120,35 116,39"/><text class="tm" x="97.5" y="28" text-anchor="middle">· 2</text><line class="a" x1="180" y1="35" x2="225" y2="35"/><polyline class="a" points="221,31 225,35 221,39"/><text class="tm" x="202.5" y="28" text-anchor="middle">+ 5</text><text class="tm" x="150" y="76" text-anchor="middle">Jak się cofamy</text><rect class="w2" x="20" y="82" width="50" height="30"/><rect class="l" x="20" y="82" width="50" height="30"/><text x="45" y="102" text-anchor="middle">6</text><rect class="w" x="125" y="82" width="50" height="30"/><rect class="l" x="125" y="82" width="50" height="30"/><text x="150" y="102" text-anchor="middle">12</text><rect class="w" x="230" y="82" width="50" height="30"/><rect class="l" x="230" y="82" width="50" height="30"/><text x="255" y="102" text-anchor="middle">17</text><line class="a" x1="120" y1="97" x2="75" y2="97"/><polyline class="a" points="79,93 75,97 79,101"/><text class="tm" x="97.5" y="90" text-anchor="middle">: 2</text><line class="a" x1="225" y1="97" x2="180" y2="97"/><polyline class="a" points="184,93 180,97 184,101"/><text class="tm" x="202.5" y="90" text-anchor="middle">− 5</text></svg>`,
         },
         {
           nazwa: "Niewiadoma podzielona przez liczbę",
@@ -672,6 +681,13 @@ export default {
           nazwa: "Liczenie jednej strony",
           slownie: "Gdy po jednej stronie równania są same liczby, najpierw je liczymy. Dopiero potem rozwiązujemy równanie.",
           przyklad: "$4x = 7 + 9$. Liczymy prawą stronę: $4x = 16$. Dzielimy: $x = 16 : 4 = 4$.",
+        },
+        {
+          nazwa: "Równanie z nawiasem",
+          slownie: "Wyrażenie w nawiasie traktujemy jak jedną liczbę. Najpierw cofamy działanie spoza nawiasu, a potem działanie w nawiasie.",
+          tex: "2\\cdot(x+3)=14\\qquad x+3=7\\qquad x=4",
+          przyklad: "W $2 \\cdot (x + 3) = 14$ cały nawias jest mnożony przez $2$. Dzielimy: $x + 3 = 14 : 2 = 7$. Potem odejmujemy: $x = 7 - 3 = 4$. Sprawdzenie: $2 \\cdot (4 + 3) = 2 \\cdot 7 = 14$.",
+          uwaga: "Najpierw cofnij mnożenie przez $2$. Nie odejmuj od razu $3$ od $14$, bo $x = 11$ nie spełnia równania.",
         },
         {
           nazwa: "Ułamki i liczby dziesiętne",
@@ -717,19 +733,31 @@ export default {
           opcje: ["$\\frac{7}{10}$", "$\\frac{1}{2}$", "$1\\frac{3}{10}$", "$\\frac{7}{5}$"],
           poprawna: 1,
         },
+        {
+          nr: "27",
+          tresc: "Rozwiąż równanie $2 \\cdot (x + 3) = 14$. Ile wynosi $x$? **Wybierz właściwą odpowiedź.**",
+          opcje: ["$4$", "$7$", "$11$", "$8$"],
+          poprawna: 0,
+        },
       ],
       otwarte: [
         {
-          nr: "27",
+          nr: "28",
           punkty: 2,
           tresc: "Rozwiąż równanie $6x - 7 = 29$ i sprawdź rozwiązanie. **Zapisz obliczenia.**",
           rozwiazanie: "Na końcu od $6x$ odjęto $7$. Cofamy się i dodajemy $7$ do $29$: $6x = 29 + 7 = 36$.\n\nTeraz dzielimy przez $6$: $x = 36 : 6 = 6$.\n\nSprawdzenie: $6 \\cdot 6 - 7 = 36 - 7 = 29$, czyli lewa strona jest równa prawej.\n\nOdpowiedź: $x = 6$.",
         },
         {
-          nr: "28",
+          nr: "29",
           punkty: 2,
           tresc: "Rozwiąż równanie $\\frac{x}{5} - 3 = 4$ i sprawdź rozwiązanie. **Zapisz obliczenia.**",
           rozwiazanie: "Na końcu od $\\frac{x}{5}$ odjęto $3$. Cofamy się i dodajemy $3$ do $4$: $\\frac{x}{5} = 4 + 3 = 7$.\n\nTeraz mnożymy przez $5$: $x = 7 \\cdot 5 = 35$.\n\nSprawdzenie: $35 : 5 - 3 = 7 - 3 = 4$, czyli lewa strona jest równa prawej.\n\nOdpowiedź: $x = 35$.",
+        },
+        {
+          nr: "30",
+          punkty: 2,
+          tresc: "Rozwiąż równanie $3 \\cdot (x - 2) = 18$ i sprawdź rozwiązanie. **Zapisz obliczenia.**",
+          rozwiazanie: "Cały nawias jest mnożony przez $3$. Cofamy mnożenie: $x - 2 = 18 : 3 = 6$.\n\nTeraz cofamy odejmowanie: $x = 6 + 2 = 8$.\n\nSprawdzenie: $3 \\cdot (8 - 2) = 3 \\cdot 6 = 18$, czyli lewa strona jest równa prawej.\n\nOdpowiedź: $x = 8$.",
         },
       ],
       generatory: [
@@ -745,6 +773,30 @@ export default {
               odpowiedz: { x: eq.x },
               wynik: `$x = ${eq.x}$`,
               rozwiazanie: [...eq.kr, sprawdzenie(eq)],
+            };
+          },
+        },
+        {
+          id: "rownanie-z-nawiasem",
+          nazwa: "Równanie z nawiasem",
+          opis: "Rozwiąż równanie, w którym wyrażenie z niewiadomą stoi w nawiasie, na przykład $2 \\cdot (x + 3) = 14$.",
+          generuj(r) {
+            const a = r.int(2, 9), c = r.int(1, 9);
+            const plus = r.chance(0.5);
+            const x = plus ? r.int(2, 15) : r.int(c + 1, c + 14);
+            const k = plus ? x + c : x - c, d = a * k;
+            const znak = plus ? "+" : "-";
+            const tex = `${a} \\cdot (x ${znak} ${c}) = ${d}`;
+            return {
+              tresc: r.pick([`Rozwiąż równanie $${tex}$.`, `Oblicz $x$ z równania $${tex}$.`]),
+              pola: [{ id: "x", typ: "liczba", etykieta: "$x =$" }],
+              odpowiedz: { x },
+              wynik: `$x = ${x}$`,
+              rozwiazanie: [
+                `Liczba w nawiasie jest mnożona przez $${a}$ i wynik to $${d}$. Cofamy mnożenie: $x ${znak} ${c} = ${d} : ${a} = ${k}$.`,
+                plus ? `Teraz cofamy dodawanie: $x = ${k} - ${c} = ${x}$.` : `Teraz cofamy odejmowanie: $x = ${k} + ${c} = ${x}$.`,
+                `Sprawdzenie: $${a} \\cdot (${x} ${znak} ${c}) = ${a} \\cdot ${k} = ${d}$, zgadza się z prawą stroną.`,
+              ],
             };
           },
         },
@@ -827,31 +879,31 @@ export default {
       ],
       zadania: [
         {
-          nr: "29",
+          nr: "31",
           tresc: "Liczbę $x$ pomnożono przez $4$ i do wyniku dodano $6$. Otrzymano $30$. Które równanie opisuje tę sytuację? **Wybierz właściwą odpowiedź.**",
           opcje: ["$4 + 6x = 30$", "$x + 4 + 6 = 30$", "$4x + 6 = 30$", "$4x - 6 = 30$"],
           poprawna: 2,
         },
         {
-          nr: "30",
+          nr: "32",
           tresc: "Cztery jednakowe zeszyty i teczka za $3$ zł kosztują razem $19$ zł. Ile złotych kosztuje jeden zeszyt? **Wybierz właściwą odpowiedź.**",
           opcje: ["$16$ zł", "$4$ zł", "$5{,}50$ zł", "$4{,}75$ zł"],
           poprawna: 1,
         },
         {
-          nr: "31",
+          nr: "33",
           tresc: "Obwód trójkąta równoramiennego wynosi $29$ cm, a jego podstawa ma $9$ cm. Ile centymetrów ma każde z ramion? **Wybierz właściwą odpowiedź.**",
           opcje: ["$20$ cm", "$14{,}5$ cm", "$38$ cm", "$10$ cm"],
           poprawna: 3,
         },
         {
-          nr: "32",
+          nr: "34",
           tresc: "Pewną liczbę podzielono przez $6$ i do wyniku dodano $5$. Otrzymano $12$. Jaka to liczba? **Wybierz właściwą odpowiedź.**",
           opcje: ["$42$", "$7$", "$102$", "$72$"],
           poprawna: 0,
         },
         {
-          nr: "33",
+          nr: "35",
           tresc: "Marek miał w skarbonce $x$ zł. Wydał $18$ zł i zostało mu $25$ zł. Oceń zdania. **Dla każdego zdania wybierz P, jeśli jest prawdziwe, albo F, jeśli jest fałszywe.**",
           czesci: [
             { tekst: "Równanie $x + 18 = 25$ opisuje tę sytuację.", litery: "PF", poprawna: 1 },
@@ -860,19 +912,31 @@ export default {
             { tekst: "Marek miał na początku $43$ zł.", litery: "PF", poprawna: 0 },
           ],
         },
+        {
+          nr: "36",
+          tresc: "Trzy jednakowe zeszyty i linijka za $1{,}50$ zł kosztują razem $12{,}00$ zł. Ile złotych kosztuje jeden zeszyt? **Wybierz właściwą odpowiedź.**",
+          opcje: ["$10{,}50$ zł", "$31{,}50$ zł", "$3{,}50$ zł", "$4{,}50$ zł"],
+          poprawna: 2,
+        },
       ],
       otwarte: [
         {
-          nr: "34",
+          nr: "37",
           punkty: 3,
           tresc: "Basia ma $29$ naklejek. To o $5$ więcej niż dwa razy tyle, ile ma Jaś. Ile naklejek ma Jaś? **Zapisz obliczenia.**",
           rozwiazanie: "Oznaczmy przez $x$ liczbę naklejek Jasia.\n\nDwa razy tyle co Jaś to $2x$, a o $5$ więcej to $2x + 5$. Basia ma $29$ naklejek, więc $2x + 5 = 29$.\n\nCofamy dodawanie: $2x = 29 - 5 = 24$. Teraz dzielimy: $x = 24 : 2 = 12$.\n\nSprawdzenie: $2 \\cdot 12 + 5 = 29$.\n\nOdpowiedź: Jaś ma $12$ naklejek.",
         },
         {
-          nr: "35",
+          nr: "38",
           punkty: 3,
           tresc: "Obwód prostokąta jest równy $46$ cm. Jeden bok ma $8$ cm. Ile centymetrów ma drugi bok? **Zapisz obliczenia.**",
           rozwiazanie: "Oznaczmy przez $x$ długość drugiego boku w centymetrach.\n\nProstokąt ma dwa boki po $8$ cm i dwa boki po $x$ cm. Obwód to $2x + 2 \\cdot 8 = 46$, czyli $2x + 16 = 46$.\n\nOdejmujemy $16$: $2x = 46 - 16 = 30$. Dzielimy: $x = 30 : 2 = 15$.\n\nSprawdzenie: $2 \\cdot 15 + 2 \\cdot 8 = 30 + 16 = 46$.\n\nOdpowiedź: Drugi bok ma $15$ cm.",
+        },
+        {
+          nr: "39",
+          punkty: 3,
+          tresc: "Cztery jednakowe bułki i sok za $2{,}50$ zł kosztują razem $9{,}70$ zł. Ile złotych kosztuje jedna bułka? **Zapisz równanie, rozwiąż je i sprawdź wynik.**",
+          rozwiazanie: "Oznaczmy przez $x$ cenę jednej bułki w złotych.\n\nCztery bułki kosztują $4x$, a sok $2{,}50$ zł, więc $4x + 2{,}50 = 9{,}70$.\n\nOdejmujemy $2{,}50$: $4x = 9{,}70 - 2{,}50 = 7{,}20$. Dzielimy: $x = 7{,}20 : 4 = 1{,}80$.\n\nSprawdzenie: $4 \\cdot 1{,}80 + 2{,}50 = 7{,}20 + 2{,}50 = 9{,}70$.\n\nOdpowiedź: Jedna bułka kosztuje $1{,}80$ zł.",
         },
       ],
       generatory: [
@@ -901,6 +965,36 @@ export default {
                 eq.kr.join(" "),
                 sprawdzenie(eq),
                 `Odpowiedź: Szukana liczba to $${eq.x}$.`,
+              ],
+            };
+          },
+        },
+        {
+          id: "zakupy-z-groszami",
+          nazwa: "Zakupy z groszami",
+          opis: "Zadanie o zakupach z cenami w złotych i groszach: zapisz równanie i podaj cenę.",
+          generuj(r) {
+            const imie = r.pick(["Ola", "Kasia", "Ania", "Basia", "Marta", "Ewa", "Zosia"]);
+            const zl = (t) => `${Math.floor(t / 10)}{,}${String((t % 10) * 10).padStart(2, "0")}`;   // t – liczba dziesiątych części złotego
+            const rzecz = r.pick([
+              { jeden: "jedna bułka", gen: "jednej bułki", m: ["bułki", "bułek"], dod: "sok", od: [5, 25], dd: [25, 65] },
+              { jeden: "jedno ciastko", gen: "jednego ciastka", m: ["ciastka", "ciastek"], dod: "kakao", od: [8, 30], dd: [30, 60] },
+              { jeden: "jeden pączek", gen: "jednego pączka", m: ["pączki", "pączków"], dod: "herbatę", od: [20, 45], dd: [20, 50] },
+              { jeden: "jeden zeszyt", gen: "jednego zeszytu", m: ["zeszyty", "zeszytów"], dod: "linijkę", od: [15, 60], dd: [15, 45] },
+            ]);
+            const N = r.int(2, 6), t = r.int(rzecz.od[0], rzecz.od[1]), u = r.int(rzecz.dd[0], rzecz.dd[1]);
+            const d = N * t + u;
+            return {
+              tresc: `${imie} kupiła $${N}$ ${mn(N, "", "jednakowe", "jednakowych")} ${mn(N, "", rzecz.m[0], rzecz.m[1])} i ${rzecz.dod} za $${zl(u)}$ zł. Za wszystko zapłaciła $${zl(d)}$ zł. Ile złotych kosztuje ${rzecz.jeden}?`,
+              pola: [{ id: "x", typ: "liczba", etykieta: "Cena w złotych" }],
+              odpowiedz: { x: q(t, 10) },
+              wynik: `$${zl(t)}$ zł`,
+              rozwiazanie: [
+                `Oznaczmy przez $x$ cenę ${rzecz.gen} w złotych.`,
+                `Równanie: $${N}x + ${zl(u)} = ${zl(d)}$.`,
+                `Odejmujemy $${zl(u)}$: $${N}x = ${zl(d)} - ${zl(u)} = ${zl(N * t)}$. Dzielimy: $x = ${zl(N * t)} : ${N} = ${zl(t)}$.`,
+                `Sprawdzenie: $${N} \\cdot ${zl(t)} + ${zl(u)} = ${zl(N * t)} + ${zl(u)} = ${zl(d)}$, zgadza się z treścią zadania.`,
+                `Odpowiedź: ${rzecz.jeden[0].toUpperCase()}${rzecz.jeden.slice(1)} kosztuje $${zl(t)}$ zł.`,
               ],
             };
           },
