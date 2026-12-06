@@ -17,7 +17,10 @@ const dni = (n) => `${n} ${n === 1 ? "dzień" : "dni"}`;
 const MIESIAC = ["styczeń", "luty", "marzec", "kwiecień", "maj", "czerwiec", "lipiec", "sierpień", "wrzesień", "październik", "listopad", "grudzień"];
 const MIESIAC_D = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia"];
 const DNI_TYG = ["poniedziałek", "wtorek", "środa", "czwartek", "piątek", "sobota", "niedziela"];
-const DNI_TYG_B = ["poniedziałek", "wtorek", "środę", "czwartek", "piątek", "sobotę", "niedzielę"];
+const DNI_TYG_D = ["poniedziałku", "wtorku", "środy", "czwartku", "piątku", "soboty", "niedzieli"];
+const DNI_TYG_DOP = ["poniedziałków", "wtorków", "śród", "czwartków", "piątków", "sobót", "niedziel"];
+const PIERWSZY = ["pierwszy poniedziałek", "pierwszy wtorek", "pierwsza środa", "pierwszy czwartek", "pierwszy piątek", "pierwsza sobota", "pierwsza niedziela"];
+const MIESIAC_M = ["styczniu", "lutym", "marcu", "kwietniu", "maju", "czerwcu", "lipcu", "sierpniu", "wrześniu", "październiku", "listopadzie", "grudniu"];
 
 const przestepny = (rok) => rok % 4 === 0;
 const dniMiesiaca = (rok, m) => [31, przestepny(rok) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m];
@@ -56,6 +59,77 @@ function dodawana(n) {
 /** Zamienione miejscami pary odejmowane (IV -> VI) – typowy błąd. */
 const odwrocona = (s) => s.replace(/IV|IX|XL|XC|CD|CM/g, (p) => p[1] + p[0]);
 
+// Rysunki: współrzędne liczymy ze wzorów (kąty wskazówek, kreski linijki, dni miesiąca), a nie „na oko”.
+const r1 = (x) => Math.round(x * 10) / 10;
+const biegun = (cx, cy, d, st) => [r1(cx + d * Math.sin((st * Math.PI) / 180)), r1(cy - d * Math.cos((st * Math.PI) / 180))];
+
+/** Tarcza zegara o środku (cx, cy) i promieniu R z godziną g:m. Kąty liczone od dwunastki: minutowa 6° na minutę, godzinowa 30° na godzinę i 0,5° na minutę. */
+function tarcza(cx, cy, R, g, m) {
+  const kr = [], dl = [];
+  for (let i = 0; i < 60; i++) {
+    const [x1, y1] = biegun(cx, cy, R, i * 6);
+    const [x2, y2] = biegun(cx, cy, R - (i % 5 ? 3 : 7), i * 6);
+    (i % 5 ? kr : dl).push(`M${x1} ${y1}L${x2} ${y2}`);
+  }
+  const liczby = [];
+  for (let k = 1; k <= 12; k++) {
+    const [x, y] = biegun(cx, cy, R - 16, k * 30);
+    liczby.push(`<text class="tm" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central">${k}</text>`);
+  }
+  const [mx, my] = biegun(cx, cy, R - 9, m * 6);
+  const kat = (g % 12) * 30 + m * 0.5;
+  const [hx, hy] = biegun(cx, cy, R * 0.5, kat);
+  const px = Math.cos((kat * Math.PI) / 180), py = Math.sin((kat * Math.PI) / 180);
+  const pt = (x, y, w) => `${r1(x + w * px)},${r1(y + w * py)} `;
+  return `<circle class="w" cx="${cx}" cy="${cy}" r="${R}"/><circle class="l" cx="${cx}" cy="${cy}" r="${R}"/>`
+    + `<path class="os" d="${kr.join("")}"/><path class="l" d="${dl.join("")}"/>`
+    + `<line class="a" x1="${cx}" y1="${cy}" x2="${mx}" y2="${my}"/>`
+    + `<polygon class="k" points="${pt(cx, cy, 3.2)}${pt(hx, hy, 1.4)}${pt(hx, hy, -1.4)}${pt(cx, cy, -3.2)}"/>`
+    + `<circle class="k" cx="${cx}" cy="${cy}" r="3"/>${liczby.join("")}`;
+}
+
+/** Kartka kalendarza jednego miesiąca (mies od 0 do 11); kolumna 0–6 (poniedziałek = 0) jest zacieniowana. */
+function kartkaKalendarza(rok, mies, kolumna) {
+  const pierwszy = (new Date(Date.UTC(rok, mies, 1)).getUTCDay() + 6) % 7;
+  const ile = dniMiesiaca(rok, mies);
+  const wiersze = Math.ceil((pierwszy + ile) / 7);
+  const x0 = 10, szer = 40, y0 = 44, wys = 20;
+  let s = `<text class="ta" x="150" y="14" text-anchor="middle">${MIESIAC[mies]} ${rok}</text>`;
+  s += `<rect class="w" x="${x0 + kolumna * szer}" y="${y0}" width="${szer}" height="${wiersze * wys}"/>`;
+  ["Pn", "Wt", "Śr", "Cz", "Pt", "So", "Nd"].forEach((n, j) => {
+    s += `<text class="${j > 4 ? "ta" : "tm"}" x="${x0 + j * szer + szer / 2}" y="38" text-anchor="middle">${n}</text>`;
+  });
+  let d = "";
+  for (let i = 0; i <= wiersze; i++) d += `M${x0} ${y0 + i * wys}H${x0 + 7 * szer}`;
+  for (let j = 0; j <= 7; j++) d += `M${x0 + j * szer} ${y0}V${y0 + wiersze * wys}`;
+  s += `<path class="os" d="${d}"/>`;
+  for (let dz = 1; dz <= ile; dz++) {
+    const poz = pierwszy + dz - 1;
+    s += `<text x="${x0 + (poz % 7) * szer + szer / 2}" y="${y0 + Math.floor(poz / 7) * wys + 15}" text-anchor="middle">${dz}</text>`;
+  }
+  return `<svg viewBox="0 0 300 ${y0 + wiersze * wys + 6}">${s}</svg>`;
+}
+
+/** Linijka z odcinkiem od zera do kreski o numerze mm (3,2 px na milimetr). */
+function linijka(mm) {
+  const x0 = 22, k = 3.2;
+  const mmk = [], cmk = [], liczby = [];
+  for (let i = 0; i <= 80; i++) {
+    const x = r1(x0 + i * k);
+    if (i % 10 === 0) {
+      cmk.push(`M${x} 36V51`);
+      liczby.push(`<text class="tm" x="${x}" y="64" text-anchor="middle">${i / 10}</text>`);
+    } else mmk.push(`M${x} 36V${i % 5 === 0 ? 46 : 42}`);
+  }
+  const xk = r1(x0 + mm * k);
+  return `<svg viewBox="0 0 300 96"><rect class="w" x="12" y="36" width="276" height="38"/>`
+    + `<path class="os" d="${mmk.join("")}"/><path class="l" d="${cmk.join("")}"/>${liczby.join("")}`
+    + `<line class="a" x1="${x0}" y1="22" x2="${xk}" y2="22"/>`
+    + `<line class="p" x1="${x0}" y1="22" x2="${x0}" y2="36"/><line class="p" x1="${xk}" y1="22" x2="${xk}" y2="36"/>`
+    + `<text class="ta" x="${r1((x0 + xk) / 2)}" y="12" text-anchor="middle">${Math.floor(mm / 10)} cm ${mm % 10} mm = ${mm} mm</text>`
+    + `<text class="tm" x="150" y="90" text-anchor="middle">${Math.floor(mm / 10)} cm i jeszcze ${mm % 10} kresek (mm)</text></svg>`;
+}
+
 // Jednostki długości: ile milimetrów ma dana jednostka
 const DLUG = { mm: 1, cm: 10, dm: 100, m: 1000, km: 1000000 };
 const DLUG_D = { km: "kilometrów", m: "metrów", dm: "decymetrów", cm: "centymetrów", mm: "milimetrów" };
@@ -71,7 +145,7 @@ export default {
       sciaga: [
         {
           nazwa: "Jednostki czasu",
-          slownie: "Doba ma 24 godziny, godzina ma 60 minut, a minuta ma 60 sekund.",
+          slownie: "Doba to dzień i noc razem. Doba ma 24 godziny, godzina ma 60 minut, a minuta ma 60 sekund.",
           tex: "1\\text{ doba}=24\\text{ h}\\qquad1\\text{ h}=60\\text{ min}\\qquad1\\text{ min}=60\\text{ s}",
           litery: "h – godzina, min – minuta, s – sekunda.",
           przyklad: "Pół godziny to $30$ min. Dwie minuty to $2 \\cdot 60 = 120$ s.",
@@ -90,6 +164,13 @@ export default {
           uwaga: "Wpół do czwartej to 3:30, a nie 4:30.",
         },
         {
+          nazwa: "Godzina z tarczy zegara",
+          slownie: "Krótka, gruba wskazówka pokazuje godziny. Długa, cienka wskazówka pokazuje minuty. Gdy długa wskazówka stoi na liczbie, pomnóż tę liczbę przez 5 i masz minuty.",
+          przyklad: "Na tarczy jest 2:40. Długa wskazówka stoi na $8$, a $8 \\cdot 5 = 40$ minut. Krótka wskazówka jest między $2$ a $3$, więc jest druga godzina.",
+          uwaga: "Gdy krótka wskazówka jest blisko trójki, to jeszcze nie jest trzecia: o 2:40 trwa godzina druga.",
+          rysunek: `<svg viewBox="0 0 300 140">${tarcza(75, 70, 62, 2, 40)}<text class="ta" x="160" y="42">2:40</text><text class="tm" x="160" y="68">krótka, gruba: godziny</text><text class="tm" x="160" y="86">długa, cienka: minuty</text><text class="tm" x="160" y="106">8 · 5 = 40 min</text></svg>`,
+        },
+        {
           nazwa: "Zamiana jednostek czasu",
           slownie: "Z większej jednostki na mniejszą mnożymy przez 60, a z mniejszej na większą dzielimy przez 60.",
           tex: "\\text{godz.}\\cdot60=\\text{min}\\qquad\\text{min}\\cdot60=\\text{s}\\qquad\\text{min}:60=\\text{godz.}",
@@ -97,10 +178,23 @@ export default {
           uwaga: "Dodajemy na końcu pozostałe minuty: $2$ h $15$ min to nie $2 \\cdot 60$ min.",
         },
         {
+          nazwa: "Sekundy i stoper",
+          slownie: "Stoper mierzy czas bardzo dokładnie, w minutach i sekundach. Minuty zamieniamy na sekundy, mnożąc przez 60.",
+          przyklad: "Bieg trwał $2$ min $15$ s, czyli $2 \\cdot 60 + 15 = 135$ s.",
+          uwaga: "Minuta ma $60$ sekund, a nie $100$: $1$ min $40$ s to $100$ s, a nie $140$ s.",
+        },
+        {
           nazwa: "Ile czasu minęło",
           slownie: "Czas między dwiema godzinami liczymy „schodkami”: najpierw do najbliższej pełnej godziny, potem pełnymi godzinami, na końcu minuty.",
           przyklad: "Od 8:45 do 11:20: do 9:00 jest $15$ min, do 11:00 jeszcze $2$ h, do 11:20 jeszcze $20$ min. Razem $2$ h $35$ min, bo $15 + 20 = 35$.",
           uwaga: "Gdy minut wyjdzie $60$ albo więcej, zamień je na godziny: $75$ min to $1$ h $15$ min.",
+          rysunek: `<svg viewBox="0 0 300 140">${tarcza(55, 60, 48, 8, 45)}${tarcza(245, 60, 48, 11, 20)}<text class="ta" x="150" y="48" text-anchor="middle">2 h 35 min</text><line class="a" x1="112" y1="60" x2="188" y2="60"/><polyline class="a" points="181,54 188,60 181,66"/><text class="tm" x="150" y="82" text-anchor="middle">tyle minęło</text><text class="t" x="55" y="128" text-anchor="middle">8:45</text><text class="t" x="245" y="128" text-anchor="middle">11:20</text></svg>`,
+        },
+        {
+          nazwa: "Przez północ",
+          slownie: "O północy kończy się doba i zaczyna następna. Po 24:00 godziny liczymy od nowa, od 0:00.",
+          przyklad: "Pociąg odjechał o 22:40 i jedzie $2$ h $35$ min. Do północy jest $1$ h $20$ min, zostaje $1$ h $15$ min. Pociąg przyjedzie o 1:15 następnego dnia.",
+          uwaga: "Nie piszemy 25:15. Po 24:00 zaczynamy od 0:00.",
         },
       ],
       jak: [
@@ -118,7 +212,7 @@ export default {
         },
         {
           nr: "2",
-          tresc: "Ile sekund ma 3 minuty i 20 sekund? **Wybierz właściwą odpowiedź.**",
+          tresc: "Ile sekund mają 3 minuty i 20 sekund? **Wybierz właściwą odpowiedź.**",
           opcje: ["80", "180", "200", "320"],
           poprawna: 2,
         },
@@ -143,19 +237,37 @@ export default {
           opcje: ["35", "55", "85", "45"],
           poprawna: 3,
         },
+        {
+          nr: "6",
+          tresc: "Krótka wskazówka zegara jest między 4 a 5, a długa wskazówka stoi na liczbie 6. Która jest godzina? **Wybierz właściwą odpowiedź.**",
+          opcje: ["5:30", "6:04", "4:30", "4:06"],
+          poprawna: 2,
+        },
+        {
+          nr: "7",
+          tresc: "Pociąg odjechał o 22:40 i jechał 2 godziny i 35 minut. O której godzinie przyjechał? **Wybierz właściwą odpowiedź.**",
+          opcje: ["1:15", "0:15", "25:15", "1:25"],
+          poprawna: 0,
+        },
       ],
       otwarte: [
         {
-          nr: "6",
+          nr: "8",
           punkty: 2,
           tresc: "Mecz zaczął się o 15:40. Pierwsza połowa trwała 45 minut, przerwa 15 minut, a druga połowa 45 minut. O której godzinie skończył się mecz? **Zapisz obliczenia.**",
           rozwiazanie: "Cały czas: $45 + 15 + 45 = 105$ min, czyli $1$ h $45$ min.\n\nDodajemy godzinę: 15:40 + 1 h = 16:40.\n\nDodajemy $45$ min: do 17:00 brakuje $20$ min, zostaje $25$ min, więc jest 17:25.\n\nOdpowiedź: Mecz skończył się o 17:25.",
         },
         {
-          nr: "7",
+          nr: "9",
           punkty: 3,
           tresc: "Pociąg jedzie 2 godziny i 45 minut i przyjeżdża o 13:10. O której godzinie odjechał? Ile minut trwała podróż? **Zapisz obliczenia.**",
           rozwiazanie: "Cofamy się o $2$ h: 13:10 − 2 h = 11:10.\n\nCofamy się o $45$ min: 11:10 − $10$ min = 11:00, a potem jeszcze $35$ min, więc jest 10:25.\n\nPodróż: $2$ h $45$ min $= 2 \\cdot 60 + 45 = 165$ min.\n\nOdpowiedź: Pociąg odjechał o 10:25, a podróż trwała $165$ min.",
+        },
+        {
+          nr: "10",
+          punkty: 3,
+          tresc: "Autokar wyjechał z obozu o 21:30 i jechał 3 godziny i 50 minut. O której godzinie dojechał? Ile minut trwała jazda? **Zapisz obliczenia.**",
+          rozwiazanie: "Dodajemy $3$ h: 21:30 + 3 h = 24:30, czyli 0:30 następnego dnia.\n\nDodajemy $50$ min: do 1:00 brakuje $30$ min, zostaje $20$ min, więc jest 1:20.\n\nJazda: $3$ h $50$ min $= 3 \\cdot 60 + 50 = 230$ min.\n\nOdpowiedź: Autokar dojechał o 1:20 w nocy, a jazda trwała $230$ min.",
         },
       ],
       generatory: [
@@ -165,13 +277,13 @@ export default {
           opis: "Znasz godzinę rozpoczęcia i czas trwania – podaj godzinę zakończenia.",
           generuj(r) {
             for (;;) {
-              const start = r.int(6, 20) * 60 + 5 * r.int(0, 11);
-              const dh = r.int(0, 4);
+              const [co, hMin, hMax] = r.pick([["Film", 1, 3], ["Mecz", 1, 2], ["Koncert", 1, 3], ["Spektakl", 1, 3], ["Turniej", 2, 4], ["Występ", 0, 1], ["Kurs", 1, 4]]);
+              const start = r.int(8, 19) * 60 + 5 * r.int(0, 11);
+              const dh = r.int(hMin, hMax);
               const dm = dh === 0 ? 5 * r.int(3, 11) : 5 * r.int(0, 11);
               const koniec = start + dh * 60 + dm;
               if (koniec > 23 * 60 + 55 || dh * 60 + dm === 0) continue;
               const trwa = [dh ? godz(dh) : "", dm ? minut(dm) : ""].filter(Boolean).join(" i ");
-              const co = r.pick(["Film", "Mecz", "Koncert", "Spektakl", "Turniej", "Występ", "Kurs"]);
               const sm = start % 60;
               const rozwiazanie = [];
               let teraz = start;
@@ -209,14 +321,14 @@ export default {
             const tryb = r.int(0, 3);
             if (tryb === 0) {
               for (;;) {
-                const s = r.int(6, 16) * 60 + 5 * r.int(0, 11);
-                const k = s + 5 * r.int(5, 60);
+                const [kto, dMin, dMax] = r.pick([["Lekcja", 40, 90], ["Trening", 45, 120], ["Film", 75, 180], ["Spacer", 20, 120], ["Mecz", 60, 150], ["Zajęcia", 45, 150]]);
+                const s = r.int(8, 16) * 60 + 5 * r.int(0, 11);
+                const k = s + 5 * r.int(dMin / 5, dMax / 5);
                 if (k > 23 * 60 + 55) continue;
                 const sh = Math.floor(s / 60), sm = s % 60, kh = Math.floor(k / 60), km = k % 60;
-                const kto = r.pick(["Lekcja", "Trening", "Film", "Przerwa w pracy", "Mecz", "Zajęcia"]);
                 const rozwiazanie = [];
                 if (sh === kh) {
-                  rozwiazanie.push(`Obie godziny są w tej samej godzinie, więc od minut końca odejmujemy minuty początku: ${km} − ${sm} = ${km - sm} min.`);
+                  rozwiazanie.push(`Obie chwile są między ${sh}:00 a ${sh + 1}:00, więc od minut końca odejmujemy minuty początku: ${km} − ${sm} = ${km - sm} min.`);
                 } else {
                   const czesci = [];
                   if (sm > 0) {
@@ -247,25 +359,25 @@ export default {
               const h = r.int(1, 9), m = r.int(1, 59);
               const w = h * 60 + m;
               return {
-                tresc: `Ile minut ma ${h} ${forma(h, "godzina", "godziny", "godzin")} i ${m} ${forma(m, "minuta", "minuty", "minut")}?`,
+                tresc: `Ile minut ${forma(h, "ma", "mają", "ma")} ${h} ${forma(h, "godzina", "godziny", "godzin")} i ${m} ${forma(m, "minuta", "minuty", "minut")}?`,
                 pola: [{ id: "w", typ: "liczba", etykieta: "Minuty" }],
                 odpowiedz: { w: q(w) },
                 wynik: `$${w}$ min`,
-                rozwiazanie: [`Godzina ma $60$ min, więc $${h}$ h to $${h} \\cdot 60 = ${h * 60}$ min.`, `Dodajemy minuty: $${h * 60} + ${m} = ${w}$ min.`],
+                rozwiazanie: [h === 1 ? "Godzina ma $60$ min." : `Godzina ma $60$ min, więc $${h}$ h to $${h} \\cdot 60 = ${h * 60}$ min.`, `Dodajemy minuty: $${h * 60} + ${m} = ${w}$ min.`],
               };
             }
             if (tryb === 2) {
               const a = r.int(1, 12), b = r.int(1, 59);
               const w = a * 60 + b;
               return {
-                tresc: `Ile sekund ma ${a} ${forma(a, "minuta", "minuty", "minut")} i ${b} ${forma(b, "sekunda", "sekundy", "sekund")}?`,
+                tresc: `Ile sekund ${forma(a, "ma", "mają", "ma")} ${a} ${forma(a, "minuta", "minuty", "minut")} i ${b} ${forma(b, "sekunda", "sekundy", "sekund")}?`,
                 pola: [{ id: "w", typ: "liczba", etykieta: "Sekundy" }],
                 odpowiedz: { w: q(w) },
                 wynik: `$${w}$ s`,
-                rozwiazanie: [`Minuta ma $60$ s, więc $${a}$ min to $${a} \\cdot 60 = ${a * 60}$ s.`, `Dodajemy sekundy: $${a * 60} + ${b} = ${w}$ s.`],
+                rozwiazanie: [a === 1 ? "Minuta ma $60$ s." : `Minuta ma $60$ s, więc $${a}$ min to $${a} \\cdot 60 = ${a * 60}$ s.`, `Dodajemy sekundy: $${a * 60} + ${b} = ${w}$ s.`],
               };
             }
-            const a = r.int(1, 9), b = r.int(1, 23);
+            const a = r.int(2, 9), b = r.int(1, 23);
             const w = a * 24 + b;
             return {
               tresc: `Ile godzin ma ${a} ${forma(a, "doba", "doby", "dób")} i ${b} ${forma(b, "godzina", "godziny", "godzin")}?`,
@@ -273,6 +385,32 @@ export default {
               odpowiedz: { w: q(w) },
               wynik: `$${w}$ h`,
               rozwiazanie: [`Doba ma $24$ h, więc $${a}$ ${forma(a, "doba", "doby", "dób")} to $${a} \\cdot 24 = ${a * 24}$ h.`, `Dodajemy godziny: $${a * 24} + ${b} = ${w}$ h.`],
+            };
+          },
+        },
+        {
+          id: "zegary-tarcza",
+          nazwa: "Godzina z tarczy zegara",
+          opis: "Na podstawie położenia wskazówek (krótkiej i długiej) odczytaj godzinę i minuty.",
+          generuj(r) {
+            const g = r.int(1, 12), m = 5 * r.int(0, 11);
+            const n = m / 5 === 0 ? 12 : m / 5;
+            const nast = g === 12 ? 1 : g + 1;
+            const krotka = m === 0 ? `Krótka wskazówka stoi na liczbie ${g}` : `Krótka wskazówka jest między ${g} a ${nast}`;
+            const rozwiazanie = [
+              m === 0 ? "Długa wskazówka stoi na 12, czyli są równe godziny: $0$ minut." : `Długa wskazówka stoi na ${n}, więc minut jest $${n} \\cdot 5 = ${m}$.`,
+              m === 0 ? `Krótka wskazówka stoi na ${g}, więc jest godzina ${g}.` : `Krótka wskazówka minęła już liczbę ${g}, a nie doszła do ${nast}, więc jest godzina ${g}.`,
+              `Zegar pokazuje ${g}:${String(m).padStart(2, "0")}.`,
+            ];
+            return {
+              tresc: `${krotka}, a długa wskazówka stoi na liczbie ${n}. Którą godzinę pokazuje zegar? Podaj godzinę i minuty.`,
+              pola: [
+                { id: "g", typ: "liczba", etykieta: "Godzina" },
+                { id: "m", typ: "liczba", etykieta: "Minuty" },
+              ],
+              odpowiedz: { g: q(g), m: q(m) },
+              wynik: `godz. ${g}:${String(m).padStart(2, "0")}`,
+              rozwiazanie,
             };
           },
         },
@@ -305,6 +443,13 @@ export default {
           uwaga: "W kalendarzu tydzień zaczyna się w poniedziałek, a kończy w niedzielę.",
         },
         {
+          nazwa: "Kartka kalendarza",
+          slownie: "Na kartce kalendarza dni są w rzędach po 7, od poniedziałku do niedzieli. W jednej kolumnie jest zawsze ten sam dzień tygodnia, a dni pod sobą różnią się o 7.",
+          przyklad: "Wrzesień 2026: 1 września to wtorek. Zaznaczona kolumna to wtorki: $1$, $8$, $15$, $22$ i $29$ września.",
+          uwaga: "Pierwszy dzień miesiąca nie zawsze jest poniedziałkiem. Puste pola na początku nie są dniami tego miesiąca.",
+          rysunek: kartkaKalendarza(2026, 8, 1),
+        },
+        {
           nazwa: "Ile dni między datami",
           slownie: "Liczymy dni do końca pierwszego miesiąca, dodajemy dni pełnych miesięcy po drodze i na końcu dni z ostatniego miesiąca.",
           przyklad: "Od 12 marca do 3 kwietnia: do końca marca $31 - 12 = 19$ dni, do tego $3$ dni kwietnia: $19 + 3 = 22$ dni.",
@@ -325,31 +470,43 @@ export default {
       ],
       zadania: [
         {
-          nr: "8",
+          nr: "11",
           tresc: "Który z podanych miesięcy ma 31 dni? **Wybierz właściwą odpowiedź.**",
           opcje: ["sierpień", "kwiecień", "czerwiec", "wrzesień"],
           poprawna: 0,
         },
         {
-          nr: "9",
+          nr: "12",
           tresc: "Który z podanych lat jest rokiem przestępnym? **Wybierz właściwą odpowiedź.**",
           opcje: ["2062", "2074", "2082", "2084"],
           poprawna: 3,
         },
         {
-          nr: "10",
+          nr: "13",
           tresc: "Dziś jest piątek. Jaki dzień tygodnia będzie za 10 dni? **Wybierz właściwą odpowiedź.**",
           opcje: ["sobota", "poniedziałek", "niedziela", "wtorek"],
           poprawna: 1,
         },
         {
-          nr: "11",
+          nr: "14",
           tresc: "Ile dni mija od 20 stycznia do 5 lutego w roku 2027? **Wybierz właściwą odpowiedź.**",
           opcje: ["15", "17", "16", "26"],
           poprawna: 2,
         },
         {
-          nr: "12",
+          nr: "15",
+          tresc: "We wrześniu 2026 roku 1 września to wtorek. Którego dnia września wypada pierwsza niedziela? **Wybierz właściwą odpowiedź.**",
+          opcje: ["5 września", "6 września", "7 września", "8 września"],
+          poprawna: 1,
+        },
+        {
+          nr: "16",
+          tresc: "Obóz trwa 17 dni. Ile to pełnych tygodni i ile dni zostaje? **Wybierz właściwą odpowiedź.**",
+          opcje: ["1 tydzień i 10 dni", "3 tygodnie i 2 dni", "2 tygodnie i 1 dzień", "2 tygodnie i 3 dni"],
+          poprawna: 3,
+        },
+        {
+          nr: "17",
           tresc: "**Dla każdego zdania wybierz P, jeśli jest prawdziwe, albo F, jeśli jest fałszywe.**",
           czesci: [
             { tekst: "Rok przestępny ma $366$ dni.", litery: "PF", poprawna: 0 },
@@ -360,16 +517,22 @@ export default {
       ],
       otwarte: [
         {
-          nr: "13",
+          nr: "18",
           punkty: 2,
           tresc: "Mama kupiła bilet na koncert 18 lutego 2028 roku. Koncert odbędzie się 7 marca tego samego roku. Ile dni minie od kupienia biletu do koncertu? **Zapisz obliczenia.**",
           rozwiazanie: "Rok $2028$ dzieli się przez $4$ ($2028 : 4 = 507$), więc jest przestępny i luty ma $29$ dni.\n\nDo końca lutego mija $29 - 18 = 11$ dni.\n\nDo tego dochodzi $7$ dni marca: $11 + 7 = 18$.\n\nOdpowiedź: Do koncertu minie $18$ dni.",
         },
         {
-          nr: "14",
+          nr: "19",
           punkty: 3,
           tresc: "Dziś jest środa, 14 września. Ile dni zostało do 3 listopada tego samego roku? Jaki dzień tygodnia będzie 3 listopada? **Zapisz obliczenia.**",
           rozwiazanie: "Wrzesień ma $30$ dni, więc do końca września mija $30 - 14 = 16$ dni.\n\nPaździernik ma $31$ dni, a w listopadzie dochodzą $3$ dni.\n\nRazem: $16 + 31 + 3 = 50$ dni.\n\n$50 = 7 \\cdot 7 + 1$, czyli po $7$ tygodniach (po $49$ dniach) znów jest środa, a jeden dzień dalej to czwartek.\n\nOdpowiedź: Zostało $50$ dni, a 3 listopada będzie czwartek.",
+        },
+        {
+          nr: "20",
+          punkty: 2,
+          tresc: "W marcu 2027 roku 1 marca to poniedziałek. Zapisz daty wszystkich sobót w tym miesiącu. Ile jest takich sobót? **Zapisz obliczenia.**",
+          rozwiazanie: "Od poniedziałku do soboty jest $5$ dni, więc pierwsza sobota to $1 + 5 = 6$ marca.\n\nKolejne soboty są co $7$ dni: $6 + 7 = 13$, $13 + 7 = 20$, $20 + 7 = 27$.\n\nNastępna byłaby $27 + 7 = 34$, a marzec ma tylko $31$ dni.\n\nOdpowiedź: Soboty wypadają 6, 13, 20 i 27 marca. Są $4$ soboty.",
         },
       ],
       generatory: [
@@ -388,22 +551,21 @@ export default {
             const reszta1 = L1 - d1;
             const Lm = posrodku === null ? 0 : dniMiesiaca(rok, posrodku);
             const wynik = reszta1 + Lm + d2;
-            const [poczatek, koniec] = r.pick([
-              ["Wycieczka rozpoczyna się", "kończy"],
-              ["Książkę wypożyczono", "oddano"],
-              ["Remont rozpoczął się", "zakończył"],
-              ["Obóz sportowy zaczyna się", "kończy"],
+            const [poczatek, koniec, pytanie] = r.pick([
+              ["Książkę wypożyczono", "oddano ją", "wypożyczenia do oddania książki"],
+              ["Remont rozpoczął się", "zakończył się", "rozpoczęcia do zakończenia remontu"],
+              ["Bilet na koncert kupiono", "koncert odbędzie się", "kupienia biletu do koncertu"],
+              ["Fasolę posiano", "zebrano ją", "posiania do zebrania fasoli"],
             ]);
-            const pytanie = poczatek.startsWith("Książkę") ? "wypożyczenia do oddania książki" : poczatek.startsWith("Remont") ? "rozpoczęcia do zakończenia remontu" : poczatek.startsWith("Obóz") ? "rozpoczęcia do zakończenia obozu" : "rozpoczęcia do zakończenia wycieczki";
             const rozwiazanie = [];
-            if (m1 === 1 || posrodku === 1) {
+            if (m1 === 1 || posrodku === 1 || m2 === 1) {
               rozwiazanie.push(przestepny(rok) ? `Rok ${rok} jest przestępny (${rok} dzieli się przez 4), więc luty ma 29 dni.` : `Rok ${rok} jest zwykły (${rok} nie dzieli się przez 4), więc luty ma 28 dni.`);
             }
             rozwiazanie.push(`${MIESIAC[m1][0].toUpperCase()}${MIESIAC[m1].slice(1)} ma ${L1} dni, więc do końca miesiąca mija $${L1} - ${d1} = ${reszta1}$ ${reszta1 === 1 ? "dzień" : "dni"}.`);
             if (posrodku !== null) rozwiazanie.push(`Cały ${MIESIAC[posrodku]} to ${Lm} dni.`);
             rozwiazanie.push(`Dochodzi ${dni(d2)} ${MIESIAC_D[m2]}: $${[reszta1, posrodku !== null ? Lm : null, d2].filter((x) => x !== null).join(" + ")} = ${wynik}$.`);
             return {
-              tresc: `${poczatek} ${d1} ${MIESIAC_D[m1]} ${rok} roku, a ${koniec === "oddano" ? "oddano" : `${koniec} się`} ${d2} ${MIESIAC_D[m2]}. Ile dni mija od ${pytanie}?`,
+              tresc: `${poczatek} ${d1} ${MIESIAC_D[m1]} ${rok} roku, a ${koniec} ${d2} ${MIESIAC_D[m2]}. Ile dni mija od ${pytanie}?`,
               pola: [{ id: "w", typ: "liczba", etykieta: "Liczba dni" }],
               odpowiedz: { w: q(wynik) },
               wynik: `$${wynik}$ ${wynik === 1 ? "dzień" : "dni"}`,
@@ -444,6 +606,58 @@ export default {
             };
           },
         },
+        {
+          id: "kalendarz-kartka",
+          nazwa: "Kartka kalendarza",
+          opis: "Znasz dzień tygodnia pierwszego dnia miesiąca – odczytaj z kalendarza dzień tygodnia, datę albo policz takie same dni.",
+          generuj(r) {
+            const rok = r.int(2025, 2034), mies = r.int(0, 11);
+            const ile = dniMiesiaca(rok, mies);
+            const pierwszy = (new Date(Date.UTC(rok, mies, 1)).getUTCDay() + 6) % 7;
+            const M = MIESIAC_D[mies];
+            const wstep = `W ${MIESIAC_M[mies]} ${rok} roku 1 ${M} to ${DNI_TYG[pierwszy]}.`;
+            const tryb = r.int(0, 2);
+            if (tryb === 0) {
+              const d = r.int(9, ile);
+              const idx = (pierwszy + d - 1) % 7;
+              return {
+                tresc: `${wstep} Jaki dzień tygodnia wypada ${d} ${M}?`,
+                pola: [{ id: "w", typ: "wybor", etykieta: "Dzień tygodnia", opcje: DNI_TYG }],
+                odpowiedz: { w: idx },
+                wynik: DNI_TYG[idx],
+                rozwiazanie: [
+                  `Od $1$ do $${d}$ ${M} mija $${d} - 1 = ${d - 1}$ ${d - 1 === 1 ? "dzień" : "dni"}. $${d - 1} = ${Math.floor((d - 1) / 7)} \\cdot 7 + ${(d - 1) % 7}$.`,
+                  (d - 1) % 7 === 0 ? `Pełne tygodnie nie zmieniają dnia tygodnia, więc to ${DNI_TYG[idx]}.` : `Po pełnych tygodniach jest ${DNI_TYG[pierwszy]}, a ${dni((d - 1) % 7)} dalej to ${DNI_TYG[idx]}.`,
+                ],
+              };
+            }
+            const cel = r.int(0, 6);
+            const pierwsza = 1 + ((cel - pierwszy + 7) % 7);
+            if (tryb === 1) {
+              const lista = [];
+              for (let d = pierwsza; d <= ile; d += 7) lista.push(d);
+              return {
+                tresc: `${wstep} Ile jest ${DNI_TYG_DOP[cel]} w tym miesiącu?`,
+                pola: [{ id: "w", typ: "liczba", etykieta: "Liczba dni" }],
+                odpowiedz: { w: q(lista.length) },
+                wynik: `$${lista.length}$`,
+                rozwiazanie: [
+                  `Pierwszy taki dzień to $${pierwsza}$ ${M}. Kolejne są co $7$ dni: $${lista.join(", ")}$.`,
+                  `Miesiąc ma $${ile}$ dni, więc takich dni jest $${lista.length}$.`,
+                ],
+              };
+            }
+            return {
+              tresc: `${wstep} Którego dnia ${M} wypada ${PIERWSZY[cel]}?`,
+              pola: [{ id: "w", typ: "liczba", etykieta: `Dzień ${M}` }],
+              odpowiedz: { w: q(pierwsza) },
+              wynik: `$${pierwsza}$ ${M}`,
+              rozwiazanie: (cel - pierwszy + 7) % 7 === 0
+                ? [`Już 1 ${M} to ${DNI_TYG[cel]}, więc ${PIERWSZY[cel]} wypada $1$ ${M}.`]
+                : [`Od ${DNI_TYG_D[pierwszy]} do ${DNI_TYG_D[cel]} jest ${dni((cel - pierwszy + 7) % 7)}.`, `${PIERWSZY[cel][0].toUpperCase()}${PIERWSZY[cel].slice(1)} wypada $1 + ${(cel - pierwszy + 7) % 7} = ${pierwsza}$ ${M}.`],
+            };
+          },
+        },
       ],
     },
 
@@ -480,8 +694,16 @@ export default {
         {
           nazwa: "Wieki",
           slownie: "Wiek to 100 lat. Numery wieków zapisujemy cyframi rzymskimi: wiek I to lata 1–100, wiek II to lata 101–200 i tak dalej.",
-          przyklad: "W roku 1410 minęło $14$ pełnych wieków, więc trwa piętnasty wiek, czyli wiek XV.",
+          przyklad: "W roku 1410 minęło $14$ pełnych wieków, więc trwa piętnasty wiek, czyli wiek XV (lata 1401–1500).",
           uwaga: "Rok 2000 jeszcze należy do XX wieku, a XXI wiek zaczyna się w roku 2001.",
+          rysunek: `<svg viewBox="0 0 300 100"><rect class="w" x="20" y="34" width="130" height="26"/><rect class="w2" x="150" y="34" width="130" height="26"/><text class="t" x="85" y="52" text-anchor="middle">wiek XV</text><text class="t" x="215" y="52" text-anchor="middle">wiek XVI</text><circle class="k" cx="33" cy="34" r="3.5"/><text class="ta" x="33" y="22" text-anchor="middle">1410</text><text class="tm" x="20" y="80">1401</text><text class="tm" x="148" y="80" text-anchor="end">1500</text><text class="tm" x="152" y="80">1501</text><text class="tm" x="280" y="80" text-anchor="end">1600</text></svg>`,
+        },
+        {
+          nazwa: "Miesiące w zapisie daty",
+          slownie: "W datach miesiąc często zapisujemy cyfrą rzymską. To numer miesiąca w roku: styczeń to I, a grudzień to XII.",
+          litery: "I – styczeń, II – luty, III – marzec, IV – kwiecień, V – maj, VI – czerwiec, VII – lipiec, VIII – sierpień, IX – wrzesień, X – październik, XI – listopad, XII – grudzień.",
+          przyklad: "Data 15.V.2026 to 15 maja 2026. Data 3.XII.2026 to 3 grudnia 2026.",
+          uwaga: "Rzymska cyfra w środku daty to miesiąc, a nie dzień: w dacie 7.IV.2026 miesiąc IV to kwiecień.",
         },
       ],
       jak: [
@@ -492,31 +714,43 @@ export default {
       ],
       zadania: [
         {
-          nr: "15",
+          nr: "21",
           tresc: "Jaką liczbę zapisano cyframi rzymskimi XLIV? **Wybierz właściwą odpowiedź.**",
           opcje: ["64", "66", "46", "44"],
           poprawna: 3,
         },
         {
-          nr: "16",
+          nr: "22",
+          tresc: "W dzienniku zapisano datę 9.XI.2026. Który to miesiąc? **Wybierz właściwą odpowiedź.**",
+          opcje: ["listopad", "wrzesień", "grudzień", "styczeń"],
+          poprawna: 0,
+        },
+        {
+          nr: "23",
+          tresc: "Do którego wieku należy rok 2026? **Wybierz właściwą odpowiedź.**",
+          opcje: ["XX", "XXI", "XXII", "XIX"],
+          poprawna: 1,
+        },
+        {
+          nr: "24",
           tresc: "Jak zapisać liczbę 1994 cyframi rzymskimi? **Wybierz właściwą odpowiedź.**",
           opcje: ["MCMXCIV", "MXMIV", "MCMXCVI", "MCDXCIV"],
           poprawna: 0,
         },
         {
-          nr: "17",
+          nr: "25",
           tresc: "Który z zapisów jest poprawnym zapisem liczby 49 cyframi rzymskimi? **Wybierz właściwą odpowiedź.**",
           opcje: ["IL", "XXXXIX", "XLIX", "VLIV"],
           poprawna: 2,
         },
         {
-          nr: "18",
+          nr: "26",
           tresc: "Które lata należą do wieku XVIII? **Wybierz właściwą odpowiedź.**",
           opcje: ["1801–1900", "1701–1800", "1700–1799", "1601–1700"],
           poprawna: 1,
         },
         {
-          nr: "19",
+          nr: "27",
           tresc: "**Dla każdego zdania wybierz P, jeśli jest prawdziwe, albo F, jeśli jest fałszywe.**",
           czesci: [
             { tekst: "CXL to liczba $140$.", litery: "PF", poprawna: 0 },
@@ -527,16 +761,22 @@ export default {
       ],
       otwarte: [
         {
-          nr: "20",
+          nr: "28",
           punkty: 2,
           tresc: "Zapisz cyframi rzymskimi liczby 2049 i 1478. **Zapisz obliczenia.**",
           rozwiazanie: "$2049 = 2000 + 40 + 9$, czyli MM, XL, IX, razem MMXLIX.\n\n$1478 = 1000 + 400 + 70 + 8$, czyli M, CD, LXX, VIII, razem MCDLXXVIII.\n\nOdpowiedź: $2049$ to MMXLIX, a $1478$ to MCDLXXVIII.",
         },
         {
-          nr: "21",
+          nr: "29",
           punkty: 3,
           tresc: "Na pomniku wyryto rok MDCCCLXXXIX. Jaki to rok zapisany zwykłymi cyframi? Do którego wieku należy? Wiek zapisz cyframi rzymskimi. **Zapisz obliczenia.**",
           rozwiazanie: "Dzielimy zapis na części: M, DCCC, LXXX, IX.\n\nWartości: $1000$, $800$, $80$, $9$.\n\nSuma: $1000 + 800 + 80 + 9 = 1889$.\n\nRok $1889$ leży między $1801$ a $1900$, czyli w dziewiętnastym wieku, który zapisujemy XIX.\n\nOdpowiedź: To rok $1889$, wiek XIX.",
+        },
+        {
+          nr: "30",
+          punkty: 2,
+          tresc: "Zapisz datę 24 grudnia 2026 roku z miesiącem zapisanym cyfrą rzymską. Zapisz też cyframi rzymskimi numer wieku, do którego należy rok 1683. **Zapisz obliczenia.**",
+          rozwiazanie: "Grudzień jest dwunastym miesiącem, a $12$ to XII. Data: 24.XII.2026.\n\nRok $1683$ leży między $1601$ a $1700$, czyli w siedemnastym wieku. Siedemnaście to $10 + 5 + 1 + 1$, czyli XVII.\n\nOdpowiedź: Data to 24.XII.2026, a rok $1683$ należy do wieku XVII.",
         },
       ],
       generatory: [
@@ -571,7 +811,8 @@ export default {
           nazwa: "Zapis rzymski",
           opis: "Wybierz poprawny zapis danej liczby cyframi rzymskimi (wśród typowych błędów).",
           generuj(r) {
-            const n = r.int(4, 3000);
+            const [a, b] = r.pick([[4, 49], [20, 399], [100, 1999], [400, 3000]]);
+            const n = r.int(a, b);
             const rz = rzymska(n);
             const cz = rozklad(n);
             const kandydaci = r.shuffle([dodawana(n), odwrocona(rz)]).filter((s) => s !== rz);
@@ -591,6 +832,49 @@ export default {
                 `Rozkładamy liczbę: $${n} = ${cz.map(([, v]) => v).join(" + ")}$.`,
                 `Zapisujemy każdą część: ${cz.map(([s, v]) => `$${v}$ → ${s}`).join(", ")}.`,
                 `Łączymy od największej: ${rz}.`,
+              ],
+            };
+          },
+        },
+        {
+          id: "rzymskie-miesiac",
+          nazwa: "Miesiąc w dacie",
+          opis: "Data z miesiącem zapisanym cyfrą rzymską – podaj nazwę miesiąca.",
+          generuj(r) {
+            const mies = r.int(0, 11), dz = r.int(1, 28), rok = r.int(2020, 2035);
+            return {
+              tresc: `W dzienniku zapisano datę ${dz}.${rzymska(mies + 1)}.${rok}. Który to miesiąc?`,
+              pola: [{ id: "w", typ: "wybor", etykieta: "Miesiąc", opcje: MIESIAC }],
+              odpowiedz: { w: mies },
+              wynik: MIESIAC[mies],
+              rozwiazanie: [
+                `Rzymska cyfra w środku daty to numer miesiąca: ${rzymska(mies + 1)} to $${mies + 1}$.`,
+                `Miesiąc numer $${mies + 1}$ w roku to ${MIESIAC[mies]}.`,
+              ],
+            };
+          },
+        },
+        {
+          id: "rzymskie-wiek",
+          nazwa: "Numer wieku",
+          opis: "Podany rok – wybierz wiek zapisany cyframi rzymskimi.",
+          generuj(r) {
+            const rok = r.int(101, 2090);
+            const w = Math.ceil(rok / 100);
+            const zle = [];
+            for (const x of r.shuffle([w - 1, w + 1, w - 2, w + 2])) if (x >= 1 && zle.length < 3) zle.push(x);
+            const opcje = r.shuffle([w, ...zle]).map(rzymska);
+            const pelne = Math.floor(rok / 100);
+            return {
+              tresc: `Do którego wieku należy rok ${rok}? Wiek jest zapisany cyframi rzymskimi.`,
+              pola: [{ id: "w", typ: "wybor", etykieta: "Wiek", opcje }],
+              odpowiedz: { w: opcje.indexOf(rzymska(w)) },
+              wynik: rzymska(w),
+              rozwiazanie: [
+                rok % 100 === 0
+                  ? `Rok ${rok} to ostatni rok wieku: lata ${rok - 99}–${rok}. To wiek numer $${w}$.`
+                  : `W roku ${rok} minęło $${pelne}$ pełnych wieków, więc trwa wiek numer $${w}$ (lata ${pelne * 100 + 1}–${pelne * 100 + 100}).`,
+                `Liczbę $${w}$ zapisujemy cyframi rzymskimi: ${rzymska(w)}.`,
               ],
             };
           },
@@ -635,6 +919,19 @@ export default {
           przyklad: "Odcinek od kreski $3$ cm do kreski $11$ cm ma $11 - 3 = 8$ cm.",
           uwaga: "Sprawdź, czy linijka zaczyna się dokładnie od zera. Nie licz kresek, tylko odstępy między nimi.",
         },
+        {
+          nazwa: "Centymetry i milimetry na linijce",
+          slownie: "Między dwiema liczbami na linijce jest 10 małych odstępów. Każdy z nich to 1 milimetr. Najpierw odczytaj pełne centymetry, potem policz milimetry za nimi.",
+          przyklad: "Odcinek kończy się 7 kresek za liczbą $4$, więc ma $4$ cm $7$ mm $= 4 \\cdot 10 + 7 = 47$ mm.",
+          uwaga: "$4$ cm $7$ mm to $47$ mm, a nie $74$ mm.",
+          rysunek: linijka(47),
+        },
+        {
+          nazwa: "Jaka to długość mniej więcej?",
+          slownie: "Długość możemy oszacować, czyli ocenić na oko. Porównujemy ją z czymś, co znamy, i wybieramy sensowną jednostkę.",
+          przyklad: "Szerokość kciuka to około $2$ cm, ołówek ma około $15$ cm, drzwi mają około $2$ m wysokości, a do sklepu jest około $500$ m.",
+          uwaga: "Wybieraj sensowną jednostkę: zeszyt ma około $20$ cm długości, a nie $20$ m.",
+        },
       ],
       jak: [
         "Zapisz, w jakich jednostkach są dane i w jakiej jednostce ma być wynik.",
@@ -644,31 +941,43 @@ export default {
       ],
       zadania: [
         {
-          nr: "22",
+          nr: "31",
           tresc: "Odcinek ma długość 5 cm 7 mm. Ile to milimetrów? **Wybierz właściwą odpowiedź.**",
           opcje: ["12", "57", "507", "570"],
           poprawna: 1,
         },
         {
-          nr: "23",
+          nr: "32",
           tresc: "Zamień 3 km 40 m na metry. **Wybierz właściwą odpowiedź.**",
           opcje: ["3400", "340", "3040", "30040"],
           poprawna: 2,
         },
         {
-          nr: "24",
+          nr: "33",
           tresc: "Który z podanych odcinków jest najdłuższy? **Wybierz właściwą odpowiedź.**",
           opcje: ["1 m 80 cm", "1790 mm", "17 dm", "1 m 7 cm"],
           poprawna: 0,
         },
         {
-          nr: "25",
+          nr: "34",
           tresc: "Droga ma 2350 m. Jak zapisać jej długość w kilometrach i metrach? **Wybierz właściwą odpowiedź.**",
           opcje: ["2 km 35 m", "23 km 50 m", "235 km", "2 km 350 m"],
           poprawna: 3,
         },
         {
-          nr: "26",
+          nr: "35",
+          tresc: "Droga z domu Mai do szkoły ma 1 km 250 m. Maja idzie do szkoły i z powrotem tą samą drogą. Ile metrów przechodzi w ciągu jednego dnia? **Wybierz właściwą odpowiedź.**",
+          opcje: ["1250 m", "2250 m", "2500 m", "12500 m"],
+          poprawna: 2,
+        },
+        {
+          nr: "36",
+          tresc: "Jaka jest najbardziej prawdopodobna długość ołówka? **Wybierz właściwą odpowiedź.**",
+          opcje: ["15 mm", "15 m", "15 km", "15 cm"],
+          poprawna: 3,
+        },
+        {
+          nr: "37",
           tresc: "**Dla każdego zdania wybierz P, jeśli jest prawdziwe, albo F, jeśli jest fałszywe.**",
           czesci: [
             { tekst: "$3$ dm to $30$ cm.", litery: "PF", poprawna: 0 },
@@ -679,16 +988,22 @@ export default {
       ],
       otwarte: [
         {
-          nr: "27",
+          nr: "38",
           punkty: 2,
           tresc: "Kasia miała wstążkę o długości 2 m. Odcięła 65 cm, a potem jeszcze 8 dm. Ile centymetrów wstążki zostało? **Zapisz obliczenia.**",
           rozwiazanie: "Zamieniamy na centymetry: $2$ m $= 200$ cm, $8$ dm $= 80$ cm.\n\nOdcięto razem: $65 + 80 = 145$ cm.\n\nZostało: $200 - 145 = 55$ cm.\n\nOdpowiedź: Zostało $55$ cm wstążki.",
         },
         {
-          nr: "28",
+          nr: "39",
           punkty: 3,
           tresc: "Ścieżka składa się z trzech odcinków: 1 km 200 m, 850 m i 2 km 50 m. Ile metrów ma cała ścieżka? Zapisz tę długość w kilometrach i metrach. **Zapisz obliczenia.**",
           rozwiazanie: "Zamieniamy na metry: $1$ km $200$ m $= 1200$ m, $2$ km $50$ m $= 2050$ m.\n\nSuma: $1200 + 850 + 2050 = 4100$ m.\n\n$4100$ m to $4000$ m i $100$ m, czyli $4$ km $100$ m.\n\nOdpowiedź: Ścieżka ma $4100$ m, czyli $4$ km $100$ m.",
+        },
+        {
+          nr: "40",
+          punkty: 2,
+          tresc: "Antek idzie do szkoły drogą długości 1 km 150 m. Wraca dłuższą drogą, która ma 1 km 400 m. Ile metrów przechodzi w obie strony? Zapisz tę długość w kilometrach i metrach. **Zapisz obliczenia.**",
+          rozwiazanie: "Zamieniamy na metry: $1$ km $150$ m $= 1150$ m, $1$ km $400$ m $= 1400$ m.\n\nSuma: $1150 + 1400 = 2550$ m.\n\n$2550$ m to $2000$ m i $550$ m, czyli $2$ km $550$ m.\n\nOdpowiedź: Antek przechodzi $2550$ m, czyli $2$ km $550$ m.",
         },
       ],
       generatory: [
@@ -701,7 +1016,7 @@ export default {
             const [duza, mala, f] = r.pick(PARY);
             const tryb = r.int(0, 3);
             if (tryb === 0) {
-              const a = r.int(1, 9), b = r.int(1, f - 1);
+              const a = r.int(2, 9), b = r.int(1, f - 1);
               const w = a * f + b;
               return {
                 tresc: `Zamień ${a} ${duza} ${b} ${mala} na ${mala}.`,
@@ -722,7 +1037,7 @@ export default {
               };
             }
             if (tryb === 2) {
-              const a = r.int(1, 9), b = r.int(1, f - 1);
+              const a = r.int(2, 9), b = r.int(1, f - 1);
               const razem = a * f + b;
               return {
                 tresc: `Zapisz ${razem} ${mala} w ${duza} i ${mala}. Ile pełnych ${DLUG_D[duza]}, a ile ${DLUG_D[mala]} zostaje?`,
@@ -753,7 +1068,7 @@ export default {
             const ZESTAWY = [
               { koniec: "cm", jedn: { m: [1, 9], dm: [1, 30], cm: [5, 90] } },
               { koniec: "m", jedn: { km: [1, 6], m: [20, 900] } },
-              { koniec: "mm", jedn: { cm: [1, 30], dm: [1, 9], mm: [5, 90] } },
+              { koniec: "mm", jedn: { cm: [1, 30], dm: [1, 2], mm: [5, 90] } },
             ];
             const z = r.pick(ZESTAWY);
             const nazwy = Object.keys(z.jedn);
@@ -765,13 +1080,15 @@ export default {
             }
             const tryb = r.chance(0.5) ? "suma" : "reszta";
             const sumaCzesci = czesci.reduce((s, [u, v]) => s + v * f(u), 0);
-            const zamiana = (tab) => tab.map(([u, v]) => (f(u) === 1 ? `$${v}$ ${u}` : `$${v}$ ${u} $= ${v} \\cdot ${f(u)} = ${v * f(u)}$ ${z.koniec}`));
+            const zamiana = (tab) => tab.map(([u, v]) => (f(u) === 1 ? `$${v}$ ${u}` : v === 1 ? `$1$ ${u} $= ${f(u)}$ ${z.koniec}` : `$${v}$ ${u} $= ${v} \\cdot ${f(u)} = ${v * f(u)}$ ${z.koniec}`));
             if (tryb === "suma") {
               const ods = r.shuffle(czesci);
               return {
                 tresc: z.koniec === "m"
                   ? `Ścieżka składa się z trzech odcinków o długościach ${ods.map(([u, v]) => `${v} ${u}`).join(", ")}. Ile metrów ma cała ścieżka?`
-                  : `Ola narysowała trzy odcinki o długościach ${ods.map(([u, v]) => `${v} ${u}`).join(", ")}. Ile ${DLUG_D[z.koniec]} mają razem?`,
+                  : z.koniec === "cm"
+                    ? `Tata zmierzył trzy deski o długościach ${ods.map(([u, v]) => `${v} ${u}`).join(", ")}. Ile centymetrów mają razem?`
+                    : `Ola narysowała trzy odcinki o długościach ${ods.map(([u, v]) => `${v} ${u}`).join(", ")}. Ile milimetrów mają razem?`,
                 pola: [{ id: "w", typ: "liczba", etykieta: `Długość: ${z.koniec}` }],
                 odpowiedz: { w: q(sumaCzesci) },
                 wynik: `$${sumaCzesci}$ ${z.koniec}`,
@@ -793,11 +1110,57 @@ export default {
               odpowiedz: { w: q(calosc - razemOdc) },
               wynik: `$${calosc - razemOdc}$ ${z.koniec}`,
               rozwiazanie: [
-                `Zamieniamy odcięte kawałki na ${z.koniec}: ${zamiana(ods).join("; ")}.`,
-                `Razem odcięto $${ods.map(([u, v]) => v * f(u)).join(" + ")} = ${razemOdc}$ ${z.koniec}.`,
+                `Zamieniamy ${z.koniec === "m" ? "przejechane odcinki" : "odcięte kawałki"} na ${z.koniec}: ${zamiana(ods).join("; ")}.`,
+                `${z.koniec === "m" ? "Razem przejechali" : "Razem odcięto"} $${ods.map(([u, v]) => v * f(u)).join(" + ")} = ${razemOdc}$ ${z.koniec}.`,
                 `Zostało $${calosc} - ${razemOdc} = ${calosc - razemOdc}$ ${z.koniec}.`,
               ],
             };
+          },
+        },
+        {
+          id: "dlugosc-linijka",
+          nazwa: "Odcinek na linijce",
+          opis: "Początek i koniec odcinka leżą na kreskach linijki – ile milimetrów ma odcinek.",
+          generuj(r) {
+            const p = r.int(5, 60), d = r.int(20, 75), k = p + d;
+            const zapis = (mm) => [mm >= 10 ? `${Math.floor(mm / 10)} cm` : "", mm % 10 ? `${mm % 10} mm` : ""].filter(Boolean).join(" ");
+            return {
+              tresc: `Początek odcinka leży na kresce ${zapis(p)} linijki, a koniec na kresce ${zapis(k)}. Ile milimetrów ma ten odcinek?`,
+              pola: [{ id: "w", typ: "liczba", etykieta: "Długość: mm" }],
+              odpowiedz: { w: q(d) },
+              wynik: `$${d}$ mm`,
+              rozwiazanie: [
+                `Zamieniamy na milimetry: ${zapis(p)} to $${p}$ mm, a ${zapis(k)} to $${k}$ mm.`,
+                `Odejmujemy: $${k} - ${p} = ${d}$ mm.`,
+              ],
+            };
+          },
+        },
+        {
+          id: "dlugosc-trasa",
+          nazwa: "Droga do szkoły",
+          opis: "Droga do szkoły w obie strony przez kilka dni – zapisz wynik w kilometrach i metrach.",
+          generuj(r) {
+            for (;;) {
+              const droga = 50 * r.int(3, 18), dni_ = r.int(2, 5);
+              const razem = droga * 2 * dni_;
+              if (razem < 1000) continue;
+              const a = Math.floor(razem / 1000), b = razem % 1000;
+              return {
+                tresc: `Droga z domu do szkoły ma ${droga} m. Przez ${dni_} dni chodzisz do szkoły i wracasz tą samą drogą. Ile kilometrów i metrów przejdziesz?`,
+                pola: [
+                  { id: "a", typ: "liczba", etykieta: "Pełne km" },
+                  { id: "b", typ: "liczba", etykieta: "Zostaje m" },
+                ],
+                odpowiedz: { a: q(a), b: q(b) },
+                wynik: `$${a}$ km $${b}$ m`,
+                rozwiazanie: [
+                  `Jednego dnia: $2 \\cdot ${droga} = ${2 * droga}$ m.`,
+                  `Przez ${dni_} dni: $${dni_} \\cdot ${2 * droga} = ${razem}$ m.`,
+                  `${razem} m to $${a}$ km $${b}$ m.`,
+                ],
+              };
+            }
           },
         },
       ],
