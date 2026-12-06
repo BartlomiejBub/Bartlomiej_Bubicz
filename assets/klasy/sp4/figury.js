@@ -46,6 +46,194 @@ const JEDNOSTKI = [
   { duza: "km", mala: "m", f: 1000 },
 ];
 
+// --- Rysunki (współrzędne są liczone, więc rysunki są w skali; opis pól: assets/rysunki.js)
+
+const r1 = (x) => Math.round(x * 10) / 10;
+const pkt = (x, y) => `${r1(x)},${r1(y)}`;
+const kropka = (x, y) => `<circle class="k" cx="${r1(x)}" cy="${r1(y)}" r="3.5"/>`;
+const napis = (kl, x, y, s, kotwica = "middle") => `<text class="${kl}" x="${r1(x)}" y="${r1(y)}" text-anchor="${kotwica}">${s}</text>`;
+const kreska = (kl, x1, y1, x2, y2) => `<line class="${kl}" x1="${r1(x1)}" y1="${r1(y1)}" x2="${r1(x2)}" y2="${r1(y2)}"/>`;
+const figura = (kl, pts) => `<polygon class="${kl}" points="${pts.map(([x, y]) => pkt(x, y)).join(" ")}"/>`;
+
+/** Grot strzałki w punkcie (x, y), skierowany zgodnie z wektorem jednostkowym (dx, dy). */
+const grot = (x, y, dx, dy) => `<polyline class="l" points="${pkt(x - 8 * dx - 5 * dy, y - 8 * dy + 5 * dx)} ${pkt(x, y)} ${pkt(x - 8 * dx + 5 * dy, y - 8 * dy - 5 * dx)}"/>`;
+
+/** Znaczek kąta prostego w punkcie (x, y) między kierunkami u i v (wektory jednostkowe). */
+const kwadracik = (x, y, u, v, s = 9) => `<polyline class="l" points="${pkt(x + s * u[0], y + s * u[1])} ${pkt(x + s * (u[0] + v[0]), y + s * (u[1] + v[1]))} ${pkt(x + s * v[0], y + s * v[1])}"/>`;
+
+/** n kresek równości w połowie boku od (x1, y1) do (x2, y2). */
+const kreskiRownosci = (x1, y1, x2, y2, n = 1) => {
+  const d = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / d, uy = (y2 - y1) / d;
+  let s = "";
+  for (let i = 0; i < n; i++) {
+    const o = (i - (n - 1) / 2) * 5, cx = (x1 + x2) / 2 + ux * o, cy = (y1 + y2) / 2 + uy * o;
+    s += kreska("l", cx - 4 * uy, cy + 4 * ux, cx + 4 * uy, cy - 4 * ux);
+  }
+  return s;
+};
+
+/** Wierzchołki wielokąta foremnego (kąt start w stopniach, kolejno zgodnie z ruchem wskazówek zegara). */
+const wierzcholki = (n, cx, cy, R, start) =>
+  Array.from({ length: n }, (_, i) => {
+    const a = ((start + (360 * i) / n) * Math.PI) / 180;
+    return [cx + R * Math.cos(a), cy + R * Math.sin(a)];
+  });
+
+/** Litery przy wierzchołkach, odsunięte od środka (cx, cy) o odl. */
+const literyPrzyWierzcholkach = (pts, cx, cy, odl, litery) =>
+  pts.map(([x, y], i) => {
+    const d = Math.hypot(x - cx, y - cy);
+    return napis("t", x + ((x - cx) / d) * odl, y + ((y - cy) / d) * odl + 5, litery[i]);
+  }).join("");
+
+/** Prosta, półprosta i odcinek o końcach w punktach A i B. */
+function rysPolprosta() {
+  let s = kreska("l", 20, 30, 280, 30) + grot(20, 30, -1, 0) + grot(280, 30, 1, 0) + kropka(90, 30) + kropka(190, 30);
+  s += napis("t", 90, 20, "A") + napis("t", 190, 20, "B") + napis("tm", 245, 20, "prosta");
+  s += kreska("l", 60, 75, 280, 75) + grot(280, 75, 1, 0) + kropka(60, 75) + kropka(190, 75);
+  s += napis("t", 60, 65, "A") + napis("t", 190, 65, "B") + napis("tm", 245, 65, "półprosta");
+  s += kreska("l", 60, 122, 190, 122) + kropka(60, 122) + kropka(190, 122);
+  s += napis("t", 60, 112, "A") + napis("t", 190, 112, "B") + napis("tm", 205, 126, "odcinek", "start");
+  return `<svg viewBox="0 0 300 140">${s}</svg>`;
+}
+
+/** Dwa razy po dwie proste: prostopadłe (z kwadracikiem kąta prostego) i równoległe. */
+function rysProste() {
+  const kat = (20 * Math.PI) / 180, u = [Math.cos(kat), -Math.sin(kat)], v = [-Math.sin(kat), -Math.cos(kat)];
+  const na = (c, w, t) => [c[0] + t * w[0], c[1] + t * w[1]];
+  const c1 = [75, 74], k1 = [na(c1, u, -60), na(c1, u, 60)], l1 = [na(c1, v, -52), na(c1, v, 52)];
+  let s = kreska("l", ...k1[0], ...k1[1]) + kreska("l", ...l1[0], ...l1[1]) + kwadracik(c1[0], c1[1], u, v);
+  s += napis("t", k1[1][0], k1[1][1] + 16, "k") + napis("t", l1[1][0] + 10, l1[1][1] + 4, "l", "start");
+  const k2 = [na([225, 52], u, -60), na([225, 52], u, 60)], l2 = [na([225, 100], u, -60), na([225, 100], u, 60)];
+  s += kreska("l", ...k2[0], ...k2[1]) + kreska("l", ...l2[0], ...l2[1]);
+  s += napis("t", k2[1][0], k2[1][1] + 16, "k") + napis("t", l2[1][0], l2[1][1] + 16, "l");
+  s += napis("tm", 75, 140, "prostopadłe") + napis("tm", 225, 140, "równoległe");
+  return `<svg viewBox="0 0 300 148">${s}</svg>`;
+}
+
+/** Kratka: prosta k, prosta m równoległa do k i prosta l prostopadła do nich obu. */
+function rysKratka() {
+  const u = 20, x0 = 30, yd = 150;
+  const X = (m) => x0 + m * u, Y = (m) => yd - m * u;
+  let s = "";
+  for (let i = 0; i <= 12; i++) s += kreska("siatka", X(i), Y(0), X(i), Y(7));
+  for (let j = 0; j <= 7; j++) s += kreska("siatka", X(0), Y(j), X(12), Y(j));
+  s += kreska("a", X(1), Y(2), X(10), Y(5)) + kreska("a", X(3), Y(0), X(12), Y(3)) + kreska("l", X(5), Y(0), X(3), Y(6));
+  const d = Math.hypot(3, 1), uk = [3 / d, -1 / d], vl = [-1 / d, -3 / d];
+  s += kwadracik(X(4), Y(3), uk, vl) + kwadracik(X(4.8), Y(0.6), uk, vl) + kropka(X(4), Y(3));
+  s += napis("t", X(10) + 6, Y(5) + 4, "k", "start") + napis("t", X(12) + 6, Y(3) + 4, "m", "start") + napis("t", X(3) + 8, Y(6) + 4, "l", "start");
+  return `<svg viewBox="0 0 300 160">${s}</svg>`;
+}
+
+/** Dwa odcinki: punkt C na odcinku AB oraz środek M odcinka KL (25 px = 1 cm). */
+function rysSrodek() {
+  const sk = 24, x0 = 24, y1 = 32, y2 = 96;
+  const X = (cm) => x0 + cm * sk;
+  let s = kreska("l", X(0), y1, X(7), y1) + kreska("l", X(0), y2, X(10), y2);
+  for (const [cm, lit, y] of [[0, "A", y1], [3, "C", y1], [7, "B", y1], [0, "K", y2], [5, "M", y2], [10, "L", y2]]) s += kropka(X(cm), y) + napis("t", X(cm), y - 10, lit);
+  s += napis("tm", X(1.5), y1 + 18, "3 cm") + napis("tm", X(5), y1 + 18, "4 cm") + napis("ta", X(7) + 12, y1 + 4, "|AB| = 7 cm", "start");
+  s += kreskiRownosci(X(0), y2, X(5), y2) + kreskiRownosci(X(5), y2, X(10), y2);
+  s += napis("tm", X(2.5), y2 + 18, "5 cm") + napis("tm", X(7.5), y2 + 18, "5 cm") + napis("ta", X(5), y2 + 38, "|KL| = 10 cm");
+  return `<svg viewBox="0 0 300 140">${s}</svg>`;
+}
+
+/** Linijka (22 px = 1 cm) z odcinkiem od kreski 3 cm do kreski 11 cm. */
+function rysLinijka() {
+  const x0 = 18, k = 22, y = 44;
+  const X = (cm) => x0 + cm * k;
+  let mm = "", cm = "", liczby = "";
+  for (let i = 0; i <= 120; i++) {
+    const x = r1(x0 + i * k / 10);
+    if (i % 10 === 0) { cm += `M${x} ${y}V${y + 15}`; liczby += napis("tm", x, y + 31, i / 10); }
+    else mm += `M${x} ${y}V${y + (i % 5 === 0 ? 10 : 6)}`;
+  }
+  return `<svg viewBox="0 0 300 100"><rect class="w" x="10" y="${y}" width="280" height="40"/><path class="os" d="${mm}"/><path class="l" d="${cm}"/>${liczby}`
+    + kreska("a", X(3), 26, X(11), 26) + kreska("p", X(3), 26, X(3), y) + kreska("p", X(11), 26, X(11), y) + napis("ta", X(7), 17, "8 cm") + `</svg>`;
+}
+
+/**
+ * Prostokąt ABCD o bokach a i b (jednostek po sk px). Opcje: kreski (kreski równości i kąty proste), przekatne,
+ * dolny i prawy (podpisy boków AB i BC), podpis (napis pod rysunkiem).
+ */
+function rysProstokat(a, b, sk, o = {}) {
+  const w = a * sk, h = b * sk, x0 = (300 - w) / 2, y0 = 16, x1 = x0 + w, y1 = y0 + h;
+  const rog = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+  let s = figura("w", rog);
+  if (o.przekatne) s += kreska("a", x0, y1, x1, y0) + kreska("a", x1, y1, x0, y0);
+  s += figura("l", rog);
+  if (o.kreski) {
+    s += kwadracik(x0, y1, [1, 0], [0, -1]) + kwadracik(x1, y1, [-1, 0], [0, -1]) + kwadracik(x1, y0, [-1, 0], [0, 1]) + kwadracik(x0, y0, [1, 0], [0, 1]);
+    const [p, q] = a === b ? [1, 1] : [1, 2];
+    s += kreskiRownosci(x0, y1, x1, y1, p) + kreskiRownosci(x1, y0, x0, y0, p) + kreskiRownosci(x1, y1, x1, y0, q) + kreskiRownosci(x0, y0, x0, y1, q);
+  }
+  s += napis("t", x0 - 10, y1 + 14, "A", "end") + napis("t", x1 + 10, y1 + 14, "B", "start") + napis("t", x1 + 10, y0 - 4, "C", "start") + napis("t", x0 - 10, y0 - 4, "D", "end");
+  if (o.dolny) s += napis("tm", (x0 + x1) / 2, y1 + 16, o.dolny);
+  if (o.prawy) s += napis("tm", x1 + 9, (y0 + y1) / 2 + 4, o.prawy, "start");
+  if (o.podpis) s += napis("ta", 150, y1 + 26, o.podpis);
+  return `<svg viewBox="0 0 300 ${Math.round(y1 + (o.podpis ? 36 : 24))}">${s}</svg>`;
+}
+
+/** Sześć wielokątów foremnych z nazwami. */
+function rysNazwy() {
+  const nazwy = ["trójkąt", "czworokąt", "pięciokąt", "sześciokąt", "siedmiokąt", "ośmiokąt"];
+  let s = "";
+  nazwy.forEach((nazwa, i) => {
+    const n = i + 3, cx = 50 + (i % 3) * 100, cy = 36 + Math.floor(i / 3) * 102;
+    const start = n % 2 === 1 ? -90 : -90 + 180 / n;
+    s += figura(i % 2 ? "w2" : "w", wierzcholki(n, cx, cy, 30, start)) + figura("l", wierzcholki(n, cx, cy, 30, start));
+    s += napis("t", cx, cy + 48, nazwa) + napis("tm", cx, cy + 62, `${n} ${n <= 4 ? "boki" : "boków"}`);
+  });
+  return `<svg viewBox="0 0 300 206">${s}</svg>`;
+}
+
+/** Sześciokąt ABCDEF i trzy przekątne z wierzchołka A. */
+function rysPrzekatna() {
+  const cx = 108, cy = 85, R = 62, p = wierzcholki(6, cx, cy, R, 180);
+  let s = figura("w", p);
+  for (const j of [2, 3, 4]) s += kreska("a", p[0][0], p[0][1], p[j][0], p[j][1]);
+  s += figura("l", p) + literyPrzyWierzcholkach(p, cx, cy, 13, "ABCDEF");
+  s += napis("ta", 196, 76, "3 przekątne", "start") + napis("tm", 196, 94, "z wierzchołka A", "start");
+  return `<svg viewBox="0 0 300 170">${s}</svg>`;
+}
+
+/** Pięciokąt ABCDE: przekątne z wierzchołka A (linie pełne) i pozostałe (linie kreskowane). */
+function rysWszystkie() {
+  const cx = 90, cy = 88, R = 68, p = wierzcholki(5, cx, cy, R, -90);
+  let s = figura("w", p);
+  for (const [i, j] of [[1, 3], [1, 4], [2, 4]]) s += kreska("p", p[i][0], p[i][1], p[j][0], p[j][1]);
+  for (const j of [2, 3]) s += kreska("a", p[0][0], p[0][1], p[j][0], p[j][1]);
+  s += figura("l", p) + literyPrzyWierzcholkach(p, cx, cy, 13, "ABCDE");
+  s += napis("tm", 205, 70, "z punktu A: 2", "start") + napis("tm", 205, 88, "pozostałe: 3", "start") + napis("ta", 205, 108, "razem: 5", "start");
+  return `<svg viewBox="0 0 300 170">${s}</svg>`;
+}
+
+/** Prostokąt 7 cm na 3 cm z podpisanymi czterema bokami (25 px = 1 cm). */
+function rysObwodProstokata() {
+  const sk = 25, w = 7 * sk, h = 3 * sk, x0 = (300 - w) / 2, y0 = 18, x1 = x0 + w, y1 = y0 + h;
+  const rog = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+  return `<svg viewBox="0 0 300 140">${figura("w", rog)}${figura("a", rog)}`
+    + napis("tm", 150, y0 - 6, "7 cm") + napis("tm", 150, y1 + 16, "7 cm") + napis("tm", x0 - 8, (y0 + y1) / 2 + 4, "3 cm", "end") + napis("tm", x1 + 8, (y0 + y1) / 2 + 4, "3 cm", "start")
+    + napis("ta", 150, y1 + 40, "7 + 3 + 7 + 3 = 20 cm") + `</svg>`;
+}
+
+/** Figura na kratce: prostokąt w na h kratek z wyciętym rogiem a na b kratek (bok kratki to u px i 1 cm). */
+function rysFiguraKratka(w, h, a, b, u = 26) {
+  const x0 = 70, yd = 24 + h * u;
+  const X = (m) => x0 + m * u, Y = (m) => yd - m * u;
+  const m = [[0, 0], [w, 0], [w, h - b], [w - a, h - b], [w - a, h], [0, h]];
+  const ekr = m.map(([x, y]) => [X(x), Y(y)]);
+  let d = "", s = figura("w", ekr), suma = [];
+  for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) if (!(i >= w - a && j >= h - b)) d += `M${r1(X(i))} ${r1(Y(j))}h${u}v${-u}h${-u}z`;
+  s += `<path class="siatka" d="${d}"/>` + figura("a", ekr);
+  m.forEach((p, i) => {
+    const q = m[(i + 1) % m.length], dx = q[0] - p[0], dy = q[1] - p[1], dl = Math.abs(dx) + Math.abs(dy);
+    suma.push(dl);
+    s += napis("tm", X((p[0] + q[0]) / 2) + (dy / dl) * 11, Y((p[1] + q[1]) / 2) + (dx / dl) * 11 + 4, dl);
+  });
+  s += napis("tm", 292, yd + 2, "1 kratka = 1 cm", "end") + napis("ta", 150, yd + 36, `${suma.join(" + ")} = ${suma.reduce((x, y) => x + y)} cm`);
+  return `<svg viewBox="0 0 300 ${yd + 44}">${s}</svg>`;
+}
+
 // --- Zadania i ściągi
 
 export default {
@@ -56,6 +244,12 @@ export default {
       nazwa: "Punkty, odcinki i proste",
       sciaga: [
         {
+          nazwa: "Przyrządy z piórnika",
+          slownie: "Linijką mierzysz długość i rysujesz proste kreski. Ekierka ma jeden kąt prosty, taki jak róg kartki. Ekierką rysujesz kąty proste, proste prostopadłe i proste równoległe. Cyrkiel ma dwie nóżki. Rysujesz nim okręgi i odmierzasz długości.",
+          przyklad: "Chcesz narysować odcinek o długości $5$ cm. Przykładasz linijkę, stawiasz kropkę przy $0$ i drugą kropkę przy $5$. Potem łączysz kropki kreską. Aby narysować kąt prosty, przykładasz ekierkę do odcinka i rysujesz kreskę wzdłuż jej drugiego krótszego brzegu.",
+          uwaga: "Mierz od kreski $0$, a nie od brzegu linijki. Rysuj ostrym ołówkiem tuż przy krawędzi.",
+        },
+        {
           nazwa: "Punkt i jego nazwa",
           slownie: "Punkt rysujemy jako małą kropkę. Nazywamy go wielką literą, na przykład $A$, $B$ albo $K$.",
           przyklad: "Na kartce zaznaczamy trzy punkty: $A$, $B$ i $C$. Czytamy: punkt A, punkt B i punkt C.",
@@ -63,7 +257,7 @@ export default {
         },
         {
           nazwa: "Odcinek",
-          slownie: "Odcinek ma dwa końce i można zmierzyć jego długość. Nazywamy go literami jego końców. Długość odcinka $AB$ zapisujemy $|AB|$.",
+          slownie: "Odcinek to kawałek prostej między dwoma punktami. Te punkty to końce odcinka. Odcinek możesz zmierzyć. Nazywamy go literami jego końców. Długość odcinka $AB$ zapisujemy $|AB|$.",
           tex: "|AB|=5\\text{ cm}",
           przyklad: "Odcinek $AB$ ma $5$ cm, czyli $|AB| = 5$ cm. Odcinek $BA$ to ten sam odcinek, tylko czytany od drugiego końca.",
           uwaga: "$AB$ to odcinek (figura), a $|AB|$ to liczba (jego długość). Nie myl odcinka z prostą: odcinek ma końce.",
@@ -75,19 +269,39 @@ export default {
           uwaga: "Prosta nie ma długości. Gdy ktoś pyta o długość, to chodzi o odcinek.",
         },
         {
+          nazwa: "Półprosta",
+          slownie: "Półprosta ma początek, ale nie ma końca. Zaczyna się w jednym punkcie i biegnie w jedną stronę bez końca, jak promień latarki. Dlatego nie da się zmierzyć jej długości.",
+          tex: "\\text{półprosta } AB",
+          litery: "$A$ – początek półprostej, $B$ – punkt, przez który ona przechodzi.",
+          przyklad: "Prosta przez punkty $A$ i $B$ biegnie w obie strony. Półprosta $AB$ zaczyna się w $A$ i biegnie przez $B$ dalej. Odcinek $AB$ kończy się w $A$ i w $B$.",
+          uwaga: "Półprosta $AB$ i półprosta $BA$ to dwie różne półproste. Pierwsza litera to jej początek.",
+          rysunek: rysPolprosta(),
+        },
+        {
           nazwa: "Proste prostopadłe i równoległe",
-          slownie: "Proste prostopadłe przecinają się pod kątem prostym, jak brzegi kartki w rogu. Proste równoległe nigdy się nie przecinają i są wszędzie w tej samej odległości od siebie.",
+          slownie: "Proste prostopadłe przecinają się pod kątem prostym, takim jak róg kartki. Proste równoległe nigdy się nie przecinają i są wszędzie tak samo daleko od siebie.",
           tex: "k\\perp l\\qquad k\\parallel l",
+          rysunek: rysProste(),
           litery: "$k \\perp l$ – proste $k$ i $l$ są prostopadłe, $k \\parallel l$ – proste $k$ i $l$ są równoległe.",
           przyklad: "Dwie szyny toru kolejowego są równoległe. Dwie ulice, które krzyżują się pod kątem prostym, leżą na prostych prostopadłych.",
           uwaga: "Dwie proste, które się przecinają, nie zawsze są prostopadłe. Prostopadłe muszą się przecinać pod kątem prostym.",
         },
         {
+          nazwa: "Proste na kratce",
+          slownie: "Na kratce łatwo narysujesz takie proste. Każda linia kratki poziomo jest równoległa do innej linii poziomej. Linia pionowa jest prostopadła do poziomej. Prostą ukośną opisujesz tak: tyle kratek w prawo i tyle w górę. Prosta równoległa idzie tak samo. Prosta prostopadła idzie inaczej: na przykład $1$ kratkę w lewo i $3$ w górę.",
+          tex: "m\\parallel k\\qquad l\\perp k",
+          litery: "$k$ – dana prosta, $m$ – prosta równoległa do $k$, $l$ – prosta prostopadła do $k$.",
+          przyklad: "Prosta $k$ idzie od punktu do punktu: $3$ kratki w prawo i $1$ w górę. Prosta $m$ też idzie $3$ kratki w prawo i $1$ w górę, więc $m \\parallel k$. Prosta $l$ idzie $1$ kratkę w lewo i $3$ w górę, więc $l \\perp k$ i $l \\perp m$.",
+          uwaga: "Prosta równoległa idzie tak samo jak $k$. Prostopadłą zawsze sprawdź ekierką: w miejscu przecięcia ma być kąt prosty.",
+          rysunek: rysKratka(),
+        },
+        {
           nazwa: "Punkt na odcinku, środek",
           slownie: "Gdy punkt $C$ leży na odcinku $AB$, to cały odcinek jest równy sumie dwóch jego części. Środek odcinka dzieli go na dwie równe części.",
           tex: "|AB|=|AC|+|CB|",
-          przyklad: "Jeśli $|AC| = 3$ cm i $|CB| = 4$ cm, to $|AB| = 3 + 4 = 7$ cm. Jeśli $M$ jest środkiem odcinka $AB$ o długości $10$ cm, to $|AM| = 10 : 2 = 5$ cm.",
+          przyklad: "Jeśli $|AC| = 3$ cm i $|CB| = 4$ cm, to $|AB| = 3 + 4 = 7$ cm. Jeśli $M$ jest środkiem odcinka $KL$ o długości $10$ cm, to $|KM| = 10 : 2 = 5$ cm.",
           uwaga: "Punkt leżący na odcinku nie zawsze jest jego środkiem. Środek leży dokładnie w połowie.",
+          rysunek: rysSrodek(),
         },
       ],
       jak: [
@@ -140,19 +354,43 @@ export default {
             { tekst: "$|AD| = 12$ cm", litery: "PF", poprawna: 0 },
           ],
         },
+        {
+          nr: "6",
+          tresc: "Która figura ma początek, ale nie ma końca? **Wybierz właściwą odpowiedź.**",
+          opcje: ["odcinek", "prosta", "półprosta", "punkt"],
+          poprawna: 2,
+        },
+        {
+          nr: "7",
+          tresc: "Którym przyrządem z piórnika sprawdzisz, czy kąt jest prosty? **Wybierz właściwą odpowiedź.**",
+          opcje: ["ekierką", "cyrklem", "linijką", "gumką"],
+          poprawna: 0,
+        },
+        {
+          nr: "8",
+          tresc: "Prosta $k$ biegnie na kratce tak: $2$ kratki w prawo i $1$ w górę. Która prosta jest do niej równoległa? **Wybierz właściwą odpowiedź.**",
+          opcje: ["$1$ kratkę w prawo i $2$ w górę", "$2$ kratki w prawo i $1$ w dół", "$1$ kratkę w lewo i $2$ w górę", "$2$ kratki w prawo i $1$ w górę"],
+          poprawna: 3,
+        },
       ],
       otwarte: [
         {
-          nr: "6",
+          nr: "9",
           punkty: 2,
           tresc: "Punkty $A$, $B$ i $C$ leżą na jednej prostej w tej kolejności (punkt $B$ jest między $A$ i $C$). Odcinek $AB$ ma $12$ cm, a odcinek $AC$ ma $35$ cm. Ile centymetrów ma odcinek $BC$? Punkt $M$ jest środkiem odcinka $AB$. Ile centymetrów ma odcinek $AM$? **Zapisz obliczenia.**",
           rozwiazanie: "Odcinek $AC$ składa się z odcinków $AB$ i $BC$, więc $|BC| = |AC| - |AB| = 35 - 12 = 23$ cm.\n\nPunkt $M$ jest środkiem odcinka $AB$, więc $|AM| = 12 : 2 = 6$ cm.\n\nOdpowiedź: Odcinek $BC$ ma $23$ cm, a odcinek $AM$ ma $6$ cm.",
         },
         {
-          nr: "7",
+          nr: "10",
           punkty: 2,
           tresc: "Na kartce zaznaczono cztery punkty $A$, $B$, $C$ i $D$. Żadne trzy z nich nie leżą na jednej prostej. Wypisz wszystkie odcinki, które mają końce w tych punktach, i podaj, ile ich jest. **Zapisz obliczenia.**",
           rozwiazanie: "Liczymy po kolei. Z punktu $A$ wychodzą trzy odcinki: $AB$, $AC$, $AD$.\n\nZ punktu $B$ dochodzą dwa nowe odcinki: $BC$ i $BD$ (odcinka $BA$ już nie liczymy, bo to ten sam odcinek co $AB$).\n\nZ punktu $C$ dochodzi jeden nowy odcinek: $CD$.\n\nRazem: $3 + 2 + 1 = 6$.\n\nOdpowiedź: Jest $6$ odcinków: $AB$, $AC$, $AD$, $BC$, $BD$ i $CD$.",
+        },
+        {
+          nr: "11",
+          punkty: 2,
+          tresc: "Na prostej $k$ leży punkt $P$. Opisz po kolei, jak narysować ekierką prostą $l$ prostopadłą do prostej $k$ przez punkt $P$. **Zapisz kroki.**",
+          rozwiazanie: "Krok 1. Połóż ekierkę tak, żeby jedna z krótszych krawędzi (przy kącie prostym) leżała dokładnie na prostej $k$.\n\nKrok 2. Przesuń ekierkę po prostej $k$ tak, żeby druga krótsza krawędź dotykała punktu $P$.\n\nKrok 3. Przytrzymaj ekierkę i narysuj ołówkiem kreskę wzdłuż drugiej krótszej krawędzi, przez punkt $P$.\n\nKrok 4. Zdejmij ekierkę i podpisz prostą literą $l$. W punkcie $P$ prosta $l$ tworzy z prostą $k$ kąt prosty.\n\nOdpowiedź: Prostą $l$ rysujemy wzdłuż krótszej krawędzi ekierki, drugą krótszą krawędź przykładamy do prostej $k$.",
         },
       ],
       generatory: [
@@ -245,6 +483,31 @@ export default {
             };
           },
         },
+        {
+          id: "proste-kierunek",
+          nazwa: "Proste na kratce",
+          opis: "Prosta na kratce idzie tyle kratek w prawo i tyle w górę: wskaż prostą równoległą albo prostopadłą do niej.",
+          generuj(r) {
+            const a = r.int(1, 5);
+            const b = r.intBez(1, 5, a);
+            const rown = r.chance();
+            const kr = (n) => (n === 1 ? "kratkę" : n < 5 ? "kratki" : "kratek");
+            const opis = ([x, y]) => `$${Math.abs(x)}$ ${kr(Math.abs(x))} ${x > 0 ? "w prawo" : "w lewo"} i $${Math.abs(y)}$ ${y > 0 ? "w górę" : "w dół"}`;
+            const dobra = rown ? [a, b] : [-b, a];
+            const inne = rown ? [[b, a], [a, -b], [-b, a]] : [[a, b], [b, a], [a, -b]];
+            const opcje = r.shuffle([dobra, ...inne].map(opis));
+            const wynik = opis(dobra);
+            return {
+              tresc: `Prosta $k$ biegnie na kratce tak: ${opis([a, b])}. Która prosta jest do niej ${rown ? "równoległa" : "prostopadła"}?`,
+              pola: [{ id: "w", typ: "wybor", etykieta: "Prosta", opcje }],
+              odpowiedz: { w: opcje.indexOf(wynik) },
+              wynik,
+              rozwiazanie: rown
+                ? [`Prosta równoległa idzie tak samo jak prosta $k$: ${opis([a, b])}.`, `Taki opis ma prosta: ${wynik}.`]
+                : [`Prosta prostopadła idzie inaczej. Zamieniamy miejscami liczby kratek i zmieniamy jeden kierunek na przeciwny.`, `Z „${opis([a, b])}” robi się: ${wynik}.`],
+            };
+          },
+        },
       ],
     },
 
@@ -255,7 +518,7 @@ export default {
       sciaga: [
         {
           nazwa: "Jednostki długości",
-          slownie: "Długość mierzymy w milimetrach, centymetrach, decymetrach, metrach i kilometrach. Każda jednostka jest tyle razy większa od mniejszej, ile pokazują wzory.",
+          slownie: "Długość mierzymy w milimetrach, centymetrach, decymetrach, metrach i kilometrach. Poniżej widzisz, ile mniejszych jednostek mieści się w większej.",
           tex: "1\\text{ cm}=10\\text{ mm}\\qquad1\\text{ dm}=10\\text{ cm}\\qquad1\\text{ m}=100\\text{ cm}\\qquad1\\text{ km}=1000\\text{ m}",
           litery: "mm – milimetr, cm – centymetr, dm – decymetr, m – metr, km – kilometr.",
           przyklad: "Grubość monety mierzymy w milimetrach, długość ołówka w centymetrach, długość boiska w metrach, a drogę do innego miasta w kilometrach.",
@@ -275,7 +538,8 @@ export default {
         },
         {
           nazwa: "Mierzenie i porównywanie",
-          slownie: "Linijkę przykładamy tak, żeby początek odcinka był przy zerze. Wynik czytamy na końcu odcinka. Gdy porównujemy długości, zamieniamy je na tę samą jednostkę.",
+          slownie: "Linijkę przykładamy tak, żeby początek odcinka był przy zerze. Wynik czytamy na końcu odcinka. Gdy odcinek nie zaczyna się od zera, odejmujemy odczyt na początku od odczytu na końcu. Gdy porównujemy długości, zamieniamy je na tę samą jednostkę.",
+          rysunek: rysLinijka(),
           przyklad: "Odcinek od kreski $3$ cm do kreski $11$ cm ma $11 - 3 = 8$ cm. Porównajmy $2$ m i $190$ cm: $2$ m to $200$ cm, więc $2$ m jest dłuższe.",
           uwaga: "$80$ cm jest dłuższe niż $700$ mm, bo $700$ mm to tylko $70$ cm. Większa liczba nie zawsze oznacza dłuższy odcinek.",
         },
@@ -294,31 +558,31 @@ export default {
       ],
       zadania: [
         {
-          nr: "8",
+          nr: "12",
           tresc: "Ile centymetrów ma $4$ m $35$ cm? **Wybierz właściwą odpowiedź.**",
           opcje: ["$39$ cm", "$4350$ cm", "$435$ cm", "$4035$ cm"],
           poprawna: 2,
         },
         {
-          nr: "9",
+          nr: "13",
           tresc: "Zapisz $3050$ m w kilometrach i metrach. **Wybierz właściwą odpowiedź.**",
           opcje: ["$3$ km $50$ m", "$3$ km $5$ m", "$30$ km $50$ m", "$3$ km $500$ m"],
           poprawna: 0,
         },
         {
-          nr: "10",
+          nr: "14",
           tresc: "Który z odcinków jest najkrótszy? **Wybierz właściwą odpowiedź.**",
           opcje: ["$1$ m $5$ cm", "$1100$ mm", "$1$ m", "$98$ cm"],
           poprawna: 3,
         },
         {
-          nr: "11",
+          nr: "15",
           tresc: "Kawałek sznurka miał $2$ m. Odcięto z niego $45$ cm. Ile centymetrów sznurka zostało? **Wybierz właściwą odpowiedź.**",
           opcje: ["$245$ cm", "$155$ cm", "$165$ cm", "$195$ cm"],
           poprawna: 1,
         },
         {
-          nr: "12",
+          nr: "16",
           tresc: "Sprawdzamy zamiany jednostek. **Dla każdego zdania wybierz P, jeśli jest prawdziwe, albo F, jeśli jest fałszywe.**",
           czesci: [
             { tekst: "$2$ km $= 2000$ m", litery: "PF", poprawna: 0 },
@@ -326,19 +590,37 @@ export default {
             { tekst: "$300$ mm $= 30$ cm", litery: "PF", poprawna: 0 },
           ],
         },
+        {
+          nr: "17",
+          tresc: "Ile milimetrów ma $7$ cm $4$ mm? **Wybierz właściwą odpowiedź.**",
+          opcje: ["$74$ mm", "$704$ mm", "$11$ mm", "$740$ mm"],
+          poprawna: 0,
+        },
+        {
+          nr: "18",
+          tresc: "Odcinek zaczyna się na linijce przy kresce $4$ cm, a kończy przy kresce $13$ cm. Ile centymetrów ma ten odcinek? **Wybierz właściwą odpowiedź.**",
+          opcje: ["$17$ cm", "$13$ cm", "$9$ cm", "$4$ cm"],
+          poprawna: 2,
+        },
       ],
       otwarte: [
         {
-          nr: "13",
+          nr: "19",
           punkty: 2,
           tresc: "Tomek przejechał rano na rowerze $2$ km $400$ m, a po południu $1$ km $850$ m. Ile metrów przejechał w ciągu całego dnia? Zapisz wynik w kilometrach i metrach. **Zapisz obliczenia.**",
           rozwiazanie: "Zamieniamy na metry: $2$ km $400$ m $= 2 \\cdot 1000 + 400 = 2400$ m oraz $1$ km $850$ m $= 1000 + 850 = 1850$ m.\n\nDodajemy: $2400 + 1850 = 4250$ m.\n\nZamieniamy na kilometry i metry: $4000$ m to $4$ km, zostaje $250$ m.\n\nOdpowiedź: Tomek przejechał $4250$ m, czyli $4$ km $250$ m.",
         },
         {
-          nr: "14",
+          nr: "20",
           punkty: 2,
           tresc: "Deska ma długość $2$ m $40$ cm. Ile kawałków po $30$ cm można z niej przyciąć? Ile centymetrów deski zostanie, jeśli ktoś odetnie $5$ takich kawałków? **Zapisz obliczenia.**",
           rozwiazanie: "Zamieniamy długość deski na centymetry: $2$ m $40$ cm $= 240$ cm.\n\nPytamy, ile razy $30$ mieści się w $240$: $240 : 30 = 24 : 3 = 8$. Sprawdzenie: $8 \\cdot 30 = 240$.\n\nPięć kawałków ma razem $5 \\cdot 30 = 150$ cm, więc zostanie $240 - 150 = 90$ cm.\n\nOdpowiedź: Z deski można przyciąć $8$ kawałków. Po odcięciu $5$ kawałków zostanie $90$ cm deski.",
+        },
+        {
+          nr: "21",
+          punkty: 2,
+          tresc: "Cztery paski papieru mają długości: $1$ m $5$ cm, $95$ cm, $1100$ mm i $9$ dm. Ustaw je od najkrótszego do najdłuższego. **Zapisz obliczenia.**",
+          rozwiazanie: "Zamieniamy wszystkie długości na centymetry.\n\n$1$ m $5$ cm $= 100 + 5 = 105$ cm.\n\n$95$ cm zostaje bez zmian.\n\n$1100$ mm $= 1100 : 10 = 110$ cm.\n\n$9$ dm $= 9 \\cdot 10 = 90$ cm.\n\nPorównujemy: $90$ cm, $95$ cm, $105$ cm, $110$ cm.\n\nOdpowiedź: Od najkrótszego: $9$ dm, $95$ cm, $1$ m $5$ cm, $1100$ mm.",
         },
       ],
       generatory: [
@@ -359,7 +641,7 @@ export default {
                 pola: [{ id: "w", typ: "liczba", etykieta: `Liczba: ${mala}` }],
                 odpowiedz: { w: x * f + y },
                 wynik: `$${t(x * f + y)}$ ${mala}`,
-                rozwiazanie: [`$1$ ${duza} to $${f}$ ${mala}, więc $${x}$ ${duza} to $${x} \\cdot ${f} = ${t(x * f)}$ ${mala}.`, `Dodajemy resztę: $${t(x * f)} + ${y} = ${t(x * f + y)}$ ${mala}.`],
+                rozwiazanie: [x === 1 ? `$1$ ${duza} to $${f}$ ${mala}.` : `$1$ ${duza} to $${f}$ ${mala}, więc $${x}$ ${duza} to $${x} \\cdot ${f} = ${t(x * f)}$ ${mala}.`, `Dodajemy resztę: $${t(x * f)} + ${y} = ${t(x * f + y)}$ ${mala}.`],
               };
             }
             if (tryb === 1) {
@@ -373,7 +655,7 @@ export default {
                 odpowiedz: { a: x, b: y },
                 wynik: `$${x}$ ${duza} $${y}$ ${mala}`,
                 rozwiazanie: [
-                  `Z $${t(T)}$ ${mala} bierzemy tyle pełnych ${duza}, ile się da. $${x}$ ${duza} to $${x} \\cdot ${f} = ${t(x * f)}$ ${mala}.`,
+                  `Z $${t(T)}$ ${mala} bierzemy tyle pełnych ${JD[duza]}, ile się da. ${x === 1 ? `$1$ ${duza} to $${f}$ ${mala}.` : `$${x}$ ${duza} to $${x} \\cdot ${f} = ${t(x * f)}$ ${mala}.`}`,
                   `Zostaje: $${t(T)} - ${t(x * f)} = ${y}$ ${mala}.`,
                   `Zatem $${t(T)}$ ${mala} to $${x}$ ${duza} $${y}$ ${mala}.`,
                 ],
@@ -416,7 +698,7 @@ export default {
                 pola: [{ id: "w", typ: "liczba", etykieta: "Razem w cm" }],
                 odpowiedz: { w: p + z },
                 wynik: `$${p + z}$ cm`,
-                rozwiazanie: [`Zamieniamy na centymetry: $${x}$ m $${y}$ cm $= ${x} \\cdot 100 + ${y} = ${p}$ cm.`, `Dodajemy: $${p} + ${z} = ${p + z}$ cm.`],
+                rozwiazanie: [x === 1 ? `Zamieniamy na centymetry: $1$ m $${y}$ cm $= 100 + ${y} = ${p}$ cm.` : `Zamieniamy na centymetry: $${x}$ m $${y}$ cm $= ${x} \\cdot 100 + ${y} = ${p}$ cm.`, `Dodajemy: $${p} + ${z} = ${p + z}$ cm.`],
               };
             }
             if (tryb === 1) {
@@ -441,7 +723,7 @@ export default {
                 pola: [{ id: "w", typ: "liczba", etykieta: "Razem w m" }],
                 odpowiedz: { w: p + z },
                 wynik: `$${p + z}$ m`,
-                rozwiazanie: [`Zamieniamy na metry: $${x}$ km $${y}$ m $= ${x} \\cdot 1000 + ${y} = ${p}$ m.`, `Dodajemy: $${p} + ${z} = ${p + z}$ m.`],
+                rozwiazanie: [x === 1 ? `Zamieniamy na metry: $1$ km $${y}$ m $= 1000 + ${y} = ${p}$ m.` : `Zamieniamy na metry: $${x}$ km $${y}$ m $= ${x} \\cdot 1000 + ${y} = ${p}$ m.`, `Dodajemy: $${p} + ${z} = ${p + z}$ m.`],
               };
             }
             if (tryb === 3) {
@@ -466,6 +748,33 @@ export default {
             };
           },
         },
+        {
+          id: "mierzenie-porownaj",
+          nazwa: "Która długość jest większa",
+          opis: "Porównaj dwie długości zapisane w różnych jednostkach: zamień je na tę samą jednostkę.",
+          generuj(r) {
+            const { duza, mala, f } = r.pick(JEDNOSTKI);
+            const A = r.int(1, 9);
+            const kroki = f === 10 ? [3, 6] : f === 100 ? [5, 10, 20] : [100, 200];
+            const d = r.chance(0.2) ? 0 : r.pick(kroki) * (r.chance() ? 1 : -1);
+            const vA = A * f, vB = vA + d;
+            const odwr = r.chance();
+            const lewa = odwr ? [vB, mala] : [A, duza], prawa = odwr ? [A, duza] : [vB, mala];
+            const wL = odwr ? vB : vA, wP = odwr ? vA : vB;
+            const opcje = [`$${lewa[0]}$ ${lewa[1]}`, `$${prawa[0]}$ ${prawa[1]}`, "Są równe"];
+            const idx = wL > wP ? 0 : wL < wP ? 1 : 2;
+            return {
+              tresc: `Porównaj długości: ${opcje[0]} i ${opcje[1]}. Która jest większa?`,
+              pola: [{ id: "w", typ: "wybor", etykieta: "Większa długość", opcje }],
+              odpowiedz: { w: idx },
+              wynik: idx === 2 ? "Obie długości są równe" : opcje[idx],
+              rozwiazanie: [
+                A === 1 ? `Zamieniamy na tę samą jednostkę. $1$ ${duza} to $${f}$ ${mala}.` : `Zamieniamy na tę samą jednostkę. $${A}$ ${duza} to $${A} \\cdot ${f} = ${vA}$ ${mala}.`,
+                idx === 2 ? `Porównujemy $${vA}$ ${mala} i $${vB}$ ${mala}. Obie długości są równe.` : `Porównujemy $${vA}$ ${mala} i $${vB}$ ${mala}. Większa jest długość ${opcje[idx]}.`,
+              ],
+            };
+          },
+        },
       ],
     },
 
@@ -479,6 +788,7 @@ export default {
           slownie: "Prostokąt ma cztery boki i cztery kąty proste, takie jak róg kartki. Boki leżące naprzeciw siebie są równe i równoległe.",
           przyklad: "Kartka, drzwi i ekran telewizora to prostokąty. W prostokącie $ABCD$ o bokach $6$ cm i $4$ cm mamy $|AB| = |CD| = 6$ cm oraz $|BC| = |AD| = 4$ cm.",
           uwaga: "Cztery boki to za mało. Czworokąt, który ma równe boki naprzeciw siebie, ale jego rogi nie są kątami prostymi, nie jest prostokątem.",
+          rysunek: rysProstokat(6, 4, 28, { kreski: true, dolny: "6 cm", prawy: "4 cm" }),
         },
         {
           nazwa: "Kwadrat",
@@ -486,6 +796,7 @@ export default {
           tex: "|AB|=|BC|=|CD|=|DA|",
           przyklad: "Kwadrat o boku $5$ cm: każdy z czterech boków ma $5$ cm.",
           uwaga: "Prostokąt o bokach $5$ cm i $6$ cm nie jest kwadratem. W kwadracie muszą być równe wszystkie boki, a nie tylko dwa.",
+          rysunek: rysProstokat(5, 5, 24, { kreski: true, dolny: "5 cm" }),
         },
         {
           nazwa: "Kwadrat jest prostokątem",
@@ -495,13 +806,14 @@ export default {
         },
         {
           nazwa: "Wierzchołki, boki, przekątne",
-          slownie: "Wierzchołki nazywamy kolejnymi literami wzdłuż brzegu, na przykład $A$, $B$, $C$, $D$. Odcinek łączący dwa przeciwległe wierzchołki to przekątna. W prostokącie obie przekątne mają tę samą długość.",
+          slownie: "Wierzchołek to róg figury. Wierzchołki nazywamy kolejnymi literami wzdłuż brzegu, na przykład $A$, $B$, $C$, $D$. Odcinek łączący dwa przeciwległe wierzchołki to przekątna. W prostokącie obie przekątne mają tę samą długość.",
+          rysunek: rysProstokat(8, 6, 20, { przekatne: true, podpis: "|AC| = |BD| = 10 cm" }),
           przyklad: "W prostokącie $ABCD$ przekątne to $AC$ i $BD$. Jeśli $|AC| = 10$ cm, to też $|BD| = 10$ cm.",
           uwaga: "$AB$ to bok, bo $A$ i $B$ są sąsiednie. $AC$ to przekątna, bo $A$ i $C$ leżą naprzeciw siebie.",
         },
         {
           nazwa: "Jak narysować prostokąt",
-          slownie: "Rysujemy jeden bok linijką. Na jego końcach ekierką rysujemy kąty proste. Odmierzamy drugi bok na obu prostopadłych i łączymy końce.",
+          slownie: "Rysujemy jeden bok linijką. Na jego końcach ekierką rysujemy kąty proste. Odmierzamy drugi bok na obu prostopadłych i łączymy końce. Na kratce rysujesz po liniach kratki, wtedy kąty same wychodzą proste.",
           przyklad: "Prostokąt $6$ cm na $4$ cm: rysujemy bok $6$ cm, na końcach odcinki prostopadłe po $4$ cm i łączymy ich końce czwartym bokiem.",
           uwaga: "Na końcu sprawdź, czy czwarty bok też ma $6$ cm. Jeśli nie, któryś kąt nie jest prosty.",
         },
@@ -514,13 +826,13 @@ export default {
       ],
       zadania: [
         {
-          nr: "15",
+          nr: "22",
           tresc: "Prostokąt $ABCD$ ma boki $|AB| = 9$ cm i $|BC| = 5$ cm. Ile centymetrów ma bok $CD$? **Wybierz właściwą odpowiedź.**",
           opcje: ["$5$ cm", "$14$ cm", "$9$ cm", "$4$ cm"],
           poprawna: 2,
         },
         {
-          nr: "16",
+          nr: "23",
           tresc: "Który czworokąt na pewno jest kwadratem? **Wybierz właściwą odpowiedź.**",
           opcje: [
             "Czworokąt o czterech kątach prostych i czterech bokach po $7$ cm.",
@@ -531,19 +843,19 @@ export default {
           poprawna: 0,
         },
         {
-          nr: "17",
+          nr: "24",
           tresc: "Prostokąt ma wierzchołki $K$, $L$, $M$ i $N$ (kolejno wzdłuż brzegu). Który odcinek jest jego przekątną? **Wybierz właściwą odpowiedź.**",
           opcje: ["$KL$", "$LM$", "$MN$", "$KM$"],
           poprawna: 3,
         },
         {
-          nr: "18",
+          nr: "25",
           tresc: "Jedna przekątna prostokąta ma $13$ cm. Ile centymetrów ma druga przekątna? **Wybierz właściwą odpowiedź.**",
           opcje: ["$26$ cm", "$13$ cm", "$15$ cm", "$12$ cm"],
           poprawna: 1,
         },
         {
-          nr: "19",
+          nr: "26",
           tresc: "Rozważamy kwadraty i prostokąty. **Dla każdego zdania wybierz P, jeśli jest prawdziwe, albo F, jeśli jest fałszywe.**",
           czesci: [
             { tekst: "Każdy kwadrat jest prostokątem.", litery: "PF", poprawna: 0 },
@@ -551,19 +863,31 @@ export default {
             { tekst: "Prostokąt o bokach $6$ cm i $6$ cm jest kwadratem.", litery: "PF", poprawna: 0 },
           ],
         },
+        {
+          nr: "27",
+          tresc: "Ile przekątnych ma prostokąt? **Wybierz właściwą odpowiedź.**",
+          opcje: ["$1$", "$4$", "$3$", "$2$"],
+          poprawna: 3,
+        },
       ],
       otwarte: [
         {
-          nr: "20",
+          nr: "28",
           punkty: 2,
           tresc: "Prostokąt $ABCD$ ma boki $|AB| = 12$ cm i $|BC| = 7$ cm. Podaj długości boków $CD$ i $AD$. Kwadrat $KLMN$ ma bok $9$ cm. Podaj długości wszystkich jego boków. **Zapisz obliczenia.**",
           rozwiazanie: "W prostokącie boki naprzeciw siebie są równe. Bok $CD$ leży naprzeciw boku $AB$, więc $|CD| = 12$ cm.\n\nBok $AD$ leży naprzeciw boku $BC$, więc $|AD| = 7$ cm.\n\nW kwadracie wszystkie boki są równe, więc $|KL| = |LM| = |MN| = |NK| = 9$ cm.\n\nOdpowiedź: $|CD| = 12$ cm, $|AD| = 7$ cm, a każdy bok kwadratu $KLMN$ ma $9$ cm.",
         },
         {
-          nr: "21",
+          nr: "29",
           punkty: 2,
           tresc: "Kwadrat ma bok $5$ cm. Prostokąt ma jeden bok też $5$ cm, a drugi o $3$ cm dłuższy. Ile centymetrów ma drugi bok prostokąta? Wyjaśnij, dlaczego ten prostokąt nie jest kwadratem. **Zapisz obliczenia.**",
           rozwiazanie: "Drugi bok jest o $3$ cm dłuższy od $5$ cm: $5 + 3 = 8$ cm.\n\nBoki prostokąta mają kolejno $5$ cm, $8$ cm, $5$ cm i $8$ cm.\n\nNie wszystkie boki są równe ($5$ cm to nie to samo co $8$ cm), więc to nie jest kwadrat.\n\nOdpowiedź: Drugi bok ma $8$ cm. Prostokąt nie jest kwadratem, bo jego boki nie są jednakowej długości.",
+        },
+        {
+          nr: "30",
+          punkty: 2,
+          tresc: "Opisz po kolei, jak narysować prostokąt, który ma boki $6$ cm i $4$ cm. **Zapisz kroki.**",
+          rozwiazanie: "Krok 1. Linijką rysujesz odcinek $AB$ o długości $6$ cm.\n\nKrok 2. W punkcie $A$ przykładasz ekierkę i rysujesz prostopadle odcinek $AD$ o długości $4$ cm.\n\nKrok 3. W punkcie $B$ robisz to samo: rysujesz prostopadle odcinek $BC$ o długości $4$ cm, po tej samej stronie.\n\nKrok 4. Łączysz punkty $D$ i $C$. Odcinek $DC$ powinien mieć $6$ cm. Jeśli ma, to rysunek jest dobry.\n\nOdpowiedź: Prostokąt ma dwa boki po $6$ cm i dwa boki po $4$ cm, a wszystkie jego kąty są proste.",
         },
       ],
       generatory: [
@@ -688,21 +1012,31 @@ export default {
           nazwa: "Nazwy wielokątów",
           slownie: "Nazwa wielokąta mówi, ile ma boków: trójkąt $3$, czworokąt $4$, pięciokąt $5$, sześciokąt $6$, siedmiokąt $7$, ośmiokąt $8$.",
           przyklad: "Znak STOP ma $8$ boków, więc jest ośmiokątem. Plaster miodu w ulu ma $6$ boków, więc jest sześciokątem.",
-          uwaga: "Liczba w nazwie to liczba boków (i wierzchołków), a nie liczba przekątnych.",
+          uwaga: "Liczba w nazwie to liczba boków (i wierzchołków), a nie liczba przekątnych. Wielokąt nie musi mieć równych boków. Na rysunku masz wielokąty o równych bokach, bo łatwiej je narysować.",
+          rysunek: rysNazwy(),
+        },
+        {
+          nazwa: "Łamana",
+          slownie: "Łamana to odcinki połączone jeden za drugim. Koniec jednego odcinka jest początkiem następnego. Długość łamanej to suma długości jej odcinków. Wielokąt to łamana zamknięta: ostatni odcinek wraca do początku.",
+          tex: "|ABCD|=|AB|+|BC|+|CD|",
+          przyklad: "Łamana $ABCD$ ma odcinki $|AB| = 3$ cm, $|BC| = 4$ cm i $|CD| = 2$ cm. Jej długość to $3 + 4 + 2 = 9$ cm.",
+          uwaga: "Długość łamanej to suma wszystkich odcinków, a nie odległość od początku do końca. Gdy odcinki są w różnych jednostkach, najpierw zamień je na tę samą jednostkę.",
         },
         {
           nazwa: "Przekątna wielokąta",
-          slownie: "Przekątna to odcinek łączący dwa wierzchołki, które nie są sąsiednie. Z jednego wierzchołka nie prowadzimy przekątnych do niego samego ani do dwóch sąsiednich.",
+          slownie: "Przekątna to odcinek łączący dwa wierzchołki, które nie leżą obok siebie. Przekątna nie jest bokiem. Z wierzchołka nie prowadzimy przekątnej do niego samego ani do dwóch jego sąsiadów.",
           tex: "6-3=3",
-          przyklad: "W sześciokącie z jednego wierzchołka wychodzą $6 - 3 = 3$ przekątne. W trójkącie przekątnych nie ma: $3 - 3 = 0$.",
+          przyklad: "W sześciokącie $ABCDEF$ z wierzchołka $A$ wychodzą przekątne $AC$, $AD$ i $AE$. To $3$ przekątne. Skrót: liczba wierzchołków minus $3$, czyli $6 - 3 = 3$. W trójkącie przekątnych nie ma: $3 - 3 = 0$.",
           uwaga: "Boku nie nazywamy przekątną. Przekątna łączy wierzchołki, które nie leżą obok siebie.",
+          rysunek: rysPrzekatna(),
         },
         {
           nazwa: "Wszystkie przekątne",
-          slownie: "Z każdego wierzchołka wychodzi o trzy przekątne mniej niż jest wierzchołków. Mnożymy to przez liczbę wierzchołków i dzielimy przez $2$, bo każdą przekątną policzyliśmy dwa razy: z obu końców.",
-          tex: "(5-3)\\cdot 5:2=5",
-          przyklad: "Pięciokąt: z jednego wierzchołka wychodzą $5 - 3 = 2$ przekątne. Dla pięciu wierzchołków $2 \\cdot 5 = 10$, a po podzieleniu przez $2$ mamy $5$ przekątnych.",
+          slownie: "Policz przekątne z jednego wierzchołka i pomnóż przez liczbę wierzchołków. Wtedy każdą przekątną liczysz dwa razy: raz z każdego końca. Dlatego wynik dzielisz przez $2$.",
+          tex: "2\\cdot 5:2=5",
+          przyklad: "Pięciokąt $ABCDE$: z wierzchołka $A$ wychodzą $2$ przekątne ($AC$ i $AD$). Dla pięciu wierzchołków $2 \\cdot 5 = 10$, a po podzieleniu przez $2$ mamy $5$ przekątnych: $AC$, $AD$, $BD$, $BE$ i $CE$.",
           uwaga: "Nie zapomnij o dzieleniu przez $2$. Bez niego policzysz każdą przekątną dwa razy.",
+          rysunek: rysWszystkie(),
         },
       ],
       jak: [
@@ -713,31 +1047,31 @@ export default {
       ],
       zadania: [
         {
-          nr: "22",
+          nr: "31",
           tresc: "Który wielokąt ma osiem boków? **Wybierz właściwą odpowiedź.**",
           opcje: ["czworokąt", "siedmiokąt", "sześciokąt", "ośmiokąt"],
           poprawna: 3,
         },
         {
-          nr: "23",
+          nr: "32",
           tresc: "Która z podanych figur nie jest wielokątem? **Wybierz właściwą odpowiedź.**",
           opcje: ["kwadrat", "trójkąt", "koło", "sześciokąt"],
           poprawna: 2,
         },
         {
-          nr: "24",
+          nr: "33",
           tresc: "Ile przekątnych wychodzi z jednego wierzchołka siedmiokąta? **Wybierz właściwą odpowiedź.**",
           opcje: ["$4$", "$5$", "$7$", "$3$"],
           poprawna: 0,
         },
         {
-          nr: "25",
+          nr: "34",
           tresc: "Ile wszystkich przekątnych ma pięciokąt? **Wybierz właściwą odpowiedź.**",
           opcje: ["$2$", "$5$", "$10$", "$3$"],
           poprawna: 1,
         },
         {
-          nr: "26",
+          nr: "35",
           tresc: "Rozważamy sześciokąt. **Dla każdego zdania wybierz P, jeśli jest prawdziwe, albo F, jeśli jest fałszywe.**",
           czesci: [
             { tekst: "Sześciokąt ma $5$ wierzchołków.", litery: "PF", poprawna: 1 },
@@ -745,19 +1079,37 @@ export default {
             { tekst: "Sześciokąt ma $9$ przekątnych.", litery: "PF", poprawna: 0 },
           ],
         },
+        {
+          nr: "36",
+          tresc: "Ile wszystkich przekątnych ma sześciokąt? **Wybierz właściwą odpowiedź.**",
+          opcje: ["$3$", "$9$", "$18$", "$6$"],
+          poprawna: 1,
+        },
+        {
+          nr: "37",
+          tresc: "Łamana składa się z odcinków o długościach $3$ cm, $5$ cm, $2$ cm i $4$ cm. Ile centymetrów ma ta łamana? **Wybierz właściwą odpowiedź.**",
+          opcje: ["$12$ cm", "$15$ cm", "$14$ cm", "$13$ cm"],
+          poprawna: 2,
+        },
       ],
       otwarte: [
         {
-          nr: "27",
+          nr: "38",
           punkty: 2,
           tresc: "Ile przekątnych wychodzi z jednego wierzchołka ośmiokąta? Ile wszystkich przekątnych ma ośmiokąt? **Zapisz obliczenia.**",
           rozwiazanie: "Z jednego wierzchołka nie prowadzimy przekątnych do niego samego i do dwóch sąsiednich, więc wychodzi ich $8 - 3 = 5$.\n\nWierzchołków jest $8$, więc $8 \\cdot 5 = 40$.\n\nKażdą przekątną policzyliśmy dwa razy (z obu końców), więc dzielimy przez $2$: $40 : 2 = 20$.\n\nOdpowiedź: Z jednego wierzchołka wychodzi $5$ przekątnych, a wszystkich jest $20$.",
         },
         {
-          nr: "28",
+          nr: "39",
           punkty: 2,
           tresc: "Basia wycięła z papieru cztery figury: trójkąt, czworokąt, pięciokąt i sześciokąt. Ile boków mają razem wszystkie te figury? Ile mają razem wierzchołków? **Zapisz obliczenia.**",
           rozwiazanie: "Boków jest tyle, co w nazwie: trójkąt ma $3$, czworokąt $4$, pięciokąt $5$ i sześciokąt $6$.\n\nRazem: $3 + 4 + 5 + 6 = 18$ boków.\n\nWierzchołków jest tyle samo co boków, więc też $18$.\n\nOdpowiedź: Wszystkie figury mają razem $18$ boków i $18$ wierzchołków.",
+        },
+        {
+          nr: "40",
+          punkty: 2,
+          tresc: "Ile przekątnych wychodzi z jednego wierzchołka siedmiokąta? Ile wszystkich przekątnych ma siedmiokąt? **Zapisz obliczenia.**",
+          rozwiazanie: "Z jednego wierzchołka nie prowadzimy przekątnych do niego samego i do dwóch sąsiednich, więc wychodzi ich $7 - 3 = 4$.\n\nWierzchołków jest $7$, więc $7 \\cdot 4 = 28$.\n\nKażdą przekątną policzyliśmy dwa razy, więc dzielimy przez $2$: $28 : 2 = 14$.\n\nOdpowiedź: Z jednego wierzchołka wychodzą $4$ przekątne, a wszystkich jest $14$.",
         },
       ],
       generatory: [
@@ -844,6 +1196,31 @@ export default {
             };
           },
         },
+        {
+          id: "lamana-dlugosc",
+          nazwa: "Długość łamanej",
+          opis: "Łamana złożona z kilku odcinków (także w metrach i centymetrach): oblicz jej długość.",
+          generuj(r) {
+            const mieszane = r.chance(0.4);
+            const n = mieszane ? 3 : r.int(3, 5);
+            const lit = r.pick(PUNKTY).slice(0, n + 1);
+            const nazwa = lit.join("");
+            const wart = Array.from({ length: n }, () => r.int(5, 60));
+            const m = r.int(1, 4);
+            const opis = wart.map((v, i) => `$|${lit[i]}${lit[i + 1]}| = ${i === 0 && mieszane ? `${m}$ m` : `${v}$ cm`}`);
+            const suma = wart.reduce((x, y) => x + y, 0) - (mieszane ? wart[0] : 0) + (mieszane ? 100 * m : 0);
+            const lista2 = opis.slice(0, -1).join(", ") + " i " + opis[n - 1];
+            return {
+              tresc: `Łamana $${nazwa}$ ma odcinki ${lista2}. Ile centymetrów ma ta łamana?`,
+              pola: [{ id: "w", typ: "liczba", etykieta: "Długość w cm" }],
+              odpowiedz: { w: suma },
+              wynik: `$${suma}$ cm`,
+              rozwiazanie: mieszane
+                ? [`Zamieniamy na centymetry: $${m}$ m $= ${100 * m}$ cm.`, `Dodajemy długości odcinków: $${[100 * m, ...wart.slice(1)].join(" + ")} = ${suma}$ cm.`]
+                : [`Długość łamanej to suma długości jej odcinków.`, `$${wart.join(" + ")} = ${suma}$ cm.`],
+            };
+          },
+        },
       ],
     },
 
@@ -865,6 +1242,15 @@ export default {
           tex: "2\\cdot 7+2\\cdot 3=20",
           przyklad: "Prostokąt o bokach $7$ cm i $3$ cm: $7 + 3 + 7 + 3 = 20$ cm. Krócej: $2 \\cdot (7 + 3) = 2 \\cdot 10 = 20$ cm.",
           uwaga: "Gdy dodasz tylko $7 + 3 = 10$, masz połowę obwodu. Trzeba jeszcze pomnożyć przez $2$.",
+          rysunek: rysObwodProstokata(),
+        },
+        {
+          nazwa: "Obwód figury na kratce",
+          slownie: "Gdy figura jest na kratce, liczysz kratki wzdłuż jej brzegu. Zapisz, ile kratek ma każdy bok, i dodaj. Potem zamień kratki na centymetry. Zwykle jedna kratka ma $1$ cm.",
+          tex: "5+3+2+1+3+4=18",
+          przyklad: "Figura na rysunku ma boki: $5$, $3$, $2$, $1$, $3$ i $4$ kratki. Obwód to $5 + 3 + 2 + 1 + 3 + 4 = 18$ kratek, czyli $18$ cm.",
+          uwaga: "Liczysz kratki przy brzegu figury, a nie wszystkie kratki w środku. Nie pomiń krótkiego boku: tu jest bok o długości $1$ kratki.",
+          rysunek: rysFiguraKratka(5, 4, 2, 1),
         },
         {
           nazwa: "Obwód kwadratu i figury o równych bokach",
@@ -895,37 +1281,37 @@ export default {
       ],
       zadania: [
         {
-          nr: "29",
+          nr: "41",
           tresc: "Trójkąt ma boki $6$ cm, $8$ cm i $9$ cm. Jaki jest jego obwód? **Wybierz właściwą odpowiedź.**",
           opcje: ["$14$ cm", "$23$ cm", "$48$ cm", "$17$ cm"],
           poprawna: 1,
         },
         {
-          nr: "30",
+          nr: "42",
           tresc: "Prostokąt ma boki $9$ cm i $4$ cm. Jaki jest jego obwód? **Wybierz właściwą odpowiedź.**",
           opcje: ["$13$ cm", "$36$ cm", "$17$ cm", "$26$ cm"],
           poprawna: 3,
         },
         {
-          nr: "31",
+          nr: "43",
           tresc: "Bok kwadratu ma $11$ cm. Jaki jest obwód tego kwadratu? **Wybierz właściwą odpowiedź.**",
           opcje: ["$44$ cm", "$22$ cm", "$15$ cm", "$55$ cm"],
           poprawna: 0,
         },
         {
-          nr: "32",
+          nr: "44",
           tresc: "Pięciokąt ma wszystkie boki równe, każdy po $8$ cm. Jaki jest jego obwód? **Wybierz właściwą odpowiedź.**",
           opcje: ["$13$ cm", "$32$ cm", "$40$ cm", "$48$ cm"],
           poprawna: 2,
         },
         {
-          nr: "33",
+          nr: "45",
           tresc: "Obwód kwadratu wynosi $36$ cm. Ile centymetrów ma bok tego kwadratu? **Wybierz właściwą odpowiedź.**",
           opcje: ["$12$ cm", "$9$ cm", "$18$ cm", "$32$ cm"],
           poprawna: 1,
         },
         {
-          nr: "34",
+          nr: "46",
           tresc: "Prostokątny ogródek ma boki $20$ m i $15$ m. Chcemy go ogrodzić siatką dookoła. **Dla każdego zdania wybierz P, jeśli jest prawdziwe, albo F, jeśli jest fałszywe.**",
           czesci: [
             { tekst: "Potrzeba $70$ m siatki.", litery: "PF", poprawna: 0 },
@@ -933,19 +1319,43 @@ export default {
             { tekst: "Kwadratowy ogródek o boku $20$ m potrzebuje $80$ m siatki.", litery: "PF", poprawna: 0 },
           ],
         },
+        {
+          nr: "47",
+          tresc: "Figura na kratce ma boki o długościach $5$, $3$, $2$, $1$, $3$ i $4$ kratki. Jedna kratka ma $1$ cm. Jaki jest obwód tej figury? **Wybierz właściwą odpowiedź.**",
+          opcje: ["$18$ cm", "$15$ cm", "$20$ cm", "$9$ cm"],
+          poprawna: 0,
+        },
+        {
+          nr: "48",
+          tresc: "Kartka A4 ma około $21$ cm na $30$ cm. Jaki jest w przybliżeniu obwód tej kartki? **Wybierz właściwą odpowiedź.**",
+          opcje: ["$51$ cm", "$102$ cm", "$630$ cm", "$81$ cm"],
+          poprawna: 1,
+        },
+        {
+          nr: "49",
+          tresc: "Działka ma kształt prostokąta o bokach $30$ m i $20$ m. Ile metrów płotu potrzeba na ogrodzenie jej dookoła? **Wybierz właściwą odpowiedź.**",
+          opcje: ["$50$ m", "$600$ m", "$80$ m", "$100$ m"],
+          poprawna: 3,
+        },
       ],
       otwarte: [
         {
-          nr: "35",
+          nr: "50",
           punkty: 2,
           tresc: "Prostokątny obrus ma boki $1$ m $20$ cm i $80$ cm. Brzeg obrusa chcemy obszyć koronką. Ile centymetrów koronki potrzeba? Ile to metrów? **Zapisz obliczenia.**",
           rozwiazanie: "Zamieniamy długość na centymetry: $1$ m $20$ cm $= 100 + 20 = 120$ cm.\n\nObwód prostokąta: $2 \\cdot 120 + 2 \\cdot 80 = 240 + 160 = 400$ cm.\n\nZamieniamy na metry: $400$ cm to $4$ m.\n\nOdpowiedź: Potrzeba $400$ cm koronki, czyli $4$ m.",
         },
         {
-          nr: "36",
+          nr: "51",
           punkty: 3,
           tresc: "Prostokąt ma obwód $32$ cm. Jeden jego bok ma $11$ cm. Ile centymetrów ma sąsiedni bok? Ile centymetrów ma bok kwadratu o takim samym obwodzie? **Zapisz obliczenia.**",
           rozwiazanie: "Dwa sąsiednie boki prostokąta to połowa obwodu: $32 : 2 = 16$ cm.\n\nDrugi bok: $16 - 11 = 5$ cm. Sprawdzenie: $2 \\cdot (11 + 5) = 2 \\cdot 16 = 32$ cm.\n\nKwadrat ma $4$ równe boki, więc jego bok to $32 : 4 = 8$ cm. Sprawdzenie: $4 \\cdot 8 = 32$ cm.\n\nOdpowiedź: Sąsiedni bok prostokąta ma $5$ cm, a bok kwadratu ma $8$ cm.",
+        },
+        {
+          nr: "52",
+          punkty: 2,
+          tresc: "Figura na kratce ma kształt prostokąta $6$ na $4$ kratki, z którego wycięto róg o wymiarach $3$ na $2$ kratki. Jedna kratka ma $1$ cm. Jej boki mają kolejno $6$, $2$, $3$, $2$, $3$ i $4$ kratki. Oblicz obwód tej figury w centymetrach. **Zapisz obliczenia.**",
+          rozwiazanie: "Obwód to suma długości wszystkich boków.\n\nBoki mają kolejno $6$, $2$, $3$, $2$, $3$ i $4$ kratki.\n\nDodajemy: $6 + 2 + 3 + 2 + 3 + 4 = 20$ kratek.\n\nJedna kratka ma $1$ cm, więc obwód to $20$ cm.\n\nSprawdzenie: obwód prostokąta $6$ na $4$ to $2 \\cdot (6 + 4) = 20$. Wycięty róg nie zmienił obwodu.\n\nOdpowiedź: Obwód figury wynosi $20$ cm.",
         },
       ],
       generatory: [
@@ -959,8 +1369,9 @@ export default {
             if (tryb === 0) {
               const a = r.int(2, 30);
               const b = r.intBez(2, 30, a);
+              const rzecz = r.pick(jedn === "cm" ? ["Prostokąt", "Prostokątna ramka na zdjęcie", "Prostokątna kartka"] : ["Prostokąt", "Prostokątny ogródek", "Prostokątny pokój"]);
               return {
-                tresc: `Prostokąt ma boki $${a}$ ${jedn} i $${b}$ ${jedn}. Oblicz jego obwód.`,
+                tresc: `${rzecz} ma boki $${a}$ ${jedn} i $${b}$ ${jedn}. Oblicz obwód.`,
                 pola: [{ id: "w", typ: "liczba", etykieta: `Obwód w ${jedn}` }],
                 odpowiedz: { w: 2 * (a + b) },
                 wynik: `$${2 * (a + b)}$ ${jedn}`,
@@ -1009,7 +1420,7 @@ export default {
               pola: [{ id: "w", typ: "liczba", etykieta: "Obwód w cm" }],
               odpowiedz: { w: 2 * (p + z) },
               wynik: `$${2 * (p + z)}$ cm`,
-              rozwiazanie: [`Zamieniamy na centymetry: $${x}$ m $${y}$ cm $= ${x} \\cdot 100 + ${y} = ${p}$ cm.`, `Obwód: $2 \\cdot ${p} + 2 \\cdot ${z} = ${2 * p} + ${2 * z} = ${2 * (p + z)}$ cm.`],
+              rozwiazanie: [x === 1 ? `Zamieniamy na centymetry: $1$ m $${y}$ cm $= 100 + ${y} = ${p}$ cm.` : `Zamieniamy na centymetry: $${x}$ m $${y}$ cm $= ${x} \\cdot 100 + ${y} = ${p}$ cm.`, `Obwód: $2 \\cdot ${p} + 2 \\cdot ${z} = ${2 * p} + ${2 * z} = ${2 * (p + z)}$ cm.`],
             };
           },
         },
@@ -1062,6 +1473,35 @@ export default {
               odpowiedz: { w: c },
               wynik: `$${c}$ cm`,
               rozwiazanie: [`Znane boki razem: $${a} + ${b} = ${a + b}$ cm.`, `Od obwodu odejmujemy znane boki: $${P} - ${a + b} = ${c}$ cm.`, `Sprawdzenie: $${a} + ${b} + ${c} = ${P}$.`],
+            };
+          },
+        },
+        {
+          id: "obwod-kratka",
+          nazwa: "Obwód figury na kratce",
+          opis: "Prostokąt na kratce z wyciętym rogiem: dodaj długości wszystkich boków w kratkach i zamień na centymetry.",
+          generuj(r) {
+            const w = r.int(4, 8);
+            const h = r.int(3, 6);
+            const a = r.int(1, w - 2);
+            const b = r.int(1, h - 2);
+            const c = r.pick([1, 1, 2, 3, 5]);
+            const formaK = (n) => (n === 1 ? "kratka" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? "kratki" : "kratek");
+            const K = (n) => `$${n}$ ${formaK(n)}`;
+            const Kna = (n) => `$${n}$ ${n === 1 ? "kratkę" : formaK(n)}`;
+            const boki = [w, h - b, a, b, w - a, h];
+            const kratek = boki.reduce((x, y) => x + y, 0);
+            return {
+              tresc: `Figura na kratce powstała z prostokąta o wymiarach ${K(w)} na ${Kna(h)} przez wycięcie z rogu prostokąta o wymiarach ${K(a)} na ${Kna(b)}. Bok jednej kratki ma $${c}$ cm. Oblicz obwód tej figury w centymetrach.`,
+              pola: [{ id: "w", typ: "liczba", etykieta: "Obwód w cm" }],
+              odpowiedz: { w: kratek * c },
+              wynik: `$${kratek * c}$ cm`,
+              rozwiazanie: [
+                `Długości boków figury w kratkach, kolejno: ${boki.map((x) => `$${x}$`).join(", ")}.`,
+                `Dodajemy: $${boki.join(" + ")} = ${kratek}$ ${formaK(kratek)}.`,
+                c === 1 ? `Bok kratki ma $1$ cm, więc obwód to $${kratek}$ cm.` : `Bok kratki ma $${c}$ cm, więc obwód to $${kratek} \\cdot ${c} = ${kratek * c}$ cm.`,
+                `Sprawdzenie: obwód prostokąta $${w}$ na $${h}$ to $2 \\cdot (${w} + ${h}) = ${kratek}$ ${formaK(kratek)}. Wycięcie rogu nie zmienia obwodu.`,
+              ],
             };
           },
         },
