@@ -169,10 +169,21 @@ export function tysiace(n) {
 // --- Odpowiedzi ucznia
 
 /**
- * Odczytuje liczbę wpisaną przez ucznia. Przyjmuje: 3, -3, −3, +3, 1,5, 1.5, ,5, 3/2, -3/2, 1,5/2.
+ * Odczytuje liczbę wpisaną przez ucznia. Przyjmuje: 3, -3, −3, +3, 1,5, 1.5, ,5, 3/2, -3/2, 1,5/2
+ * oraz liczbę mieszaną ze spacją: 2 1/4 (= 9/4), -2 1/4.
  * Zwraca Q albo null, gdy tekstu nie da się odczytać.
  */
 export function czytajLiczbe(tekst) {
+  const lm = String(tekst ?? "")
+    .trim()
+    .replace(/[−–—]/g, "-")
+    .match(/^([+-]?)(\d+)\s+(\d+)\s*\/\s*(\d+)$/);
+  if (lm) {
+    const [cal, licz, mian] = [lm[2], lm[3], lm[4]].map(Number);
+    if (mian === 0 || !Number.isSafeInteger(cal * mian + licz)) return null;
+    const v = new Q(cal * mian + licz, mian);
+    return lm[1] === "-" ? v.neg() : v;
+  }
   const s = String(tekst ?? "")
     .replace(/\s+/g, "")
     .replace(/[−–—]/g, "-")

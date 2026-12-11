@@ -716,7 +716,7 @@ function klawisze(form) {
   });
   return el("div", { class: "keys" },
     el("div", { class: "keys-row", role: "group", "aria-label": "Wstaw znak do pola" }, ...przyciski),
-    el("small", { class: "field-hint" }, "Ułamek wpisz jako 3/2, liczbę dziesiętną jako 1,5."),
+    el("small", { class: "field-hint" }, "Ułamek wpisz jako 3/2, liczbę mieszaną jako 1 1/2 (ze spacją), liczbę dziesiętną jako 1,5."),
   );
 }
 
