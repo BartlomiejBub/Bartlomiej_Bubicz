@@ -74,12 +74,108 @@ function kolejne(a, n) {
   return czesci.join(",\\ ");
 }
 
+// --- Rysunki na kartach (współrzędne policzone w kodzie; opis pól: assets/rysunki.js)
+
+const r1 = (x) => Math.round(x * 10) / 10;
+
+/** Kwadrat 5 × 5 kratek (5² = 25) i sześcian 4 × 4 × 4 klocki (4³ = 64) – wzór: sp5/liczby.js, „Kwadraty i sześciany”. */
+function rysKwadratSzescian() {
+  const c = 13, n = 5, x0 = 20, y0 = 24;
+  let kr = "";
+  for (let i = 0; i <= n; i++) kr += `M${x0 + i * c} ${y0}V${y0 + n * c}M${x0} ${y0 + i * c}H${x0 + n * c}`;
+  let s = `<svg viewBox="0 0 300 134"><rect class="w" x="${x0}" y="${y0}" width="${n * c}" height="${n * c}"/><path class="l" d="${kr}"/>`
+    + `<text class="tm" x="${x0 + (n * c) / 2}" y="16" text-anchor="middle">5</text><text class="tm" x="10" y="${y0 + (n * c) / 2 + 4}" text-anchor="middle">5</text>`
+    + `<text class="ta" x="${x0 + (n * c) / 2}" y="${y0 + n * c + 22}" text-anchor="middle">5² = 25</text>`;
+  const N = 4, sz = 16, u = 7, v = -7, fx = 150, fy = 44;
+  const P = (i, j, k) => `${r1(fx + i * sz + k * u)} ${r1(fy + j * sz + k * v)}`;
+  const wielokat = (kl, a, b, cc, d) => `<polygon class="${kl}" points="${[a, b, cc, d].map((p) => p.replace(" ", ",")).join(" ")}"/>`;
+  let t = wielokat("w", P(0, 0, 0), P(N, 0, 0), P(N, N, 0), P(0, N, 0));
+  t += wielokat("w2", P(0, 0, 0), P(N, 0, 0), P(N, 0, N), P(0, 0, N));
+  t += wielokat("w", P(N, 0, 0), P(N, 0, N), P(N, N, N), P(N, N, 0));
+  let kk = "";
+  for (let a = 0; a <= N; a++) {
+    kk += `M${P(a, 0, 0)}L${P(a, N, 0)}M${P(0, a, 0)}L${P(N, a, 0)}`;
+    kk += `M${P(a, 0, 0)}L${P(a, 0, N)}M${P(0, 0, a)}L${P(N, 0, a)}`;
+    kk += `M${P(N, a, 0)}L${P(N, a, N)}M${P(N, 0, a)}L${P(N, N, a)}`;
+  }
+  return s + t + `<path class="l" d="${kk}"/><text class="ta" x="${fx + (N * sz) / 2 + 14}" y="${fy + N * sz + 20}" text-anchor="middle">4³ = 64</text></svg>`;
+}
+
+/** Łańcuch 1 → 2 → 4 → 8 → 16 → 32: pięć razy mnożymy przez 2, czyli 2⁵ = 32 (własny rysunek). */
+function rysLancuch() {
+  const xs = [0, 1, 2, 3, 4, 5].map((i) => 30 + i * 48);
+  const val = [1, 2, 4, 8, 16, 32];
+  let s = `<svg viewBox="0 0 300 100">`;
+  xs.forEach((x, i) => (s += `<text class="${i === 5 ? "ta" : "t"}" x="${x}" y="60" text-anchor="middle">${val[i]}</text>`));
+  for (let i = 0; i < 5; i++) {
+    const a = xs[i] + 12, b = xs[i + 1] - 12;
+    s += `<path class="a" d="M${a} 46Q${(a + b) / 2} 22 ${b} 46"/><polygon class="k" points="${b},47 ${b - 5},40 ${b + 1},41"/>`
+      + `<text class="tm" x="${(a + b) / 2}" y="26" text-anchor="middle">·2</text>`;
+  }
+  return s + `<text class="ta" x="150" y="92" text-anchor="middle">2⁵ = 32: pięć razy ·2</text></svg>`;
+}
+
+/** Grupy kółek z dwójkami (czynniki iloczynu): gr = liczby kółek w grupach, napisy pod grupami, razem = podpis na dole (własny rysunek). */
+function rysGrupy(gr, napisy, razem) {
+  const w = 34, gap = 52;
+  const total = gr.reduce((a, b) => a + b, 0);
+  let x = (300 - (w * (total - 1) + (gr.length - 1) * (gap - w))) / 2;
+  const grupyX = gr.map((k) => {
+    const xs = [];
+    for (let i = 0; i < k; i++) { xs.push(x); x += w; }
+    x += gap - w;
+    return xs;
+  });
+  let s = `<svg viewBox="0 0 300 114">`;
+  grupyX.forEach((xs, g) => xs.forEach((cx) => (s += `<circle class="${g % 2 ? "w2" : "w"}" cx="${r1(cx)}" cy="24" r="13"/><text x="${r1(cx)}" y="29" text-anchor="middle">2</text>`)));
+  grupyX.forEach((xs, g) => {
+    const a = r1(xs[0] - 13), b = r1(xs[xs.length - 1] + 13);
+    s += `<path class="a" d="M${a} 46V51H${b}V46"/><text class="tm" x="${r1((a + b) / 2)}" y="68" text-anchor="middle">${napisy[g]}</text>`;
+  });
+  const a = r1(grupyX[0][0] - 13), b = r1(grupyX[grupyX.length - 1].slice(-1)[0] + 13);
+  return s + `<path class="l" d="M${a} 78V83H${b}V78"/><text class="ta" x="150" y="104" text-anchor="middle">${razem}</text></svg>`;
+}
+
+/** Skoki przecinka: cyfry, pozycja startu i mety (numer przerwy po cyfrze), liczba łuków = |meta − start| (własny rysunek). */
+function rysSkoki(cyfry, start, meta, wynik, opis) {
+  const w = 32, x0 = 150 - (w * (cyfry.length - 1)) / 2;
+  const cx = (i) => x0 + i * w, g = (i) => cx(i) + w / 2;
+  let s = `<svg viewBox="0 0 300 112">`;
+  cyfry.forEach((d, i) => (s += `<text class="t" x="${r1(cx(i))}" y="66" text-anchor="middle">${d}</text>`));
+  const n = Math.abs(meta - start), d = Math.sign(meta - start);
+  for (let j = 0; j < n; j++) {
+    const a = g(start + d * j), b = g(start + d * (j + 1));
+    const bb = b - d * 4;
+    s += `<path class="a" d="M${r1(a + d * 4)} 42Q${r1((a + b) / 2)} 14 ${r1(bb)} 42"/><polygon class="k" points="${r1(bb)},44 ${r1(bb - d * 6)},37 ${r1(bb - d)},37"/>`
+      + `<text class="tm" x="${r1((a + b) / 2)}" y="20" text-anchor="middle">${j + 1}</text>`;
+  }
+  return s + `<circle class="k" cx="${r1(g(start))}" cy="62" r="2.6"/><text class="tm" x="${r1(g(start))}" y="82" text-anchor="middle">start</text>`
+    + `<circle class="a" cx="${r1(g(meta))}" cy="62" r="4.5"/><text class="tm" x="${r1(g(meta))}" y="82" text-anchor="middle">meta</text>`
+    + `<text class="ta" x="150" y="98" text-anchor="middle">${wynik}</text><text class="tm" x="150" y="111" text-anchor="middle">${opis}</text></svg>`;
+}
+
+/** 10⁶ = 1 000 000: jedynka i sześć zer w kratkach (własny rysunek). */
+function rysDziesiec() {
+  const w = 32, x0 = 150 - (7 * w) / 2;
+  let s = `<svg viewBox="0 0 300 100">`;
+  for (let i = 0; i < 7; i++) s += `<rect class="${i ? "w" : "w2"}" x="${x0 + i * w}" y="12" width="${w - 2}" height="34"/><text x="${r1(x0 + i * w + (w - 2) / 2)}" y="35" text-anchor="middle">${i ? 0 : 1}</text>`;
+  const a = x0 + w, b = x0 + 7 * w - 2;
+  return s + `<path class="a" d="M${a} 54V60H${b}V54"/><text class="ta" x="${r1((a + b) / 2)}" y="78" text-anchor="middle">6 zer</text><text class="ta" x="150" y="95" text-anchor="middle">10⁶ = 1 000 000</text></svg>`;
+}
+
+/** Słońce – Ziemia: odległość 1,5·10⁸ km, światło 3·10⁵ km/s, czas 500 s (własny rysunek). */
+const RYS_KOSMOS = `<svg viewBox="0 0 300 120"><circle class="w2" cx="40" cy="70" r="22"/><circle class="w" cx="260" cy="70" r="9"/>`
+  + `<text class="tm" x="40" y="36" text-anchor="middle">Słońce</text><text class="tm" x="260" y="52" text-anchor="middle">Ziemia</text>`
+  + `<line class="a" x1="66" y1="70" x2="246" y2="70"/><polygon class="k" points="250,70 242,65 242,75"/>`
+  + `<text class="ta" x="156" y="60" text-anchor="middle">1,5 · 10⁸ km</text><text class="tm" x="156" y="88" text-anchor="middle">światło: 3 · 10⁵ km/s</text>`
+  + `<text class="ta" x="150" y="112" text-anchor="middle">czas: 500 s (ponad 8 minut)</text></svg>`;
+
 // --- Dane do generatorów
 
 const WZROST = [
-  (k, b, n) => `W probówce jest $${k}$ ${k === 1 ? "bakteria" : k < 5 ? "bakterie" : "bakterii"}. Co godzinę liczba bakterii zwiększa się $${b}$ razy. Ile bakterii będzie w probówce po $${n}$ godzinach?`,
-  (k, b, n) => `Ola powiedziała plotkę $${k}$ ${k === 1 ? "osobie" : "osobom"}. Co godzinę liczba osób, które znają plotkę, zwiększa się $${b}$ razy. Ile osób będzie znało plotkę po $${n}$ godzinach?`,
-  (k, b, n) => `W grze komputerowej masz $${k}$ ${k === 1 ? "punkt" : k < 5 ? "punkty" : "punktów"}. Po każdym zaliczonym poziomie liczba punktów zwiększa się $${b}$ razy. Ile punktów będziesz mieć po zaliczeniu $${n}$ poziomów?`,
+  (k, b, n) => `W probówce ${k === 1 || k >= 5 ? "jest" : "są"} $${k}$ ${k === 1 ? "bakteria" : k < 5 ? "bakterie" : "bakterii"}. Co godzinę liczba bakterii staje się $${b}$ razy większa. Ile bakterii będzie w probówce po $${n}$ godzinach?`,
+  (k, b, n) => `Plotkę ${k === 1 ? "zna" : "znają"} na początku $${k}$ ${k === 1 ? "osoba" : k < 5 ? "osoby" : "osób"}. Co godzinę liczba osób, które znają plotkę, staje się $${b}$ razy większa. Ile osób będzie znało plotkę po $${n}$ godzinach?`,
+  (k, b, n) => `W grze komputerowej masz $${k}$ ${k === 1 ? "punkt" : k < 5 ? "punkty" : "punktów"}. Po każdym zaliczonym poziomie liczba punktów staje się $${b}$ razy większa. Ile punktów będziesz mieć po zaliczeniu $${n}$ poziomów?`,
 ];
 
 // --- Zadania i ściągi
@@ -98,6 +194,7 @@ export default {
           litery: "$a$ – podstawa, $n$ – wykładnik (ile razy mnożymy).",
           przyklad: "$2^5=2\\cdot2\\cdot2\\cdot2\\cdot2=32$. Podstawa to $2$, wykładnik to $5$, czyli dwójkę wpisujemy pięć razy.",
           uwaga: "$2^5$ to nie $2\\cdot5$. Wykładnik nie mnoży, tylko mówi, ile razy mnożymy podstawę. $2^5=32$, a $2\\cdot5=10$.",
+          rysunek: rysLancuch(),
         },
         {
           nazwa: "Kwadrat i sześcian",
@@ -105,6 +202,7 @@ export default {
           tex: "a^2=a\\cdot a\\qquad a^3=a\\cdot a\\cdot a",
           przyklad: "$5^2=5\\cdot5=25$ (pięć do kwadratu). $4^3=4\\cdot4\\cdot4=64$ (cztery do sześcianu).",
           uwaga: "Liczymy po kolei: $4\\cdot4\\cdot4=16\\cdot4=64$. Wynik to nie $4\\cdot3=12$.",
+          rysunek: rysKwadratSzescian(),
         },
         {
           nazwa: "Wykładnik 1 i wykładnik 0",
@@ -128,12 +226,20 @@ export default {
           przyklad: "$\\left(\\frac{2}{3}\\right)^3=\\frac{2}{3}\\cdot\\frac{2}{3}\\cdot\\frac{2}{3}=\\frac{8}{27}$. Dla $(0{,}3)^2$ mnożymy $3\\cdot3=9$, a po przecinku mają być dwa miejsca, więc $(0{,}3)^2=0{,}09$.",
           uwaga: "Do potęgi podnosimy cały ułamek. $\\left(\\frac{2}{3}\\right)^3$ to nie $\\frac{6}{3}$.",
         },
+        {
+          nazwa: "Kolejność działań z potęgami",
+          slownie: "Najpierw liczymy w nawiasach, potem potęgi, potem mnożenie i dzielenie, a na końcu dodawanie i odejmowanie. Potęga „wiąże” mocniej niż mnożenie.",
+          tex: "3+2\\cdot4^2=35",
+          przyklad: "W wyrażeniu $3+2\\cdot4^2$ najpierw liczymy potęgę: $4^2=16$. Potem mnożymy: $2\\cdot16=32$. Na końcu dodajemy: $3+32=35$. Z nawiasem jest inaczej: $(3+2)\\cdot4^2=5\\cdot16=80$.",
+          uwaga: "Wykładnik dotyczy tylko liczby tuż przed nim. $2\\cdot4^2$ to $2\\cdot16=32$, a nie $8^2=64$.",
+        },
       ],
       jak: [
         "Zapisz, co jest podstawą, a co wykładnikiem.",
         "Wpisz podstawę tyle razy, ile mówi wykładnik, i połącz kropkami mnożenia.",
         "Przy liczbie ujemnej sprawdź wykładnik: parzysty daje wynik dodatni, nieparzysty ujemny.",
         "Mnóż po kolei, po dwa czynniki naraz, i sprawdź wynik.",
+        "Gdy w wyrażeniu są też inne działania, najpierw policz nawiasy, potem potęgi, potem mnożenie i dzielenie, a na końcu dodawanie i odejmowanie.",
       ],
       zadania: [
         {
@@ -175,19 +281,31 @@ export default {
           opcje: ["$5$", "$10$", "$6$", "$1$"],
           poprawna: 2,
         },
+        {
+          nr: "7",
+          tresc: "Ile wynosi $3+2\\cdot4^2$? **Wybierz właściwą odpowiedź.**",
+          opcje: ["$35$", "$80$", "$19$", "$121$"],
+          poprawna: 0,
+        },
       ],
       otwarte: [
         {
-          nr: "7",
+          nr: "8",
           punkty: 2,
           tresc: "W probówce jest $1$ bakteria. Co godzinę każda bakteria dzieli się na dwie. Ile bakterii będzie po $6$ godzinach? Zapisz wynik w postaci potęgi i oblicz. Po ilu godzinach bakterii będzie po raz pierwszy więcej niż $100$? **Zapisz obliczenia.**",
           rozwiazanie: "Po godzinie jest $2$ bakterie, po dwóch godzinach $2\\cdot2=4$. Po $n$ godzinach jest $2^n$ bakterii.\n\nPo $6$ godzinach jest $2^6=2\\cdot2\\cdot2\\cdot2\\cdot2\\cdot2=64$ bakterii.\n\nPo $7$ godzinach jest $2^7=128$ bakterii, a $128>100$. Po $6$ godzinach było tylko $64$.\n\nOdpowiedź: Po $6$ godzinach będzie $2^6=64$ bakterii. Więcej niż $100$ będzie po raz pierwszy po $7$ godzinach.",
         },
         {
-          nr: "8",
+          nr: "9",
           punkty: 2,
           tresc: "Oblicz wartość wyrażenia $(-2)^3+3^2\\cdot2-(-1)^{15}$. **Zapisz obliczenia.**",
           rozwiazanie: "$(-2)^3=-8$, bo wykładnik jest nieparzysty.\n\n$3^2=9$, więc $3^2\\cdot2=9\\cdot2=18$.\n\n$(-1)^{15}=-1$, bo wykładnik jest nieparzysty.\n\n$-8+18-(-1)=-8+18+1=11$.\n\nOdpowiedź: Wartość wyrażenia to $11$.",
+        },
+        {
+          nr: "10",
+          punkty: 2,
+          tresc: "Jaka jest ostatnia cyfra liczby $2^{15}$? Wypisz ostatnie cyfry kolejnych potęg liczby $2$ i zauważ, co się powtarza. **Zapisz obliczenia.**",
+          rozwiazanie: "Liczymy kolejne potęgi dwójki: $2^1=2$, $2^2=4$, $2^3=8$, $2^4=16$, $2^5=32$, $2^6=64$, $2^7=128$, $2^8=256$.\n\nOstatnie cyfry to kolejno $2$, $4$, $8$, $6$, $2$, $4$, $8$, $6$. Co $4$ potęgi wszystko się powtarza.\n\nDzielimy wykładnik przez $4$: $15=3\\cdot4+3$. Zatem $2^{15}$ ma taką samą ostatnią cyfrę jak $2^3$, czyli $8$.\n\nSprawdzenie: $2^{15}=32\\,768$.\n\nOdpowiedź: Ostatnia cyfra liczby $2^{15}$ to $8$.",
         },
       ],
       generatory: [
@@ -291,7 +409,7 @@ export default {
             const P = b ** n;
             const W = k * P;
             const kroki = [
-              `Co godzinę mnożymy przez $${b}$. Robimy to $${n}$ razy, więc liczba rośnie $${pot(b, n)}$ razy.`,
+              `${t === WZROST[2] ? "Po każdym poziomie" : "Co godzinę"} mnożymy przez $${b}$. Robimy to $${n}$ razy, więc liczba rośnie $${pot(b, n)}$ razy.`,
               n <= 4 ? `$${pot(b, n)}=${iloczyn(b, n)}=${P}$.` : `Liczymy po kolei: $${kolejne(b, n)}$.`,
             ];
             if (k > 1) kroki.push(`Na początku było $${k}$, więc na końcu będzie $${k}\\cdot${P}=${W}$.`);
@@ -301,6 +419,73 @@ export default {
               odpowiedz: { w: q(W) },
               wynik: `$${W}$`,
               rozwiazanie: kroki,
+            };
+          },
+        },
+        {
+          id: "kolejnosc-dzialan",
+          nazwa: "Kolejność działań z potęgami",
+          opis: "Oblicz wyrażenie z potęgą, mnożeniem i dodawaniem (albo odejmowaniem). Pamiętaj o kolejności działań.",
+          generuj(r) {
+            const tryb = r.int(0, 2);
+            if (tryb === 0) {
+              const a = r.int(2, 20);
+              const b = r.int(2, 9);
+              const c = r.int(2, 5);
+              const n = r.int(2, 3);
+              const P = c ** n;
+              const w = a + b * P;
+              return {
+                tresc: `Oblicz $${a}+${b}\\cdot${pot(c, n)}$.`,
+                pola: [pole("w", "Wynik $=$")],
+                odpowiedz: { w: q(w) },
+                wynik: `$${w}$`,
+                rozwiazanie: [
+                  `Najpierw potęga: $${pot(c, n)}=${P}$.`,
+                  `Potem mnożenie: $${b}\\cdot${P}=${b * P}$.`,
+                  `Na końcu dodawanie: $${a}+${b * P}=${w}$.`,
+                ],
+              };
+            }
+            if (tryb === 1) {
+              const [a, b, c] = probuj(() => {
+                const a = r.int(2, 9);
+                const b = r.int(2, 6);
+                const c = r.int(2, 40);
+                return c < a * b * b ? [a, b, c] : null;
+              });
+              const P = b * b;
+              const w = a * P - c;
+              return {
+                tresc: `Oblicz $${a}\\cdot${pot(b, 2)}-${c}$.`,
+                pola: [pole("w", "Wynik $=$")],
+                odpowiedz: { w: q(w) },
+                wynik: `$${w}$`,
+                rozwiazanie: [
+                  `Najpierw potęga: $${pot(b, 2)}=${P}$.`,
+                  `Potem mnożenie: $${a}\\cdot${P}=${a * P}$.`,
+                  `Na końcu odejmowanie: $${a * P}-${c}=${w}$.`,
+                ],
+              };
+            }
+            const [a, b, c] = probuj(() => {
+              const a = r.int(1, 6);
+              const b = r.int(1, 6);
+              const c = r.int(2, 9);
+              return c < a + b ? [a, b, c] : null;
+            });
+            const s = a + b;
+            const w = s * s - c * c;
+            return {
+              tresc: `Oblicz $(${a}+${b})^{2}-${pot(c, 2)}$.`,
+              pola: [pole("w", "Wynik $=$")],
+              odpowiedz: { w: q(w) },
+              wynik: `$${w}$`,
+              rozwiazanie: [
+                `Najpierw nawias: $${a}+${b}=${s}$, więc $(${a}+${b})^{2}=${pot(s, 2)}=${s * s}$.`,
+                `Potem druga potęga: $${pot(c, 2)}=${c * c}$.`,
+                `Na końcu odejmowanie: $${s * s}-${c * c}=${w}$.`,
+              ],
             };
           },
         },
@@ -319,10 +504,11 @@ export default {
           litery: "$a$ – podstawa, $m$ i $n$ – wykładniki.",
           przyklad: "$2^3\\cdot2^4=(2\\cdot2\\cdot2)\\cdot(2\\cdot2\\cdot2\\cdot2)=2^7=128$. Dwójkę wpisaliśmy razem $3+4=7$ razy.",
           uwaga: "Wykładniki dodajemy, a nie mnożymy. $2^3\\cdot2^4$ to $2^7$, a nie $2^{12}$. Podstawa zostaje taka sama, więc to nie jest $4^7$.",
+          rysunek: rysGrupy([3, 4], ["2³: trzy dwójki", "2⁴: cztery dwójki"], "razem 3 + 4 = 7 dwójek, czyli 2⁷"),
         },
         {
           nazwa: "Dzielenie potęg",
-          slownie: "Gdy dzielimy potęgi o tej samej podstawie, podstawę przepisujemy, a od wykładnika dzielnej odejmujemy wykładnik dzielnika.",
+          slownie: "Gdy dzielimy potęgi o tej samej podstawie, podstawę przepisujemy, a od pierwszego wykładnika odejmujemy drugi.",
           tex: "a^m:a^n=a^{m-n}",
           litery: "$a$ – podstawa (różna od $0$), $m$ i $n$ – wykładniki, $m\\ge n$.",
           przyklad: "$5^6:5^2=\\frac{5\\cdot5\\cdot5\\cdot5\\cdot5\\cdot5}{5\\cdot5}=5^4=625$. Dwie piątki się skróciły.",
@@ -351,37 +537,37 @@ export default {
       ],
       zadania: [
         {
-          nr: "9",
+          nr: "11",
           tresc: "Jak zapisać wynik działania $3^4\\cdot3^5$ w postaci jednej potęgi? **Wybierz właściwą odpowiedź.**",
           opcje: ["$3^{20}$", "$9^{9}$", "$3^{9}$", "$9^{20}$"],
           poprawna: 2,
         },
         {
-          nr: "10",
+          nr: "12",
           tresc: "Jak zapisać wynik działania $7^8:7^3$ w postaci jednej potęgi? **Wybierz właściwą odpowiedź.**",
           opcje: ["$7^{11}$", "$7^{5}$", "$1^{5}$", "$7^{24}$"],
           poprawna: 1,
         },
         {
-          nr: "11",
+          nr: "13",
           tresc: "Czemu jest równa liczba $2^5\\cdot2^3:2^4$? **Wybierz właściwą odpowiedź.**",
           opcje: ["$2^{12}$", "$4^{4}$", "$2^{4}$", "$2^{11}$"],
           poprawna: 2,
         },
         {
-          nr: "12",
+          nr: "14",
           tresc: "Czemu jest równa liczba $2^{10}:2^{10}$? **Wybierz właściwą odpowiedź.**",
           opcje: ["$0$", "$2$", "$2^{20}$", "$1$"],
           poprawna: 3,
         },
         {
-          nr: "13",
+          nr: "15",
           tresc: "Czemu jest równa liczba $4\\cdot2^3$? **Wybierz właściwą odpowiedź.**",
           opcje: ["$2^{5}$", "$8^{3}$", "$2^{6}$", "$2^{4}$"],
           poprawna: 0,
         },
         {
-          nr: "14",
+          nr: "16",
           tresc: "Oceń równości. **Dla każdego zdania wybierz P, jeśli jest prawdziwe, albo F, jeśli jest fałszywe.**",
           czesci: [
             { tekst: "$5^3\\cdot5^4=5^7$", litery: "PF", poprawna: 0 },
@@ -392,13 +578,13 @@ export default {
       ],
       otwarte: [
         {
-          nr: "15",
+          nr: "17",
           punkty: 2,
           tresc: "Zapisz w postaci jednej potęgi i oblicz: $(3^5\\cdot3^2):3^4$. **Zapisz obliczenia.**",
           rozwiazanie: "Najpierw mnożymy: $3^5\\cdot3^2=3^{5+2}=3^7$.\n\nPotem dzielimy: $3^7:3^4=3^{7-4}=3^3$.\n\nObliczamy: $3^3=3\\cdot3\\cdot3=27$.\n\nOdpowiedź: $(3^5\\cdot3^2):3^4=3^3=27$.",
         },
         {
-          nr: "16",
+          nr: "18",
           punkty: 3,
           tresc: "Zapisz w postaci potęgi liczby $2$ i oblicz: a) $8\\cdot2^4$, b) $16:2^2$, c) $2^9:64$. **Zapisz obliczenia.**",
           rozwiazanie: "a) $8=2^3$, więc $8\\cdot2^4=2^3\\cdot2^4=2^7=128$.\n\nb) $16=2^4$, więc $16:2^2=2^4:2^2=2^2=4$.\n\nc) $64=2^6$, więc $2^9:64=2^9:2^6=2^3=8$.\n\nOdpowiedź: a) $2^7=128$, b) $2^2=4$, c) $2^3=8$.",
@@ -528,6 +714,7 @@ export default {
           litery: "$a$ – podstawa, $m$ i $n$ – wykładniki.",
           przyklad: "$(2^3)^2=2^3\\cdot2^3=2^6=64$. Potęgę $2^3$ bierzemy dwa razy, więc wykładnik to $3\\cdot2=6$.",
           uwaga: "Tu wykładniki mnożymy. $(2^3)^2=2^6$, a nie $2^5$. Dodawanie wykładników jest tylko przy mnożeniu potęg.",
+          rysunek: rysGrupy([3, 3], ["2³: trzy dwójki", "2³: trzy dwójki"], "dwa razy po 3: 3 · 2 = 6 dwójek, czyli 2⁶"),
         },
         {
           nazwa: "Potęga iloczynu",
@@ -551,40 +738,48 @@ export default {
           przyklad: "$2^4\\cdot5^4=(2\\cdot5)^4=10^4=10\\,000$ oraz $12^3:6^3=(12:6)^3=2^3=8$.",
           uwaga: "To działa tylko przy takich samych wykładnikach. W $2^3\\cdot5^2$ wykładniki są różne, więc podstaw nie połączymy.",
         },
+        {
+          nazwa: "Porównywanie potęg",
+          slownie: "Gdy podstawy są takie same (większe od $1$), większa jest potęga o większym wykładniku. Gdy wykładniki są takie same, większa jest potęga o większej podstawie. Gdy różni się i jedno, i drugie, zamień potęgi tak, żeby miały taki sam wykładnik albo taką samą podstawę.",
+          tex: "2^{30}=(2^3)^{10}=8^{10}\\qquad3^{20}=(3^2)^{10}=9^{10}",
+          przyklad: "Porównujemy $2^{30}$ i $3^{20}$. Zamieniamy je na potęgi o wykładniku $10$: $2^{30}=(2^3)^{10}=8^{10}$ oraz $3^{20}=(3^2)^{10}=9^{10}$. Wykładniki są takie same, a $8<9$, więc $2^{30}<3^{20}$.",
+          uwaga: "Nie porównuj samych wykładników, gdy podstawy są różne. W $2^{30}$ wykładnik jest większy niż w $3^{20}$, a mimo to liczba $2^{30}$ jest mniejsza.",
+        },
       ],
       jak: [
         "Sprawdź, co jest podnoszone do potęgi: potęga (jak w $(a^m)^n$), iloczyn czy ułamek.",
         "Potęga potęgi: mnóż wykładniki.",
         "Iloczyn lub iloraz: podnieś do potęgi każdy składnik albo – gdy wykładniki są takie same – połącz podstawy.",
         "Sprawdź wzór na małych liczbach, np. $(2\\cdot3)^2$ i $2^2\\cdot3^2$ dają to samo.",
+        "Przy porównywaniu potęg doprowadź je do takiej samej podstawy albo takiego samego wykładnika.",
       ],
       zadania: [
         {
-          nr: "17",
+          nr: "19",
           tresc: "Czemu jest równa liczba $(3^2)^4$? **Wybierz właściwą odpowiedź.**",
           opcje: ["$3^{6}$", "$3^{8}$", "$3^{16}$", "$6^{8}$"],
           poprawna: 1,
         },
         {
-          nr: "18",
+          nr: "20",
           tresc: "Ile wynosi $(2\\cdot3)^2$? **Wybierz właściwą odpowiedź.**",
           opcje: ["$12$", "$18$", "$36$", "$13$"],
           poprawna: 2,
         },
         {
-          nr: "19",
+          nr: "21",
           tresc: "Czemu jest równa liczba $2^3\\cdot5^3$? **Wybierz właściwą odpowiedź.**",
           opcje: ["$10^{3}$", "$7^{3}$", "$10^{6}$", "$10^{9}$"],
           poprawna: 0,
         },
         {
-          nr: "20",
+          nr: "22",
           tresc: "Ile wynosi $\\left(\\frac{2}{5}\\right)^3$? **Wybierz właściwą odpowiedź.**",
           opcje: ["$\\frac{6}{15}$", "$\\frac{2}{125}$", "$\\frac{8}{125}$", "$\\frac{8}{5}$"],
           poprawna: 2,
         },
         {
-          nr: "21",
+          nr: "23",
           tresc: "Oceń równości. **Dla każdego zdania wybierz P, jeśli jest prawdziwe, albo F, jeśli jest fałszywe.**",
           czesci: [
             { tekst: "$(4^2)^3=4^6$", litery: "PF", poprawna: 0 },
@@ -593,24 +788,36 @@ export default {
           ],
         },
         {
-          nr: "22",
+          nr: "24",
           tresc: "Która z liczb jest największa? **Wybierz właściwą odpowiedź.**",
           opcje: ["$2^2\\cdot2^3$", "$(2^2)^3$", "$2^3:2^2$", "$(2\\cdot3)^2$"],
           poprawna: 1,
         },
+        {
+          nr: "25",
+          tresc: "Która z liczb jest największa? **Wybierz właściwą odpowiedź.**",
+          opcje: ["$2^{9}$", "$8^{3}$", "$16^{2}$", "$4^{5}$"],
+          poprawna: 3,
+        },
       ],
       otwarte: [
         {
-          nr: "23",
+          nr: "26",
           punkty: 2,
           tresc: "Oblicz $(2^2)^3\\cdot2^2:2^5$. **Zapisz obliczenia.**",
           rozwiazanie: "Potęga potęgi: $(2^2)^3=2^{2\\cdot3}=2^6$.\n\nMnożenie: $2^6\\cdot2^2=2^{6+2}=2^8$.\n\nDzielenie: $2^8:2^5=2^{8-5}=2^3$.\n\nObliczamy: $2^3=8$.\n\nOdpowiedź: Wartość wyrażenia to $8$.",
         },
         {
-          nr: "24",
+          nr: "27",
           punkty: 3,
           tresc: "Oblicz sprytnie, korzystając z własności potęgowania: a) $2^5\\cdot5^5$, b) $18^3:9^3$, c) $\\left(\\frac{1}{2}\\right)^4\\cdot2^4$. **Zapisz obliczenia.**",
           rozwiazanie: "a) Wykładniki są takie same, więc mnożymy podstawy: $2^5\\cdot5^5=(2\\cdot5)^5=10^5=100\\,000$.\n\nb) Dzielimy podstawy: $18^3:9^3=(18:9)^3=2^3=8$.\n\nc) $\\left(\\frac{1}{2}\\right)^4\\cdot2^4=\\left(\\frac{1}{2}\\cdot2\\right)^4=1^4=1$.\n\nOdpowiedź: a) $100\\,000$, b) $8$, c) $1$.",
+        },
+        {
+          nr: "28",
+          punkty: 3,
+          tresc: "Porównaj liczby $2^{30}$ i $3^{20}$. Zapisz każdą z nich w postaci potęgi o wykładniku $10$ i wpisz znak $<$ albo $>$. **Zapisz obliczenia.**",
+          rozwiazanie: "Wykładnik $30$ dzieli się przez $10$ (to $3\\cdot10$), a wykładnik $20$ też (to $2\\cdot10$).\n\n$2^{30}=2^{3\\cdot10}=(2^3)^{10}=8^{10}$.\n\n$3^{20}=3^{2\\cdot10}=(3^2)^{10}=9^{10}$.\n\nWykładniki są takie same, więc większa jest potęga o większej podstawie. Skoro $8<9$, to $8^{10}<9^{10}$.\n\nOdpowiedź: $2^{30}<3^{20}$.",
         },
       ],
       generatory: [
@@ -718,6 +925,66 @@ export default {
             };
           },
         },
+        {
+          id: "porownanie-potegi",
+          nazwa: "Która potęga większa",
+          opis: "Porównaj dwie potęgi: o tej samej podstawie, o tym samym wykładniku albo takie, które trzeba najpierw zamienić na jedną podstawę.",
+          generuj(r) {
+            const tryb = r.int(0, 2);
+            let A, B, pierwsza, opis;
+            if (tryb === 0) {
+              const a = r.int(2, 9);
+              const [m, n] = probuj(() => {
+                const m = r.int(2, 12);
+                const n = r.int(2, 12);
+                return m !== n ? [m, n] : null;
+              });
+              A = pot(a, m);
+              B = pot(a, n);
+              pierwsza = m > n;
+              opis = [`Podstawy są takie same i większe od $1$, więc większa jest potęga o większym wykładniku.`, `Mamy $${Math.max(m, n)}>${Math.min(m, n)}$.`];
+            } else if (tryb === 1) {
+              const n = r.int(2, 9);
+              const [a, b] = probuj(() => {
+                const a = r.int(2, 12);
+                const b = r.int(2, 12);
+                return a !== b ? [a, b] : null;
+              });
+              A = pot(a, n);
+              B = pot(b, n);
+              pierwsza = a > b;
+              opis = [`Wykładniki są takie same, więc większa jest potęga o większej podstawie.`, `Mamy $${Math.max(a, b)}>${Math.min(a, b)}$.`];
+            } else {
+              const p = r.pick([2, 3]);
+              const maks = p === 2 ? 4 : 3;
+              const [i, j, m, n] = probuj(() => {
+                const i = r.int(1, maks);
+                const j = r.int(1, maks);
+                const m = r.int(2, 12);
+                const n = r.int(2, 12);
+                return i !== j && i * m !== j * n ? [i, j, m, n] : null;
+              });
+              const x = p ** i, y = p ** j;
+              A = pot(x, m);
+              B = pot(y, n);
+              pierwsza = i * m > j * n;
+              const krok = (x0, e0, i0) => (i0 === 1 ? `$${pot(x0, e0)}$ ma już podstawę $${p}$.` : `$${pot(x0, e0)}=(${pot(p, i0)})^{${e0}}=${pot(p, i0 * e0)}$.`);
+              opis = [
+                `Zamieniamy obie liczby na potęgi liczby $${p}$.`,
+                krok(x, m, i),
+                krok(y, n, j),
+                `Podstawy są takie same, więc większa jest potęga o większym wykładniku: $${Math.max(i * m, j * n)}>${Math.min(i * m, j * n)}$.`,
+              ];
+            }
+            return {
+              tresc: `Która z liczb jest większa: $${A}$ czy $${B}$?`,
+              pola: [{ id: "w", typ: "wybor", etykieta: "Większa liczba", opcje: [`$${A}$`, `$${B}$`] }],
+              odpowiedz: { w: pierwsza ? 0 : 1 },
+              wynik: `$${pierwsza ? A : B}$`,
+              rozwiazanie: [...opis, `Większa jest liczba $${pierwsza ? A : B}$.`],
+            };
+          },
+        },
       ],
     },
 
@@ -732,6 +999,7 @@ export default {
           tex: "10^3=1000\\qquad10^6=1\\,000\\,000",
           przyklad: "$10^2=100$ (sto), $10^3=1000$ (tysiąc), $10^6=1\\,000\\,000$ (milion). Natomiast $3{,}2\\cdot10^3=3200$: przecinek przesuwamy o $3$ miejsca w prawo.",
           uwaga: "$10^3$ to nie $10\\cdot3=30$. To jedynka i trzy zera: $1000$.",
+          rysunek: rysDziesiec(),
         },
         {
           nazwa: "Notacja wykładnicza",
@@ -739,13 +1007,14 @@ export default {
           tex: "a\\cdot10^k\\qquad1\\le a<10",
           litery: "$a$ – liczba od $1$ do $10$ (może mieć przecinek), $k$ – wykładnik (liczba całkowita).",
           przyklad: "$45\\,000\\,000=4{,}5\\cdot10^7$. Przed $10^7$ stoi $4{,}5$, czyli liczba większa lub równa $1$ i mniejsza od $10$.",
-          uwaga: "$45\\cdot10^6$ to ta sama liczba, ale to nie jest notacja wykładnicza, bo $45$ jest większe niż $10$. Tak samo $0{,}45\\cdot10^8$.",
+          uwaga: "$45\\cdot10^6$ to ta sama liczba, ale to nie jest notacja wykładnicza, bo $45$ jest większe od $10$. Tak samo $0{,}45\\cdot10^8$.",
         },
         {
           nazwa: "Jak zapisać liczbę w notacji",
           slownie: "Przesuwamy przecinek tak, żeby przed nim została jedna cyfra różna od zera. Liczba przesunięć to wykładnik. Odwrotnie: wykładnik mówi, o ile miejsc przesunąć przecinek w prawo i dopisać zera.",
           przyklad: "$7\\,300\\,000=7{,}3\\cdot10^6$, bo przecinek z końca liczby przesuwamy o $6$ miejsc w lewo. Odwrotnie: $6{,}2\\cdot10^5=620\\,000$, bo przecinek przesuwamy o $5$ miejsc w prawo.",
           uwaga: "Licz miejsca uważnie. Liczba $7\\,300\\,000$ ma siedem cyfr, więc wykładnik to $6$, a nie $7$.",
+          rysunek: rysSkoki([7, 3, 0, 0, 0, 0, 0], 6, 0, "7,3 · 10⁶", "6 skoków w lewo, więc wykładnik to 6"),
         },
         {
           nazwa: "Bardzo małe liczby",
@@ -753,6 +1022,7 @@ export default {
           tex: "0{,}001=1\\cdot10^{-3}\\qquad0{,}02=2\\cdot10^{-2}",
           przyklad: "$0{,}00052=5{,}2\\cdot10^{-4}$. Przecinek przesuwamy o $4$ miejsca w prawo (za pierwszą cyfrę różną od zera), więc wykładnik to $-4$. Sprawdzenie: $5{,}2\\cdot10^{-4}=5{,}2:10\\,000=0{,}00052$.",
           uwaga: "Ujemny wykładnik nie oznacza ujemnej liczby. $3\\cdot10^{-2}=0{,}03$ jest dodatnie.",
+          rysunek: rysSkoki([0, 0, 0, 0, 5, 2], 0, 4, "5,2 · 10⁻⁴", "4 skoki w prawo, więc wykładnik to −4"),
         },
         {
           nazwa: "Porównywanie liczb",
@@ -769,31 +1039,31 @@ export default {
       ],
       zadania: [
         {
-          nr: "25",
+          nr: "29",
           tresc: "Który zapis liczby $5\\,300\\,000$ w notacji wykładniczej jest poprawny? **Wybierz właściwą odpowiedź.**",
           opcje: ["$5{,}3\\cdot10^{5}$", "$5{,}3\\cdot10^{6}$", "$53\\cdot10^{6}$", "$5{,}3\\cdot10^{7}$"],
           poprawna: 1,
         },
         {
-          nr: "26",
+          nr: "30",
           tresc: "Ile wynosi liczba $4{,}2\\cdot10^4$ zapisana bez potęgi? **Wybierz właściwą odpowiedź.**",
           opcje: ["$4200$", "$420\\,000$", "$42\\,000$", "$4\\,200\\,000$"],
           poprawna: 2,
         },
         {
-          nr: "27",
+          nr: "31",
           tresc: "Który zapis jest zapisem w notacji wykładniczej? **Wybierz właściwą odpowiedź.**",
           opcje: ["$0{,}7\\cdot10^{5}$", "$3{,}6\\cdot10^{4}$", "$12\\cdot10^{3}$", "$10\\cdot10^{2}$"],
           poprawna: 1,
         },
         {
-          nr: "28",
+          nr: "32",
           tresc: "Odległość Ziemi od Słońca to około $150\\,000\\,000$ km. Jak zapisać tę odległość w notacji wykładniczej? **Wybierz właściwą odpowiedź.**",
           opcje: ["$1{,}5\\cdot10^{7}$ km", "$1{,}5\\cdot10^{9}$ km", "$1{,}5\\cdot10^{8}$ km", "$1{,}5\\cdot10^{6}$ km"],
           poprawna: 2,
         },
         {
-          nr: "29",
+          nr: "33",
           tresc: "Oceń zdania. **Dla każdego zdania wybierz P, jeśli jest prawdziwe, albo F, jeśli jest fałszywe.**",
           czesci: [
             { tekst: "$3\\cdot10^5>9\\cdot10^4$", litery: "PF", poprawna: 0 },
@@ -802,21 +1072,33 @@ export default {
           ],
         },
         {
-          nr: "30",
+          nr: "34",
           tresc: "Która z liczb jest najmniejsza? **Wybierz właściwą odpowiedź.**",
           opcje: ["$9\\cdot10^{5}$", "$4\\cdot10^{6}$", "$8\\cdot10^{4}$", "$2{,}5\\cdot10^{6}$"],
           poprawna: 2,
         },
+        {
+          nr: "35",
+          tresc: "Ile wynosi liczba $3{,}5\\cdot10^{-3}$ zapisana bez potęgi? **Wybierz właściwą odpowiedź.**",
+          opcje: ["$-3500$", "$0{,}035$", "$0{,}00035$", "$0{,}0035$"],
+          poprawna: 3,
+        },
+        {
+          nr: "36",
+          tresc: "Bakteria ma długość około $0{,}000002$ m. Jak zapisać tę długość w notacji wykładniczej? **Wybierz właściwą odpowiedź.**",
+          opcje: ["$2\\cdot10^{-6}$ m", "$2\\cdot10^{-5}$ m", "$2\\cdot10^{6}$ m", "$2\\cdot10^{-7}$ m"],
+          poprawna: 0,
+        },
       ],
       otwarte: [
         {
-          nr: "31",
+          nr: "37",
           punkty: 2,
           tresc: "Zapisz w notacji wykładniczej: a) $85\\,000\\,000$, b) $12\\,400$, c) $0{,}0032$. **Zapisz obliczenia.**",
           rozwiazanie: "a) Przecinek z końca liczby przesuwamy o $7$ miejsc w lewo, aż zostanie jedna cyfra przed nim: $8{,}5$. Zatem $85\\,000\\,000=8{,}5\\cdot10^7$.\n\nb) Przesuwamy przecinek o $4$ miejsca w lewo: $1{,}24$. Zatem $12\\,400=1{,}24\\cdot10^4$.\n\nc) Przesuwamy przecinek o $3$ miejsca w prawo: $3{,}2$. Zatem $0{,}0032=3{,}2\\cdot10^{-3}$.\n\nOdpowiedź: a) $8{,}5\\cdot10^7$, b) $1{,}24\\cdot10^4$, c) $3{,}2\\cdot10^{-3}$.",
         },
         {
-          nr: "32",
+          nr: "38",
           punkty: 3,
           tresc: "Ustaw liczby $6{,}3\\cdot10^4$, $2{,}1\\cdot10^5$ i $9{,}9\\cdot10^3$ w kolejności od najmniejszej do największej. Zapisz każdą z nich bez potęgi. **Zapisz obliczenia.**",
           rozwiazanie: "Porównujemy wykładniki: $3<4<5$. Im większy wykładnik, tym większa liczba.\n\nZapis bez potęgi: $9{,}9\\cdot10^3=9900$, $6{,}3\\cdot10^4=63\\,000$, $2{,}1\\cdot10^5=210\\,000$.\n\nSprawdzenie: $9900<63\\,000<210\\,000$.\n\nOdpowiedź: Kolejność od najmniejszej do największej: $9{,}9\\cdot10^3$, $6{,}3\\cdot10^4$, $2{,}1\\cdot10^5$.",
@@ -828,7 +1110,7 @@ export default {
           nazwa: "Zapis w notacji",
           opis: "Zapisz liczbę w notacji wykładniczej (podaj wykładnik albo liczbę przed potęgą) albo odczytaj liczbę z notacji.",
           generuj(r) {
-            const tryb = r.int(0, 3);
+            const tryb = r.int(0, 4);
             /** Cyfry liczby a: s = "45" daje a = 4,5 */
             const mantysa = () => {
               const c = r.int(1, 3);
@@ -874,6 +1156,25 @@ export default {
                 rozwiazanie: [
                   `Wykładnik to $${k}$, więc przecinek przesuwamy o $${k}$ miejsca w prawo.`,
                   `Jeśli zabraknie cyfr, dopisujemy zera: $${notacja(a, k)}=${tys(w.n)}$.`,
+                ],
+              };
+            }
+            if (tryb === 4) {
+              const [a, j] = probuj(() => {
+                const s = String(r.int(11, 99));
+                const f = r.chance() ? 0 : 1;
+                const j = r.int(2, 4 - f);
+                return s.endsWith("0") ? null : [f ? wartoscA(s) : q(Number(s[0])), j];
+              });
+              const w = a.div(10 ** j);
+              return {
+                tresc: `Zapisz liczbę $${notacja(a, -j)}$ bez potęgi (zwykłym zapisem).`,
+                pola: [pole("w", "Liczba $=$")],
+                odpowiedz: { w },
+                wynik: `$${dz(w)}$`,
+                rozwiazanie: [
+                  `Wykładnik jest ujemny, więc liczba jest mała. Przecinek przesuwamy o $${j}$ ${mn(j, "miejsce", "miejsca", "miejsc")} w lewo.`,
+                  `Jeśli zabraknie cyfr, dopisujemy zera po przecinku: $${notacja(a, -j)}=${dz(w)}$.`,
                 ],
               };
             }
@@ -959,6 +1260,7 @@ export default {
           litery: "$t$ – czas, $s$ – droga, $v$ – prędkość.",
           przyklad: "Słońce jest od Ziemi w odległości około $1{,}5\\cdot10^8$ km. Światło biegnie więc $(1{,}5\\cdot10^8):(3\\cdot10^5)=0{,}5\\cdot10^3=500$ sekund, czyli ponad $8$ minut.",
           uwaga: "Pilnuj jednostek. Droga w kilometrach i prędkość w kilometrach na sekundę dają czas w sekundach.",
+          rysunek: RYS_KOSMOS,
         },
       ],
       jak: [
@@ -969,37 +1271,37 @@ export default {
       ],
       zadania: [
         {
-          nr: "33",
+          nr: "39",
           tresc: "Ile wynosi $(2\\cdot10^3)\\cdot(4\\cdot10^5)$? **Wybierz właściwą odpowiedź.**",
           opcje: ["$8\\cdot10^{15}$", "$8\\cdot10^{8}$", "$6\\cdot10^{8}$", "$8\\cdot10^{2}$"],
           poprawna: 1,
         },
         {
-          nr: "34",
+          nr: "40",
           tresc: "Ile wynosi $(9\\cdot10^8):(3\\cdot10^2)$? **Wybierz właściwą odpowiedź.**",
           opcje: ["$3\\cdot10^{10}$", "$6\\cdot10^{6}$", "$3\\cdot10^{4}$", "$3\\cdot10^{6}$"],
           poprawna: 3,
         },
         {
-          nr: "35",
+          nr: "41",
           tresc: "Ile wynosi $5\\cdot10^3+3\\cdot10^3$? **Wybierz właściwą odpowiedź.**",
           opcje: ["$8\\cdot10^{3}$", "$15\\cdot10^{3}$", "$8\\cdot10^{6}$", "$53\\cdot10^{3}$"],
           poprawna: 0,
         },
         {
-          nr: "36",
+          nr: "42",
           tresc: "Oblicz $(4\\cdot10^5)\\cdot(5\\cdot10^2)$ i zapisz wynik w notacji wykładniczej. **Wybierz właściwą odpowiedź.**",
           opcje: ["$2\\cdot10^{7}$", "$9\\cdot10^{7}$", "$2\\cdot10^{10}$", "$2\\cdot10^{8}$"],
           poprawna: 3,
         },
         {
-          nr: "37",
+          nr: "43",
           tresc: "Światło w ciągu jednej sekundy pokonuje około $3\\cdot10^5$ km. Ile kilometrów pokona w ciągu $20$ sekund? **Wybierz właściwą odpowiedź.**",
           opcje: ["$6\\cdot10^{7}$ km", "$6\\cdot10^{6}$ km", "$6\\cdot10^{5}$ km", "$2\\cdot10^{6}$ km"],
           poprawna: 1,
         },
         {
-          nr: "38",
+          nr: "44",
           tresc: "Księżyc jest oddalony od Ziemi o około $4\\cdot10^5$ km, a Słońce o około $1{,}5\\cdot10^8$ km. **Dla każdego zdania wybierz P, jeśli jest prawdziwe, albo F, jeśli jest fałszywe.**",
           czesci: [
             { tekst: "Droga na Księżyc i z powrotem ma około $8\\cdot10^5$ km.", litery: "PF", poprawna: 0 },
@@ -1007,19 +1309,37 @@ export default {
             { tekst: "Słońce jest około $3{,}75$ razy dalej od Ziemi niż Księżyc.", litery: "PF", poprawna: 1 },
           ],
         },
+        {
+          nr: "45",
+          tresc: "Odległość Ziemi od Księżyca to około $3{,}84\\cdot10^{5}$ km. Światło biegnie z prędkością około $3\\cdot10^{5}$ km na sekundę. Ile sekund biegnie światło z Księżyca na Ziemię? **Wybierz właściwą odpowiedź.**",
+          opcje: ["$1{,}28$ s", "$12{,}8$ s", "$0{,}128$ s", "$128$ s"],
+          poprawna: 0,
+        },
+        {
+          nr: "46",
+          tresc: "Ile wynosi $3\\cdot10^4+2\\cdot10^3$? Wynik zapisz w notacji wykładniczej. **Wybierz właściwą odpowiedź.**",
+          opcje: ["$5\\cdot10^{4}$", "$5\\cdot10^{3}$", "$32\\cdot10^{3}$", "$3{,}2\\cdot10^{4}$"],
+          poprawna: 3,
+        },
       ],
       otwarte: [
         {
-          nr: "39",
+          nr: "47",
           punkty: 2,
           tresc: "Oblicz i zapisz wynik w notacji wykładniczej: a) $(6\\cdot10^4)\\cdot(5\\cdot10^3)$, b) $3\\cdot10^5+4\\cdot10^4$. **Zapisz obliczenia.**",
-          rozwiazanie: "a) Mnożymy liczby i dodajemy wykładniki: $(6\\cdot10^4)\\cdot(5\\cdot10^3)=(6\\cdot5)\\cdot10^{4+3}=30\\cdot10^7$.\n\n$30$ jest większe niż $10$, więc przesuwamy przecinek: $30\\cdot10^7=3\\cdot10^8$.\n\nb) Doprowadzamy do tej samej potęgi: $3\\cdot10^5=30\\cdot10^4$.\n\nDodajemy: $30\\cdot10^4+4\\cdot10^4=34\\cdot10^4=3{,}4\\cdot10^5$.\n\nOdpowiedź: a) $3\\cdot10^8$, b) $3{,}4\\cdot10^5$.",
+          rozwiazanie: "a) Mnożymy liczby i dodajemy wykładniki: $(6\\cdot10^4)\\cdot(5\\cdot10^3)=(6\\cdot5)\\cdot10^{4+3}=30\\cdot10^7$.\n\n$30$ jest większe od $10$, więc przesuwamy przecinek: $30\\cdot10^7=3\\cdot10^8$.\n\nb) Doprowadzamy do tej samej potęgi: $3\\cdot10^5=30\\cdot10^4$.\n\nDodajemy: $30\\cdot10^4+4\\cdot10^4=34\\cdot10^4=3{,}4\\cdot10^5$.\n\nOdpowiedź: a) $3\\cdot10^8$, b) $3{,}4\\cdot10^5$.",
         },
         {
-          nr: "40",
+          nr: "48",
           punkty: 3,
           tresc: "Światło biegnie z prędkością około $3\\cdot10^5$ km na sekundę. Odległość Ziemi od Słońca to około $1{,}5\\cdot10^8$ km. Po ilu sekundach światło ze Słońca dociera do Ziemi? Ile to minut i sekund? **Zapisz obliczenia.**",
           rozwiazanie: "Czas to droga podzielona przez prędkość: $t=(1{,}5\\cdot10^8):(3\\cdot10^5)$.\n\nDzielimy liczby i odejmujemy wykładniki: $(1{,}5:3)\\cdot10^{8-5}=0{,}5\\cdot10^3$.\n\n$0{,}5\\cdot10^3=5\\cdot10^2=500$ sekund.\n\n$500$ s to $8\\cdot60=480$ s i jeszcze $20$ s, czyli $8$ minut i $20$ sekund.\n\nOdpowiedź: Światło ze Słońca biegnie do Ziemi około $5\\cdot10^2=500$ sekund, czyli $8$ minut i $20$ sekund.",
+        },
+        {
+          nr: "49",
+          punkty: 3,
+          tresc: "Odległość Ziemi od Księżyca to około $3{,}84\\cdot10^{5}$ km. Samolot pasażerski leciałby z prędkością około $8\\cdot10^{2}$ km na godzinę. Ile godzin trwałby taki lot? Ile to dób (doba ma $24$ godziny)? Wynik w godzinach zapisz w notacji wykładniczej. **Zapisz obliczenia.**",
+          rozwiazanie: "Czas to droga podzielona przez prędkość: $t=(3{,}84\\cdot10^5):(8\\cdot10^2)$.\n\nDzielimy liczby i odejmujemy wykładniki: $(3{,}84:8)\\cdot10^{5-2}=0{,}48\\cdot10^3$.\n\n$0{,}48$ jest mniejsze od $1$, więc przesuwamy przecinek w prawo i zmniejszamy wykładnik: $0{,}48\\cdot10^3=4{,}8\\cdot10^2=480$ godzin.\n\nDoba ma $24$ godziny: $480:24=20$ dób.\n\nOdpowiedź: Lot trwałby około $4{,}8\\cdot10^2=480$ godzin, czyli $20$ dób.",
         },
       ],
       generatory: [
