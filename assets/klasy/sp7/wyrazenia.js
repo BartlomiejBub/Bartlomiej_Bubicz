@@ -1,6 +1,6 @@
 // Klasa 7 (szkoła podstawowa) · rozdział IV „Wyrażenia algebraiczne” – Matematyka z kluczem 7 (Nowa Era).
 // Własne materiały rozdziału: ściąga, zadania i generatory dla tej klasy (nic nie jest współdzielone z innymi rozdziałami).
-// Bez rysunków, bez mnożenia dwóch nawiasów (klasa 8) i bez równań (następny rozdział).
+// Bez mnożenia dwóch nawiasów (klasa 8) i bez równań (następny rozdział).
 import { Q, q } from "../../generatory/wspolne.js";
 
 // --- Pomocnicze (tylko dla tego pliku)
@@ -53,7 +53,21 @@ const ogon = (c, v) => (c === 0 ? "" : ` ${c < 0 ? "-" : "+"} ${czlon(c, v)}`);
 const pole = (id, etykieta) => ({ id, typ: "liczba", etykieta });
 const nonzero = (r, a, b) => r.intBez(a, b, 0);
 
-const RZECZY = ["roweru", "plecaka", "kurtki", "telefonu", "biletu", "gry komputerowej"];
+/** Rzeczy z realistycznymi cenami początkowymi (zł): [dopełniacz, możliwe ceny]. */
+const RZECZY = [
+  ["roweru", [400, 500, 600, 800, 1000]],
+  ["plecaka", [40, 60, 80, 100, 120, 150]],
+  ["kurtki", [100, 150, 200, 250, 300, 400]],
+  ["telefonu", [400, 500, 600, 800, 1000]],
+  ["biletu do teatru", [20, 40, 50, 60, 80, 100]],
+  ["gry komputerowej", [40, 60, 80, 100, 120, 150, 200]],
+];
+
+/** „lat” albo „lata” po liczbie całkowitej (22 lata, 25 lat, 12 lat). */
+const lat = (n) => (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? "lata" : "lat");
+
+/** „patyczki” albo „patyczków” po liczbie całkowitej większej niż 1. */
+const pat = (n) => (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? "patyczki" : "patyczków");
 
 // --- Zadania i ściągi
 
@@ -73,29 +87,39 @@ export default {
         {
           nazwa: "Z opisu na wyrażenie",
           slownie: "Słowa zamieniamy na działania: „o więcej” to dodawanie, „o mniej” to odejmowanie, „razy więcej” to mnożenie, „podzielone” to dzielenie.",
-          tex: "\\begin{array}{ll}\\text{o 5 więcej niż }a & a+5\\\\\\text{o 5 mniej niż }a & a-5\\\\\\text{3 razy więcej niż }a & 3a\\\\\\text{a podzielone przez 4} & a:4\\end{array}",
+          tex: "\\begin{array}{ll}\\text{o 5 więcej niż }a & a+5\\\\\\text{o 5 mniej niż }a & a-5\\\\\\text{3 razy więcej niż }a & 3a\\\\\\text{a podzielone przez 4} & a:4\\\\\\text{różnica }a\\text{ i }b & a-b\\\\\\text{suma kwadratów }a\\text{ i }b & a^2+b^2\\\\\\text{kwadrat sumy }a\\text{ i }b & (a+b)^2\\end{array}",
           przyklad: "Ania ma $a$ lat. Jej brat jest o $4$ lata starszy, więc ma $a+4$ lat. Mama jest $3$ razy starsza od Ani i ma $3a$ lat.",
-          uwaga: "„O $5$ mniej niż $a$” to $a-5$, a nie $5-a$. W odejmowaniu kolejność ma znaczenie.",
+          uwaga: "„O $5$ mniej niż $a$” to $a-5$, a nie $5-a$. W odejmowaniu kolejność ma znaczenie. „O $5$ więcej” to $a+5$, a „$5$ razy więcej” to $5a$. „Suma kwadratów” i „kwadrat sumy” to dwa różne wyrażenia.",
         },
         {
           nazwa: "Wzór na obwód i pole",
           slownie: "Wzór to wyrażenie z literami, które mówi, jak obliczyć jakąś wielkość. Za litery wstawiamy liczby i liczymy.",
           tex: "Ob=2a+2b\\qquad P=a\\cdot b",
+          rysunek: `<svg viewBox="0 0 300 120"><rect class="w" x="70" y="16" width="160" height="76"/><path class="l" d="M70 16h160v76h-160Z"/><text class="t" x="150" y="59" text-anchor="middle">P = a · b</text><text class="ta" x="150" y="110" text-anchor="middle">a</text><text class="ta" x="56" y="59" text-anchor="middle">b</text></svg>`,
           litery: "$a$, $b$ – długości sąsiednich boków prostokąta, $Ob$ – obwód, $P$ – pole.",
           przyklad: "Prostokąt ma boki $a=5$ cm i $b=3$ cm. Obwód: $2\\cdot5+2\\cdot3=16$ cm. Pole: $5\\cdot3=15$ $\\text{cm}^2$.",
         },
         {
           nazwa: "Wartość wyrażenia",
-          slownie: "Aby obliczyć wartość wyrażenia, wstawiamy liczby w miejsce liter i liczymy według kolejności działań: najpierw mnożenie, potem dodawanie i odejmowanie.",
+          slownie: "Wartość liczbowa wyrażenia to liczba, którą dostajemy, gdy wstawimy liczby w miejsce liter i policzymy według kolejności działań: najpierw potęgi i mnożenie, potem dodawanie i odejmowanie.",
           przyklad: "Dla $a=4$ i $b=-2$ wyrażenie $3a+5b$ ma wartość $3\\cdot4+5\\cdot(-2)=12-10=2$.",
-          uwaga: "Liczbę ujemną wstawiamy w nawiasie: $5\\cdot(-2)$, a nie $5\\cdot-2$.",
+          uwaga: "Liczbę ujemną wstawiamy w nawiasie: $5\\cdot(-2)$, a nie $5\\cdot-2$. Dla $x=-3$ mamy $x^2=(-3)^2=9$, ale $-x^2=-9$.",
         },
         {
           nazwa: "Wzorki z patyczków",
           slownie: "Gdy w kolejnych krokach przybywa zawsze tyle samo, wzór zaczyna się od tej liczby razy $n$. Potem dodajemy albo odejmujemy tyle, żeby zgadzał się pierwszy krok.",
           tex: "3n+1",
+          rysunek: `<svg viewBox="0 0 300 106"><path class="l" d="M22 24L22 54"/><path class="l" d="M22 24L52 24"/><path class="l" d="M22 54L52 54"/><path class="l" d="M52 24L52 54"/><text class="tm" x="37" y="14" text-anchor="middle">n = 1</text><text class="t" x="37" y="74" text-anchor="middle">4 zapałki</text><path class="l" d="M100 24L100 54"/><path class="l" d="M100 24L130 24"/><path class="l" d="M100 54L130 54"/><path class="l" d="M130 24L130 54"/><path class="a" d="M130 24L160 24"/><path class="a" d="M130 54L160 54"/><path class="a" d="M160 24L160 54"/><text class="tm" x="130" y="14" text-anchor="middle">n = 2</text><text class="t" x="130" y="74" text-anchor="middle">7 zapałek</text><path class="l" d="M180 24L180 54"/><path class="l" d="M180 24L210 24"/><path class="l" d="M180 54L210 54"/><path class="l" d="M210 24L210 54"/><path class="a" d="M210 24L240 24"/><path class="a" d="M210 54L240 54"/><path class="a" d="M240 24L240 54"/><path class="a" d="M240 24L270 24"/><path class="a" d="M240 54L270 54"/><path class="a" d="M270 24L270 54"/><text class="tm" x="225" y="14" text-anchor="middle">n = 3</text><text class="t" x="225" y="74" text-anchor="middle">10 zapałek</text><text class="tm" x="150" y="98" text-anchor="middle">za każdym razem dochodzą 3 zapałki</text></svg>`,
           litery: "$n$ – liczba kwadratów w rzędzie.",
-          przyklad: "Kwadraty z zapałek w rzędzie: $1$ kwadrat to $4$ zapałki, $2$ kwadraty to $7$, $3$ kwadraty to $10$. Za każdym razem przybywa $3$ zapałki, więc wzór to $3n+1$. Sprawdzenie dla $n=3$: $3\\cdot3+1=10$.",
+          przyklad: "Kwadraty z zapałek w rzędzie: $1$ kwadrat to $4$ zapałki, $2$ kwadraty to $7$, $3$ kwadraty to $10$. Za każdym razem przybywa $3$ zapałki, więc wzór to $3n+1$. Sprawdzenie dla $n=3$: $3\\cdot3+1=10$. Na $10$ kwadratów potrzeba $3\\cdot10+1=31$ zapałek.",
+        },
+        {
+          nazwa: "Wiek i kolejne liczby",
+          slownie: "Gdy ktoś ma teraz $a$ lat, to za kilka lat będzie starszy, a kilka lat temu był młodszy. Kolejne liczby całkowite różnią się o $1$. Liczba parzysta to dwa razy jakaś liczba całkowita.",
+          tex: "a+5\\qquad a-3\\qquad n,\\ n+1,\\ n+2\\qquad 2n",
+          litery: "$a+5$ – wiek za $5$ lat, $a-3$ – wiek $3$ lata temu, $n$, $n+1$, $n+2$ – trzy kolejne liczby całkowite, $2n$ – liczba parzysta.",
+          przyklad: "Ola ma $a$ lat, a jej tata jest starszy o $30$ lat. Tata ma $a+30$ lat, a za $5$ lat będzie miał $a+30+5=a+35$ lat. Suma trzech kolejnych liczb: $n+(n+1)+(n+2)=3n+3$.",
+          uwaga: "Wiek „za $5$ lat” to $a+5$, a „$5$ lat temu” to $a-5$. Kolejna liczba po $n$ to $n+1$, a nie $2n$.",
         },
       ],
       jak: [
@@ -138,19 +162,55 @@ export default {
           opcje: ["$4n$", "$3n+1$", "$n+3$", "$3n+4$"],
           poprawna: 1,
         },
+        {
+          nr: "6",
+          tresc: "Tomek ma $t$ lat. Jego dziadek jest od niego starszy o $50$ lat. Ile lat będzie miał dziadek za $5$ lat? **Wybierz właściwą odpowiedź.**",
+          opcje: ["$t+50$", "$t+5$", "$t+55$", "$55t$"],
+          poprawna: 2,
+        },
+        {
+          nr: "7",
+          tresc: "Najmniejsza z trzech kolejnych liczb całkowitych to $n$. Które wyrażenie opisuje sumę tych trzech liczb po uproszczeniu? **Wybierz właściwą odpowiedź.**",
+          opcje: ["$3n$", "$3n+2$", "$n+3$", "$3n+3$"],
+          poprawna: 3,
+        },
+        {
+          nr: "8",
+          tresc: "Które wyrażenie opisuje sumę kwadratów liczb $a$ i $b$? **Wybierz właściwą odpowiedź.**",
+          opcje: ["$(a+b)^2$", "$a^2+b^2$", "$2a+2b$", "$a+b^2$"],
+          poprawna: 1,
+        },
+        {
+          nr: "9",
+          tresc: "Na $n$ kwadratów ułożonych z zapałek w rzędzie potrzeba $3n+1$ zapałek. Ile zapałek potrzeba na $12$ kwadratów? **Wybierz właściwą odpowiedź.**",
+          opcje: ["$37$", "$36$", "$39$", "$48$"],
+          poprawna: 0,
+        },
+        {
+          nr: "10",
+          tresc: "Z kwadratu o boku $a$ cm i prostokąta o bokach $a$ cm i $4$ cm ułożono jeden większy prostokąt (przyłożono do siebie boki długości $a$ cm). Które wyrażenie opisuje obwód tego prostokąta? **Wybierz właściwą odpowiedź.**",
+          opcje: ["$4a+4$", "$2a+8$", "$4a+8$", "$6a+8$"],
+          poprawna: 2,
+        },
       ],
       otwarte: [
         {
-          nr: "6",
+          nr: "11",
           punkty: 3,
           tresc: "Bilet normalny do kina kosztuje $x$ zł, a ulgowy jest o $6$ zł tańszy. Do kina poszły $2$ osoby z biletem normalnym i $3$ osoby z biletem ulgowym. Zapisz wyrażeniem cenę biletu ulgowego oraz kwotę zapłaconą za wszystkie bilety. Oblicz tę kwotę dla $x=20$. **Zapisz obliczenia.**",
           rozwiazanie: "Bilet ulgowy kosztuje $x-6$ zł.\n\nZa $2$ bilety normalne zapłacono $2x$ zł, a za $3$ ulgowe $3(x-6)$ zł.\n\nRazem: $2x+3(x-6)$ zł.\n\nDla $x=20$: $2\\cdot20+3\\cdot(20-6)=40+3\\cdot14=40+42=82$ zł.\n\nOdpowiedź: Bilet ulgowy kosztuje $x-6$ zł, za wszystkie bilety zapłacono $2x+3(x-6)$ zł, czyli $82$ zł dla $x=20$.",
         },
         {
-          nr: "7",
+          nr: "12",
           punkty: 2,
           tresc: "Prostokątna działka ma szerokość $b$ m, a jej długość jest o $5$ m większa od szerokości. Zapisz wyrażeniem obwód działki. Oblicz ten obwód dla $b=12$. **Zapisz obliczenia.**",
           rozwiazanie: "Długość działki to $b+5$ m.\n\nObwód: $2b+2(b+5)$ m.\n\nDla $b=12$: $2\\cdot12+2\\cdot(12+5)=24+2\\cdot17=24+34=58$ m.\n\nOdpowiedź: Obwód działki to $2b+2(b+5)$ m, czyli $58$ m dla $b=12$.",
+        },
+        {
+          nr: "13",
+          punkty: 3,
+          tresc: "Z patyczków układamy w rzędzie kolejne trójkąty. Jeden trójkąt to $3$ patyczki, dwa trójkąty to $5$ patyczków, trzy trójkąty to $7$ patyczków. Zapisz wzór na liczbę patyczków potrzebnych na $n$ trójkątów. Oblicz, ile patyczków potrzeba na $20$ trójkątów, i sprawdź, czy $40$ patyczków wystarczy na $19$ trójkątów. **Zapisz obliczenia.**",
+          rozwiazanie: "Do każdego następnego trójkąta dokładamy $2$ patyczki, więc wzór zaczyna się od $2n$. Dla $n=1$ mamy $3$ patyczki, a $2\\cdot1=2$, więc dodajemy $1$.\n\nWzór: $2n+1$. Sprawdzenie: dla $n=3$ mamy $2\\cdot3+1=7$, zgadza się.\n\nDla $n=20$: $2\\cdot20+1=41$ patyczków.\n\nDla $n=19$: $2\\cdot19+1=39$ patyczków. Ponieważ $39<40$, to $40$ patyczków wystarczy.\n\nOdpowiedź: Wzór to $2n+1$. Na $20$ trójkątów potrzeba $41$ patyczków, a $40$ patyczków wystarczy na $19$ trójkątów.",
         },
       ],
       generatory: [
@@ -169,7 +229,7 @@ export default {
               if (x === 0 || y === 0) return null;
               const w = c * x + d * y + e;
               const wyrazenie = wyr([[c, v1], [d, v2], [e, ""]]);
-              const dzialania = `${c} \\cdot ${nz(x)} ${d < 0 ? "-" : "+"} ${Math.abs(d)} \\cdot ${nz(y)}${e === 0 ? "" : ` ${e < 0 ? "-" : "+"} ${Math.abs(e)}`}`;
+              const dzialania = `${c} \\cdot ${nz(x)} ${d < 0 ? "-" : "+"} ${Math.abs(d) === 1 ? nz(y) : `${Math.abs(d)} \\cdot ${nz(y)}`}${e === 0 ? "" : ` ${e < 0 ? "-" : "+"} ${Math.abs(e)}`}`;
               return {
                 tresc: `Oblicz wartość wyrażenia $${wyrazenie}$ dla $${v1}=${x}$ i $${v2}=${y}$.`,
                 pola: [pole("w", "Wartość $=$")],
@@ -189,7 +249,7 @@ export default {
           nazwa: "Opis na wyrażenie",
           opis: "Wybierz wyrażenie, które opisuje sytuację z zadania (wiek, cena, obwód).",
           generuj(r) {
-            const typ = r.int(0, 3);
+            const typ = r.int(0, 5);
             const k = r.int(2, 9);
             const n = r.int(2, 9);
             let tresc, poprawne, bledne, krok;
@@ -208,11 +268,27 @@ export default {
               poprawne = `${k}x + ${k}(x - ${n})`;
               bledne = [`${k}x + ${k}x - ${n}`, `${k}x + ${k}(x + ${n})`, `${k}x + ${k} - ${n}`];
               krok = `Długopis kosztuje $x - ${n}$ zł. Za $${k}$ ${k < 5 ? "zeszyty" : "zeszytów"} zapłacimy $${k}x$, za $${k}$ ${k < 5 ? "długopisy" : "długopisów"} $${k}(x - ${n})$. Razem: $${k}x + ${k}(x - ${n})$.`;
-            } else {
+            } else if (typ === 3) {
               tresc = `Prostokąt ma jeden bok długości $x$ cm, a drugi o $${n}$ cm dłuższy. Które wyrażenie opisuje obwód tego prostokąta?`;
               poprawne = `2x + 2(x + ${n})`;
               bledne = [`x + x + ${n}`, `x(x + ${n})`, `2x + (x + ${n})`];
               krok = `Drugi bok ma $x + ${n}$ cm. Obwód to dwa razy pierwszy bok plus dwa razy drugi bok: $2x + 2(x + ${n})$.`;
+            } else if (typ === 4) {
+              const w = r.int(25, 38);
+              const za = r.int(3, 9);
+              tresc = `Ola ma $x$ lat. Jej tata jest od niej starszy o $${w}$ ${lat(w)}. Które wyrażenie opisuje wiek taty za $${za}$ ${lat(za)}?`;
+              poprawne = `x + ${w + za}`;
+              bledne = [`x + ${w}`, `x + ${za}`, `x + ${w - za}`];
+              krok = `Tata ma teraz $x + ${w}$ lat. Za $${za}$ ${lat(za)} będzie starszy o $${za}$ ${lat(za)}: $x + ${w} + ${za} = x + ${w + za}$.`;
+            } else {
+              const m = r.int(3, 5);
+              const slowo = ["trzech", "czterech", "pięciu"][m - 3];
+              const stale = (m * (m - 1)) / 2;
+              tresc = `Najmniejsza z ${slowo} kolejnych liczb całkowitych to $n$. Które wyrażenie opisuje sumę tych liczb po uproszczeniu?`;
+              poprawne = `${m}n + ${stale}`;
+              bledne = [`${m}n`, `${m}n + ${m - 1}`, `n + ${m}`];
+              const skladniki = ["n", ...Array.from({ length: m - 1 }, (_, i) => `n + ${i + 1}`)].map((s, i) => (i ? `(${s})` : s));
+              krok = `Dodajemy: $${skladniki.join(" + ")}$. Mamy $${m}$ razy $n$, a liczby dają $${Array.from({ length: m - 1 }, (_, i) => i + 1).join(" + ")} = ${stale}$. Razem: $${poprawne}$.`;
             }
             const opcje = r.shuffle([poprawne, ...bledne]).map((o) => `$${o}$`);
             const idx = opcje.indexOf(`$${poprawne}$`);
@@ -222,8 +298,35 @@ export default {
               odpowiedz: { w: idx },
               wynik: `$${poprawne}$`,
               rozwiazanie: [
-                `Zapisujemy każdą wielkość osobno, używając litery $x$.`,
+                typ === 5 ? `Kolejne liczby całkowite różnią się o $1$: $n$, $n + 1$, $n + 2$ i tak dalej.` : `Zapisujemy każdą wielkość osobno, używając litery $x$.`,
                 krok,
+              ],
+            };
+          },
+        },
+        {
+          id: "wzorek-patyczkow",
+          nazwa: "Wzorek z patyczków",
+          opis: "Z kilku pierwszych figur znajdź wzór na liczbę patyczków i oblicz ją dla większej figury.",
+          generuj(r) {
+            const [jeden, wiele, dop, k] = r.pick([
+              ["trójkąt", "trójkąty", "trójkątów", 2],
+              ["kwadrat", "kwadraty", "kwadratów", 3],
+              ["pięciokąt", "pięciokąty", "pięciokątów", 4],
+              ["sześciokąt", "sześciokąty", "sześciokątów", 5],
+            ]);
+            const N = r.pick([8, 9, 10, 11, 12, 15, 16, 17, 18, 19, 20, 25, 30]);
+            const a1 = k + 1, a2 = 2 * k + 1, a3 = 3 * k + 1;
+            const w = k * N + 1;
+            return {
+              tresc: `Z patyczków układamy w rzędzie kolejne ${wiele}. Jeden ${jeden} to $${a1}$ ${a1 < 5 ? "patyczki" : "patyczków"}, dwa ${wiele} to $${a2}$ ${pat(a2)}, trzy ${wiele} to $${a3}$ ${pat(a3)}. Ile patyczków potrzeba na ułożenie $${N}$ ${dop}?`,
+              pola: [pole("w", "Liczba patyczków $=$")],
+              odpowiedz: { w: q(w) },
+              wynik: `$${w}$`,
+              rozwiazanie: [
+                `Przy każdej następnej figurze przybywa $${k}$ ${pat(k)}, więc wzór zaczyna się od $${k}n$.`,
+                `Dla $n=1$ mamy $${a1}$ ${a1 < 5 ? "patyczki" : "patyczków"}, a $${k}\\cdot1=${k}$, więc dodajemy $1$. Wzór: $${k}n+1$.`,
+                `Dla $n=${N}$: $${k}\\cdot${N}+1=${w}$.`,
               ],
             };
           },
@@ -238,7 +341,7 @@ export default {
       sciaga: [
         {
           nazwa: "Suma algebraiczna",
-          slownie: "Suma algebraiczna to wyrażenie z wyrazów połączonych znakami $+$ i $-$. Wyrazem może być liczba, litera albo liczba razy litera. Znak stoi przed wyrazem i do niego należy.",
+          slownie: "Suma algebraiczna to wyrażenie z wyrazów połączonych znakami $+$ i $-$. Wyrazem może być liczba, litera albo liczba razy litera. Wyraz z literą (np. $3x$ albo $-5y$) to jednomian. Znak stoi przed wyrazem i do niego należy.",
           tex: "3x-5y+7=3x+(-5y)+7",
           przyklad: "W sumie $3x-5y+7$ są trzy wyrazy: $3x$, $-5y$ i $7$.",
           uwaga: "Wyraz $-5y$ ma znak minus. Odejmowanie to dodawanie liczby przeciwnej.",
@@ -253,13 +356,14 @@ export default {
         {
           nazwa: "Wyrazy podobne",
           slownie: "Wyrazy podobne mają tę samą część z literami. Mogą się różnić tylko współczynnikiem. Same liczby też są do siebie podobne.",
-          przyklad: "Podobne są $5x$ i $-2x$ oraz $7$ i $-4$. Niepodobne są $3a$ i $3b$ (inne litery) oraz $x$ i $x^2$.",
+          przyklad: "Podobne są $5x$ i $-2x$, $7$ i $-4$ oraz $2xy$ i $5yx$ (kolejność liter nie ma znaczenia). Niepodobne są $3a$ i $3b$ (inne litery) oraz $3x^2$ i $3x$ (inna potęga).",
           uwaga: "Nie wszystko da się dodać: $x$ i $x^2$ to jak jabłka i gruszki.",
         },
         {
           nazwa: "Redukcja wyrazów podobnych",
-          slownie: "Wyrazy podobne możemy zastąpić jednym: dodajemy lub odejmujemy współczynniki, a literę przepisujemy.",
+          slownie: "Redukcja to zastąpienie wyrazów podobnych jednym wyrazem: dodajemy lub odejmujemy współczynniki, a literę przepisujemy.",
           tex: "5x+2x=7x\\qquad5x-2x=3x\\qquad x-x=0",
+          rysunek: `<svg viewBox="0 0 300 114"><rect class="w" x="45" y="12" width="30" height="24"/><path class="l" d="M45 12h30v24h-30Z"/><text class="t" x="60" y="29" text-anchor="middle">x</text><rect class="w" x="75" y="12" width="30" height="24"/><path class="l" d="M75 12h30v24h-30Z"/><text class="t" x="90" y="29" text-anchor="middle">x</text><rect class="w" x="105" y="12" width="30" height="24"/><path class="l" d="M105 12h30v24h-30Z"/><text class="t" x="120" y="29" text-anchor="middle">x</text><rect class="w" x="135" y="12" width="30" height="24"/><path class="l" d="M135 12h30v24h-30Z"/><text class="t" x="150" y="29" text-anchor="middle">x</text><rect class="w" x="165" y="12" width="30" height="24"/><path class="l" d="M165 12h30v24h-30Z"/><text class="t" x="180" y="29" text-anchor="middle">x</text><rect class="w2" x="195" y="12" width="30" height="24"/><path class="l" d="M195 12h30v24h-30Z"/><text class="t" x="210" y="29" text-anchor="middle">x</text><rect class="w2" x="225" y="12" width="30" height="24"/><path class="l" d="M225 12h30v24h-30Z"/><text class="t" x="240" y="29" text-anchor="middle">x</text><text class="ta" x="150" y="53" text-anchor="middle">5x + 2x = 7x</text><rect class="w" x="45" y="64" width="30" height="24"/><path class="l" d="M45 64h30v24h-30Z"/><text class="t" x="60" y="81" text-anchor="middle">x</text><rect class="w" x="75" y="64" width="30" height="24"/><path class="l" d="M75 64h30v24h-30Z"/><text class="t" x="90" y="81" text-anchor="middle">x</text><rect class="w" x="105" y="64" width="30" height="24"/><path class="l" d="M105 64h30v24h-30Z"/><text class="t" x="120" y="81" text-anchor="middle">x</text><rect class="w2" x="135" y="64" width="30" height="24"/><path class="p" d="M135 64h30v24h-30Z"/><text class="t" x="150" y="81" text-anchor="middle">x</text><rect class="w2" x="165" y="64" width="30" height="24"/><path class="p" d="M165 64h30v24h-30Z"/><text class="t" x="180" y="81" text-anchor="middle">x</text><text class="ta" x="150" y="105" text-anchor="middle">5x − 2x = 3x</text></svg>`,
           przyklad: "$6a+2b-4a+5b$: z literą $a$ mamy $6a-4a=2a$, z literą $b$ mamy $2b+5b=7b$. Razem $2a+7b$.",
           uwaga: "Różnych liter nie łączymy: $3a+2b$ nie jest równe $5ab$.",
         },
@@ -271,25 +375,25 @@ export default {
       ],
       zadania: [
         {
-          nr: "8",
+          nr: "14",
           tresc: "Który wyraz jest podobny do wyrazu $-3a$? **Wybierz właściwą odpowiedź.**",
           opcje: ["$3b$", "$a^2$", "$-3$", "$5a$"],
           poprawna: 3,
         },
         {
-          nr: "9",
+          nr: "15",
           tresc: "Jaki jest współczynnik przy $b$ w sumie algebraicznej $7a-b+2$? **Wybierz właściwą odpowiedź.**",
           opcje: ["$-1$", "$1$", "$-7$", "$0$"],
           poprawna: 0,
         },
         {
-          nr: "10",
+          nr: "16",
           tresc: "Które wyrażenie jest równe sumie $5x+3-2x+4$ po uproszczeniu? **Wybierz właściwą odpowiedź.**",
           opcje: ["$10x$", "$3x+7$", "$3x-1$", "$7x+7$"],
           poprawna: 1,
         },
         {
-          nr: "11",
+          nr: "17",
           tresc: "Dana jest suma algebraiczna $4a-2b+a-7$. **Dla każdego zdania wybierz P, jeśli jest prawdziwe, albo F, jeśli jest fałszywe.**",
           czesci: [
             { tekst: "Wyrazy $-2b$ i $-7$ są wyrazami podobnymi.", litery: "PF", poprawna: 1 },
@@ -298,21 +402,36 @@ export default {
           ],
         },
         {
-          nr: "12",
+          nr: "18",
           tresc: "Które wyrażenie jest równe sumie $3a+2b-a-5b$ po uproszczeniu? **Wybierz właściwą odpowiedź.**",
           opcje: ["$2a+3b$", "$2a-7b$", "$2a-3b$", "$4a-3b$"],
           poprawna: 2,
         },
+        {
+          nr: "19",
+          tresc: "Który wyraz jest podobny do wyrazu $2xy$? **Wybierz właściwą odpowiedź.**",
+          opcje: ["$5yx$", "$2x^2$", "$2x$", "$y$"],
+          poprawna: 0,
+        },
+        {
+          nr: "20",
+          tresc: "**Dla każdego zdania wybierz P, jeśli jest prawdziwe, albo F, jeśli jest fałszywe.**",
+          czesci: [
+            { tekst: "$9y-4y=5y$", litery: "PF", poprawna: 0 },
+            { tekst: "$3x+2=5x$", litery: "PF", poprawna: 1 },
+            { tekst: "$2x+3x=5x^2$", litery: "PF", poprawna: 1 },
+          ],
+        },
       ],
       otwarte: [
         {
-          nr: "13",
+          nr: "21",
           punkty: 2,
           tresc: "Uprość sumę algebraiczną $8x-3y+2-5x+y-6$ i oblicz jej wartość dla $x=3$ i $y=-1$. **Zapisz obliczenia.**",
           rozwiazanie: "Wyrazy z literą $x$: $8x-5x=3x$.\n\nWyrazy z literą $y$: $-3y+y=-2y$.\n\nLiczby: $2-6=-4$.\n\nUproszczona suma: $3x-2y-4$.\n\nDla $x=3$ i $y=-1$: $3\\cdot3-2\\cdot(-1)-4=9+2-4=7$.\n\nOdpowiedź: Po uproszczeniu otrzymujemy $3x-2y-4$, a wartość sumy to $7$.",
         },
         {
-          nr: "14",
+          nr: "22",
           punkty: 3,
           tresc: "Zeszyt kosztuje $x$ zł, a długopis $y$ zł. Ala kupiła $4$ zeszyty i $3$ długopisy, a Ola kupiła $2$ zeszyty i $5$ długopisów. Zapisz sumę wydatków obu dziewcząt i uprość ją. Ile złotych zapłaciły razem, gdy zeszyt kosztuje $4$ zł, a długopis $3$ zł? **Zapisz obliczenia.**",
           rozwiazanie: "Ala zapłaciła $4x+3y$, a Ola $2x+5y$.\n\nRazem: $4x+3y+2x+5y$.\n\nWyrazy z $x$: $4x+2x=6x$. Wyrazy z $y$: $3y+5y=8y$. Suma: $6x+8y$.\n\nDla $x=4$ i $y=3$: $6\\cdot4+8\\cdot3=24+24=48$ zł.\n\nOdpowiedź: Razem zapłaciły $6x+8y$ zł, czyli $48$ zł.",
@@ -398,13 +517,14 @@ export default {
           nazwa: "Minus przed nawiasem",
           slownie: "Gdy przed nawiasem stoi minus, zmieniamy znak każdego wyrazu w nawiasie na przeciwny: plus na minus, a minus na plus.",
           tex: "a-(b-c)=a-b+c",
-          przyklad: "$7x-(2x-5)=7x-2x+5=5x+5$.",
+          przyklad: "$7x-(2x-5)=7x-2x+5=5x+5$. Odejmowanie sumy: $(3x+2)-(x-5)=3x+2-x+5=2x+7$.",
           uwaga: "Zmieniamy znaki wszystkich wyrazów w nawiasie, nie tylko pierwszego. $7x-(2x-5)$ to nie $7x-2x-5$.",
         },
         {
           nazwa: "Liczba razy nawias",
           slownie: "Liczbę stojącą przed nawiasem mnożymy przez każdy wyraz w nawiasie.",
           tex: "k(a+b)=ka+kb\\qquad k(a-b)=ka-kb",
+          rysunek: `<svg viewBox="0 0 300 140"><text class="ta" x="152" y="14" text-anchor="middle">2x</text><path class="l" d="M40 20L264 20"/><path class="l" d="M40 16L40 24"/><path class="l" d="M264 16L264 24"/><text class="t" x="96" y="38" text-anchor="middle">2x − 4</text><text class="t" x="208" y="38" text-anchor="middle">4</text><rect class="w" x="40" y="46" width="112" height="66"/><rect class="w2" x="152" y="46" width="112" height="66"/><path class="l" d="M40 46h112v66h-112Z"/><path class="p" d="M152 46h112v66h-112Z"/><text class="t" x="96" y="84" text-anchor="middle">3(2x − 4)</text><text class="t" x="208" y="84" text-anchor="middle">3 · 4 = 12</text><text class="ta" x="28" y="84" text-anchor="middle">3</text><text class="ta" x="150" y="132" text-anchor="middle">3 · 2x − 3 · 4 = 6x − 12</text></svg>`,
           litery: "$k$ – liczba przed nawiasem.",
           przyklad: "$3(2x-4)=3\\cdot2x-3\\cdot4=6x-12$.",
           uwaga: "Mnożymy przez wszystkie wyrazy, nie tylko przez pierwszy. $3(2x-4)$ to nie $6x-4$.",
@@ -416,33 +536,48 @@ export default {
           przyklad: "$-2(x-3)=-2\\cdot x-2\\cdot(-3)=-2x+6$.",
           uwaga: "$-2\\cdot(-3)$ to $+6$, a nie $-6$.",
         },
+        {
+          nazwa: "Mnożenie jednomianów",
+          slownie: "Jednomian to liczba razy litery, np. $3x$ albo $-4a$. Mnożąc jednomiany, mnożymy osobno liczby i osobno litery. Ta sama litera razy ona sama daje kwadrat: $a\\cdot a=a^2$.",
+          tex: "2x\\cdot3y=6xy\\qquad-4a\\cdot2a=-8a^2",
+          przyklad: "$2x\\cdot3y=(2\\cdot3)\\cdot xy=6xy$. Dalej: $-4a\\cdot2a=(-4\\cdot2)\\cdot a\\cdot a=-8a^2$.",
+          uwaga: "Przy mnożeniu nie dodajemy: $2x\\cdot3x$ to $6x^2$, a nie $5x$.",
+        },
+        {
+          nazwa: "Jednomian razy nawias",
+          slownie: "Jednomian stojący przed nawiasem mnożymy przez każdy wyraz w nawiasie, tak samo jak liczbę.",
+          tex: "2x(x+3)=2x^2+6x",
+          rysunek: `<svg viewBox="0 0 300 168"><text class="ta" x="150" y="11" text-anchor="middle">x + 3</text><path class="l" d="M108 18L192 18"/><path class="l" d="M108 14L108 22"/><path class="l" d="M192 14L192 22"/><text class="t" x="132" y="36" text-anchor="middle">x</text><text class="t" x="174" y="36" text-anchor="middle">3</text><rect class="w" x="108" y="44" width="48" height="96"/><rect class="w2" x="156" y="44" width="36" height="96"/><path class="l" d="M108 44h48v96h-48Z"/><path class="l" d="M156 44h36v96h-36Z"/><text class="t" x="132" y="97" text-anchor="middle">2x²</text><text class="t" x="174" y="97" text-anchor="middle">6x</text><text class="ta" x="92" y="97" text-anchor="middle">2x</text><text class="ta" x="150" y="160" text-anchor="middle">2x(x + 3) = 2x² + 6x</text></svg>`,
+          przyklad: "$2x(x+3)=2x\\cdot x+2x\\cdot3=2x^2+6x$. To pole prostokąta o bokach $2x$ i $x+3$.",
+          uwaga: "Wyrazy $2x^2$ i $6x$ nie są podobne (inna potęga), więc ich nie dodajemy.",
+        },
       ],
       jak: [
         "Zobacz, co stoi przed nawiasem: plus, minus czy liczba.",
-        "Plus: przepisz wyrazy bez zmian. Minus: zmień znaki wszystkich wyrazów w nawiasie. Liczba: pomnóż ją przez każdy wyraz.",
+        "Plus: przepisz wyrazy bez zmian. Minus: zmień znaki wszystkich wyrazów w nawiasie. Liczba albo jednomian: pomnóż go przez każdy wyraz (litera razy ta sama litera daje kwadrat).",
         "Zbierz wyrazy podobne i uprość.",
       ],
       zadania: [
         {
-          nr: "15",
+          nr: "23",
           tresc: "Które wyrażenie jest równe $5a-(2a-3)$ po uproszczeniu? **Wybierz właściwą odpowiedź.**",
           opcje: ["$3a-3$", "$3a+3$", "$7a-3$", "$7a+3$"],
           poprawna: 1,
         },
         {
-          nr: "16",
+          nr: "24",
           tresc: "Które wyrażenie jest równe $3(2x-5)$ po opuszczeniu nawiasu? **Wybierz właściwą odpowiedź.**",
           opcje: ["$6x-5$", "$6x+15$", "$6x-15$", "$5x-15$"],
           poprawna: 2,
         },
         {
-          nr: "17",
+          nr: "25",
           tresc: "Które wyrażenie jest równe $-2(a-4)$ po opuszczeniu nawiasu? **Wybierz właściwą odpowiedź.**",
           opcje: ["$-2a-8$", "$-2a-4$", "$2a-8$", "$-2a+8$"],
           poprawna: 3,
         },
         {
-          nr: "18",
+          nr: "26",
           tresc: "Dane jest wyrażenie $6x-(3x-2)+4$. **Dla każdego zdania wybierz P, jeśli jest prawdziwe, albo F, jeśli jest fałszywe.**",
           czesci: [
             { tekst: "Po uproszczeniu otrzymamy $3x+6$.", litery: "PF", poprawna: 0 },
@@ -451,24 +586,48 @@ export default {
           ],
         },
         {
-          nr: "19",
+          nr: "27",
           tresc: "Które wyrażenie jest równe $2(x+3)+(x-4)$ po uproszczeniu? **Wybierz właściwą odpowiedź.**",
           opcje: ["$3x+2$", "$3x-1$", "$2x+2$", "$3x+10$"],
           poprawna: 0,
         },
+        {
+          nr: "28",
+          tresc: "Które wyrażenie jest równe $(3x+2)-(x-5)$ po uproszczeniu? **Wybierz właściwą odpowiedź.**",
+          opcje: ["$2x-3$", "$4x+7$", "$2x-7$", "$2x+7$"],
+          poprawna: 3,
+        },
+        {
+          nr: "29",
+          tresc: "Ile wynosi iloczyn jednomianów $-4a\\cdot2a$? **Wybierz właściwą odpowiedź.**",
+          opcje: ["$-8a^2$", "$-8a$", "$-2a^2$", "$8a^2$"],
+          poprawna: 0,
+        },
+        {
+          nr: "30",
+          tresc: "Które wyrażenie jest równe $2x(x+3)$ po opuszczeniu nawiasu? **Wybierz właściwą odpowiedź.**",
+          opcje: ["$2x^2+3$", "$2x^2+6x$", "$2x^2+6$", "$2x+6$"],
+          poprawna: 1,
+        },
       ],
       otwarte: [
         {
-          nr: "20",
+          nr: "31",
           punkty: 2,
           tresc: "Opuść nawiasy i uprość wyrażenie $5a-(2a-7)+3(a+1)$. **Zapisz obliczenia.**",
           rozwiazanie: "Przed pierwszym nawiasem stoi minus, więc zmieniamy znaki w nawiasie: $-(2a-7)=-2a+7$.\n\nDrugi nawias: $3(a+1)=3a+3$.\n\nCałość: $5a-2a+7+3a+3$.\n\nWyrazy z literą $a$: $5a-2a+3a=6a$. Liczby: $7+3=10$.\n\nOdpowiedź: $6a+10$.",
         },
         {
-          nr: "21",
+          nr: "32",
           punkty: 3,
           tresc: "Kwadrat ma bok długości $x+2$ cm. Prostokąt ma boki długości $x$ cm i $x+1$ cm. Zapisz obwód kwadratu i obwód prostokąta, opuść nawiasy i uprość. O ile centymetrów obwód kwadratu jest większy od obwodu prostokąta? **Zapisz obliczenia.**",
           rozwiazanie: "Obwód kwadratu: $4(x+2)=4x+8$ cm.\n\nObwód prostokąta: $2x+2(x+1)=2x+2x+2=4x+2$ cm.\n\nRóżnica: $(4x+8)-(4x+2)=4x+8-4x-2=6$ cm.\n\nOdpowiedź: Obwód kwadratu jest o $6$ cm większy od obwodu prostokąta, niezależnie od $x$.",
+        },
+        {
+          nr: "33",
+          punkty: 2,
+          tresc: "Prostokąt ma boki długości $3x$ cm i $x+2$ cm. Zapisz jego pole jako sumę algebraiczną bez nawiasów. Oblicz pole dla $x=4$ i sprawdź wynik, mnożąc długości boków. **Zapisz obliczenia.**",
+          rozwiazanie: "Pole: $3x\\cdot(x+2)=3x\\cdot x+3x\\cdot2=3x^2+6x$ $\\text{cm}^2$.\n\nDla $x=4$: $3\\cdot4^2+6\\cdot4=3\\cdot16+24=48+24=72$ $\\text{cm}^2$.\n\nSprawdzenie: boki mają $3\\cdot4=12$ cm i $4+2=6$ cm, a $12\\cdot6=72$ $\\text{cm}^2$.\n\nOdpowiedź: Pole to $3x^2+6x$ $\\text{cm}^2$, czyli $72$ $\\text{cm}^2$ dla $x=4$.",
         },
       ],
       generatory: [
@@ -537,6 +696,34 @@ export default {
             });
           },
         },
+        {
+          id: "jednomian-razy-nawias",
+          nazwa: "Jednomian razy nawias",
+          opis: "Pomnóż jednomian przez sumę algebraiczną. Podaj współczynniki przy $x^2$ i przy $x$ (nazwa litery może być inna).",
+          generuj(r) {
+            const v = r.pick(["x", "a", "n"]);
+            return probuj(() => {
+              const k = r.pick([-3, -2, 2, 3, 4, 5]);
+              const a = nonzero(r, -4, 4);
+              const b = nonzero(r, -6, 6);
+              const p2 = k * a;
+              const p1 = k * b;
+              if (Math.abs(p2) === 1) return null;
+              const nawias = (c, zapis) => (c < 0 ? `(${zapis})` : zapis);
+              return {
+                tresc: `Opuść nawias: $${wyr([[k, v]])}(${wyr([[a, v], [b, ""]])})$. Podaj współczynnik przy $${v}^2$ i przy $${v}$ w wyniku.`,
+                pola: [pole("p", `Współczynnik przy $${v}^2$ $=$`), pole("d", `Współczynnik przy $${v}$ $=$`)],
+                odpowiedz: { p: q(p2), d: q(p1) },
+                wynik: `$${wyr([[p2, `${v}^2`], [p1, v]])}$`,
+                rozwiazanie: [
+                  `Mnożymy jednomian przez każdy wyraz w nawiasie. Najpierw $${wyr([[k, v]])} \\cdot ${nawias(a, wyr([[a, v]]))} = ${wyr([[p2, `${v}^2`]])}$.`,
+                  `Potem $${wyr([[k, v]])} \\cdot ${nawias(b, `${b}`)} = ${wyr([[p1, v]])}$.`,
+                  `Wynik: $${wyr([[p2, `${v}^2`], [p1, v]])}$. Wyrazy $${v}^2$ i $${v}$ nie są podobne, więc na tym kończymy.`,
+                ],
+              };
+            });
+          },
+        },
       ],
     },
 
@@ -567,6 +754,12 @@ export default {
           przyklad: "Dla $x=5$ wyrażenie $4x-(x-2)+x$ upraszczamy: $4x-x+2+x=4x+2$. Potem $4\\cdot5+2=22$.",
           uwaga: "Wstawianie liczby przed opuszczeniem nawiasów łatwo kończy się błędem w znakach.",
         },
+        {
+          nazwa: "Czy dwa wyrażenia są równe?",
+          slownie: "Dwa wyrażenia są równe, gdy po uproszczeniu wychodzi to samo. Szybko pokażesz, że nie są równe: wstaw tę samą liczbę do obu. Jeśli wyniki są różne, wyrażenia nie są równe.",
+          przyklad: "$2(x+3)$ i $2x+3$. Dla $x=1$ pierwsze to $2\\cdot4=8$, a drugie $2\\cdot1+3=5$. Wyniki są różne, więc wyrażenia nie są równe. Uproszczenie to potwierdza: $2(x+3)=2x+6$.",
+          uwaga: "Gdy dla jednej liczby wyniki wyszły takie same, to jeszcze niczego nie dowodzi. $2(x+3)$ i $x+7$ dla $x=1$ dają $8$, a dla $x=0$ dają $6$ i $7$.",
+        },
       ],
       jak: [
         "Opuść wszystkie nawiasy (plus: bez zmian, minus: zmień znaki, liczba: pomnóż).",
@@ -576,51 +769,72 @@ export default {
       ],
       zadania: [
         {
-          nr: "22",
+          nr: "34",
           tresc: "Które wyrażenie jest równe $7x-(3x-5)+2$ po uproszczeniu? **Wybierz właściwą odpowiedź.**",
           opcje: ["$4x-3$", "$4x+3$", "$4x+7$", "$10x+7$"],
           poprawna: 2,
         },
         {
-          nr: "23",
+          nr: "35",
           tresc: "Które wyrażenie jest równe $2a+5b-a-3b+4$ po uproszczeniu? **Wybierz właściwą odpowiedź.**",
           opcje: ["$3a+8b+4$", "$a+8b+4$", "$3a+2b+4$", "$a+2b+4$"],
           poprawna: 3,
         },
         {
-          nr: "24",
+          nr: "36",
           tresc: "Które wyrażenie ma już uproszczoną postać (nie ma wyrazów podobnych)? **Wybierz właściwą odpowiedź.**",
           opcje: ["$3a+4b-2$", "$5x-x+2$", "$7+y-3$", "$2m-m$"],
           poprawna: 0,
         },
         {
-          nr: "25",
+          nr: "37",
           tresc: "Ile wynosi wartość wyrażenia $3x-(x-4)+x$ dla $x=-2$? **Wybierz właściwą odpowiedź.**",
           opcje: ["$2$", "$-2$", "$-6$", "$10$"],
           poprawna: 1,
         },
         {
-          nr: "26",
+          nr: "38",
           tresc: "Trójkąt ma boki długości $a$ cm, $a+4$ cm i $2a-1$ cm. **Dla każdego zdania wybierz P, jeśli jest prawdziwe, albo F, jeśli jest fałszywe.**",
           czesci: [
             { tekst: "Obwód trójkąta wynosi $4a+3$ cm.", litery: "PF", poprawna: 0 },
             { tekst: "Obwód trójkąta wynosi $4a+5$ cm.", litery: "PF", poprawna: 1 },
-            { tekst: "Dla $a=2$ obwód trójkąta wynosi $11$ cm.", litery: "PF", poprawna: 0 },
+            { tekst: "Dla $a=5$ obwód trójkąta wynosi $23$ cm.", litery: "PF", poprawna: 0 },
           ],
+        },
+        {
+          nr: "39",
+          tresc: "Wstawiamy liczby do wyrażeń. **Dla każdego zdania wybierz P, jeśli jest prawdziwe, albo F, jeśli jest fałszywe.**",
+          czesci: [
+            { tekst: "Wyrażenia $3(x+1)$ i $3x+1$ mają dla $x=2$ równe wartości.", litery: "PF", poprawna: 1 },
+            { tekst: "Wyrażenia $4x-(x-1)$ i $3x+1$ są równe dla każdej liczby $x$.", litery: "PF", poprawna: 0 },
+            { tekst: "Wyrażenia $2(x+3)$ i $x+7$ mają taką samą wartość dla $x=1$, więc są równe dla każdej liczby $x$.", litery: "PF", poprawna: 1 },
+          ],
+        },
+        {
+          nr: "40",
+          tresc: "Które wyrażenie jest równe $x-(2x-3)+4$ po uproszczeniu? **Wybierz właściwą odpowiedź.**",
+          opcje: ["$-x+1$", "$3x+7$", "$-x+7$", "$-x-1$"],
+          poprawna: 2,
         },
       ],
       otwarte: [
         {
-          nr: "27",
+          nr: "41",
           punkty: 2,
           tresc: "Uprość wyrażenie $3(2x-1)-4x+(x+5)-2$, a potem oblicz jego wartość dla $x=-4$. **Zapisz obliczenia.**",
           rozwiazanie: "Mnożymy: $3(2x-1)=6x-3$. Nawias z plusem opuszczamy bez zmian: $(x+5)=x+5$.\n\nWyrażenie: $6x-3-4x+x+5-2$.\n\nWyrazy z literą $x$: $6x-4x+x=3x$. Liczby: $-3+5-2=0$.\n\nUproszczone wyrażenie: $3x$.\n\nDla $x=-4$: $3\\cdot(-4)=-12$.\n\nOdpowiedź: Po uproszczeniu otrzymujemy $3x$, a wartość wyrażenia to $-12$.",
         },
         {
-          nr: "28",
+          nr: "42",
           punkty: 3,
-          tresc: "W sklepie zeszyt kosztuje $x$ zł, długopis kosztuje $x+2$ zł, a pióro $3x$ zł. Kasia kupiła $2$ zeszyty, $3$ długopisy i $1$ pióro. Zapisz kwotę, którą zapłaciła, i uprość wyrażenie. Ile reszty dostała z banknotu $50$ zł, gdy $x=5$? **Zapisz obliczenia.**",
-          rozwiazanie: "Kwota: $2x+3(x+2)+3x$.\n\nOpuszczamy nawias: $3(x+2)=3x+6$, więc kwota to $2x+3x+6+3x$.\n\nWyrazy z literą $x$: $2x+3x+3x=8x$. Razem: $8x+6$.\n\nDla $x=5$: $8\\cdot5+6=46$ zł.\n\nReszta: $50-46=4$ zł.\n\nOdpowiedź: Kasia zapłaciła $8x+6$ zł, czyli $46$ zł, i dostała $4$ zł reszty.",
+          tresc: "W sklepie zeszyt kosztuje $x$ zł, długopis kosztuje $x+2$ zł, a pióro $3x$ zł. Kasia kupiła $2$ zeszyty, $3$ długopisy i $1$ pióro. Zapisz kwotę, którą zapłaciła, i uprość wyrażenie. Ile reszty dostała z banknotu $50$ zł, gdy $x=4$? **Zapisz obliczenia.**",
+          rozwiazanie: "Kwota: $2x+3(x+2)+3x$.\n\nOpuszczamy nawias: $3(x+2)=3x+6$, więc kwota to $2x+3x+6+3x$.\n\nWyrazy z literą $x$: $2x+3x+3x=8x$. Razem: $8x+6$.\n\nDla $x=4$: $8\\cdot4+6=38$ zł.\n\nReszta: $50-38=12$ zł.\n\nOdpowiedź: Kasia zapłaciła $8x+6$ zł, czyli $38$ zł, i dostała $12$ zł reszty.",
+        },
+        {
+          nr: "43",
+          punkty: 2,
+          tresc: "Uprość wyrażenie $5(x-2)-(x-4)$. Sprawdź, czy jest równe wyrażeniu $4x-6$, wstawiając $x=3$ do obu wyrażeń. **Zapisz obliczenia.**",
+          rozwiazanie: "Opuszczamy nawiasy: $5(x-2)=5x-10$ oraz $-(x-4)=-x+4$.\n\nCałość: $5x-10-x+4$.\n\nWyrazy z literą $x$: $5x-x=4x$. Liczby: $-10+4=-6$. Wynik: $4x-6$.\n\nSprawdzenie dla $x=3$: $5\\cdot(3-2)-(3-4)=5\\cdot1-(-1)=5+1=6$ oraz $4\\cdot3-6=12-6=6$.\n\nOdpowiedź: Wyrażenie po uproszczeniu to $4x-6$, więc oba wyrażenia są równe. Dla $x=3$ oba mają wartość $6$.",
         },
       ],
       generatory: [
@@ -692,7 +906,35 @@ export default {
                 rozwiazanie: [
                   `Mnożymy liczbę przez nawias i opuszczamy drugi nawias (${s > 0 ? "plus: bez zmiany znaków" : "minus: zmieniamy znaki"}): $${bez}$.`,
                   `Zbieramy wyrazy podobne: $${wyr([[cx, v], [t, ""]])}$.`,
-                  `Wstawiamy $${v}=${liczba}$: $${cx} \\cdot ${nz(liczba)}${t === 0 ? "" : ` ${t < 0 ? "-" : "+"} ${Math.abs(t)}`} = ${w}$.`,
+                  `Wstawiamy $${v}=${liczba}$: $${cx === 1 ? nz(liczba) : cx === -1 ? `-${nz(liczba)}` : `${cx} \\cdot ${nz(liczba)}`}${t === 0 ? "" : ` ${t < 0 ? "-" : "+"} ${Math.abs(t)}`} = ${w}$.`,
+                ],
+              };
+            });
+          },
+        },
+        {
+          id: "obwod-trojkata",
+          nazwa: "Obwód trójkąta",
+          opis: "Zapisz obwód trójkąta o bokach z literą, uprość go i podaj współczynnik oraz wyraz wolny.",
+          generuj(r) {
+            const v = r.pick(["a", "x", "n"]);
+            return probuj(() => {
+              const c = [r.int(1, 3), r.int(1, 3), r.int(1, 3)];
+              const d = [r.int(-3, 6), r.int(-3, 6), r.int(-3, 6)];
+              const s = c[0] + c[1] + c[2];
+              const t = d[0] + d[1] + d[2];
+              if (t === 0 || d.filter((e) => e === 0).length > 1) return null;
+              const bok = (i) => wyr([[c[i], v], [d[i], ""]]);
+              return {
+                tresc: `Trójkąt ma boki długości $${bok(0)}$ cm, $${bok(1)}$ cm i $${bok(2)}$ cm. Zapisz obwód tego trójkąta jako sumę uproszczoną. Podaj współczynnik przy $${v}$ i wyraz wolny.`,
+                pola: [pole("p", `Współczynnik przy $${v}$ $=$`), pole("w", "Wyraz wolny $=$")],
+                odpowiedz: { p: q(s), w: q(t) },
+                wynik: `$${wyr([[s, v], [t, ""]])}$ cm`,
+                rozwiazanie: [
+                  `Obwód to suma długości trzech boków: $(${bok(0)}) + (${bok(1)}) + (${bok(2)})$.`,
+                  `Wyrazy z literą $${v}$: $${wyr([[c[0], v], [c[1], v], [c[2], v]])} = ${wyr([[s, v]])}$.`,
+                  `Liczby: $${wyr([[d[0], ""], [d[1], ""], [d[2], ""]])} = ${t}$.`,
+                  `Obwód: $${wyr([[s, v], [t, ""]])}$ cm.`,
                 ],
               };
             });
@@ -716,8 +958,9 @@ export default {
         },
         {
           nazwa: "Podwyżka o dany procent",
-          slownie: "Gdy cena $x$ rośnie o $p\\%$, nowa cena to $x$ plus $p\\%$ z $x$. Wyrazy podobne dodajemy i dostajemy jedno mnożenie.",
+          slownie: "Gdy cena $x$ rośnie o $p\\%$, nowa cena to $x$ plus $p\\%$ z $x$. Wyrazy podobne dodajemy ($x$ to $1x$) i dostajemy jedno wyrażenie: liczba razy $x$.",
           tex: "x+0{,}2x=1{,}2x",
+          rysunek: `<svg viewBox="0 0 300 78"><rect class="w" x="20" y="12" width="200" height="28"/><rect class="w2" x="220" y="12" width="40" height="28"/><path class="l" d="M20 12h200v28h-200Z"/><path class="l" d="M220 12h40v28h-40Z"/><text class="t" x="120" y="31" text-anchor="middle">x</text><text class="t" x="240" y="31" text-anchor="middle">0,2x</text><path class="l" d="M20 50L260 50"/><path class="l" d="M20 46L20 54"/><path class="l" d="M260 46L260 54"/><text class="ta" x="140" y="70" text-anchor="middle">1,2x = x + 0,2x</text></svg>`,
           przyklad: "Bilet kosztował $x$ zł i zdrożał o $20\\%$. Nowa cena to $x+0{,}2x=1{,}2x$ zł. Dla $x=40$: $1{,}2\\cdot40=48$ zł.",
           uwaga: "$x+20$ to podwyżka o $20$ zł, a nie o $20\\%$.",
         },
@@ -725,6 +968,7 @@ export default {
           nazwa: "Obniżka o dany procent",
           slownie: "Gdy cena $x$ maleje o $p\\%$, od $x$ odejmujemy $p\\%$ z $x$. Znowu dostajemy jedno mnożenie.",
           tex: "x-0{,}25x=0{,}75x",
+          rysunek: `<svg viewBox="0 0 300 78"><rect class="w" x="20" y="12" width="150" height="28"/><rect class="w2" x="170" y="12" width="50" height="28"/><path class="l" d="M20 12h150v28h-150Z"/><path class="p" d="M170 12h50v28h-50Z"/><text class="t" x="95" y="31" text-anchor="middle">0,75x</text><text class="t" x="195" y="31" text-anchor="middle">0,25x</text><path class="l" d="M20 50L220 50"/><path class="l" d="M20 46L20 54"/><path class="l" d="M220 46L220 54"/><text class="ta" x="120" y="70" text-anchor="middle">x − 0,25x = 0,75x</text></svg>`,
           przyklad: "Kurtka kosztuje $x$ zł. Po obniżce o $25\\%$ kosztuje $x-0{,}25x=0{,}75x$ zł. Dla $x=200$: $0{,}75\\cdot200=150$ zł.",
           uwaga: "$0{,}25x$ to tylko wysokość obniżki, a nie nowa cena.",
         },
@@ -732,6 +976,13 @@ export default {
           nazwa: "Sumy z procentami",
           slownie: "Gdy jest kilka wielkości, każdą zapisujemy osobno jako wyrażenie z $x$. Potem dodajemy i redukujemy wyrazy podobne.",
           przyklad: "Ala ma $x$ zł, a Ola ma o $50\\%$ więcej, czyli $1{,}5x$ zł. Razem mają $x+1{,}5x=2{,}5x$ zł.",
+        },
+        {
+          nazwa: "Dwie zmiany po kolei",
+          slownie: "Druga zmiana liczy się od nowej ceny, a nie od ceny początkowej. Dlatego zmiany się mnożą, a nie dodają.",
+          tex: "x\\cdot1{,}2\\cdot0{,}8=0{,}96x",
+          przyklad: "Cena $x$ wzrosła o $20\\%$, a potem nową cenę obniżono o $20\\%$. Po podwyżce: $1{,}2x$. Po obniżce: $0{,}8\\cdot1{,}2x=0{,}96x$. Cena jest o $4\\%$ niższa niż na początku.",
+          uwaga: "Podwyżka o $20\\%$ i obniżka o $20\\%$ nie znoszą się. Wynik to $0{,}96x$, a nie $x$.",
         },
       ],
       jak: [
@@ -742,31 +993,43 @@ export default {
       ],
       zadania: [
         {
-          nr: "29",
+          nr: "44",
           tresc: "Cena towaru to $x$ zł. Sklep podwyższył ją o $30\\%$. Które wyrażenie opisuje nową cenę? **Wybierz właściwą odpowiedź.**",
           opcje: ["$0{,}3x$", "$1{,}3x$", "$x+30$", "$1{,}03x$"],
           poprawna: 1,
         },
         {
-          nr: "30",
+          nr: "45",
           tresc: "Kurtka kosztuje $x$ zł. Sklep obniżył jej cenę o $15\\%$. Które wyrażenie opisuje nową cenę kurtki? **Wybierz właściwą odpowiedź.**",
           opcje: ["$0{,}15x$", "$x-15$", "$1{,}15x$", "$0{,}85x$"],
           poprawna: 3,
         },
         {
-          nr: "31",
+          nr: "46",
           tresc: "Spodnie kosztują $x$ zł, a bluzka kosztuje o $40\\%$ więcej niż spodnie. Które wyrażenie opisuje cenę spodni i bluzki razem? **Wybierz właściwą odpowiedź.**",
           opcje: ["$2{,}4x$", "$1{,}4x$", "$2{,}04x$", "$x+40$"],
           poprawna: 0,
         },
         {
-          nr: "32",
+          nr: "47",
           tresc: "Telefon kosztował $x$ zł. Sklep obniżył jego cenę o $0{,}15x$ zł. O ile procent obniżono cenę telefonu? **Wybierz właściwą odpowiedź.**",
           opcje: ["$1{,}5\\%$", "$0{,}15\\%$", "$15\\%$", "$85\\%$"],
           poprawna: 2,
         },
         {
-          nr: "33",
+          nr: "48",
+          tresc: "Cena roweru to $x$ zł. Najpierw ją podwyższono o $20\\%$, a potem nową cenę obniżono o $20\\%$. Które wyrażenie opisuje cenę końcową? **Wybierz właściwą odpowiedź.**",
+          opcje: ["$x$", "$0{,}8x$", "$1{,}2x$", "$0{,}96x$"],
+          poprawna: 3,
+        },
+        {
+          nr: "49",
+          tresc: "Po obniżce o $40\\%$ towar kosztuje $0{,}6x$ zł, gdzie $x$ to cena przed obniżką. Ile złotych kosztuje po obniżce towar, który kosztował $50$ zł? **Wybierz właściwą odpowiedź.**",
+          opcje: ["$20$ zł", "$30$ zł", "$10$ zł", "$40$ zł"],
+          poprawna: 1,
+        },
+        {
+          nr: "50",
           tresc: "Książka kosztuje $x$ zł. **Dla każdego zdania wybierz P, jeśli jest prawdziwe, albo F, jeśli jest fałszywe.**",
           czesci: [
             { tekst: "Po podwyżce o $20\\%$ cena książki wynosi $1{,}2x$ zł.", litery: "PF", poprawna: 0 },
@@ -777,16 +1040,22 @@ export default {
       ],
       otwarte: [
         {
-          nr: "34",
+          nr: "51",
           punkty: 3,
           tresc: "Kasia ma $x$ zł. Basia ma o $20\\%$ więcej niż Kasia, a Zosia ma o $50\\%$ mniej niż Kasia. Zapisz wyrażeniami, ile pieniędzy ma Basia i ile ma Zosia. Zapisz i uprość sumę pieniędzy wszystkich trzech dziewcząt. Ile złotych mają razem, gdy $x=40$? **Zapisz obliczenia.**",
           rozwiazanie: "Basia: $x+0{,}2x=1{,}2x$ zł.\n\nZosia: $x-0{,}5x=0{,}5x$ zł.\n\nRazem: $x+1{,}2x+0{,}5x=2{,}7x$ zł.\n\nDla $x=40$: $2{,}7\\cdot40=108$ zł.\n\nOdpowiedź: Dziewczęta mają razem $2{,}7x$ zł, czyli $108$ zł dla $x=40$.",
         },
         {
-          nr: "35",
+          nr: "52",
           punkty: 3,
           tresc: "Cena biletu to $x$ zł. W poniedziałek cenę obniżono o $10\\%$, a w piątek podwyższono o $10\\%$. Zapisz wyrażeniami cenę biletu w poniedziałek i w piątek. Zapisz i uprość różnicę tych cen. O ile złotych bilet jest droższy w piątek niż w poniedziałek, gdy $x=30$? **Zapisz obliczenia.**",
           rozwiazanie: "Poniedziałek: $x-0{,}1x=0{,}9x$ zł.\n\nPiątek: $x+0{,}1x=1{,}1x$ zł.\n\nRóżnica: $1{,}1x-0{,}9x=0{,}2x$ zł.\n\nDla $x=30$: $0{,}2\\cdot30=6$ zł.\n\nOdpowiedź: W piątek bilet jest droższy o $0{,}2x$ zł, czyli o $6$ zł dla $x=30$.",
+        },
+        {
+          nr: "53",
+          punkty: 3,
+          tresc: "Pizza kosztuje $x$ zł. W promocji jej cenę obniżono o $20\\%$. Dostawa kosztuje $5$ zł i płaci się ją jeden raz. Zapisz wyrażeniem, ile zapłacimy za $3$ pizze z dostawą, i uprość to wyrażenie. Oblicz tę kwotę dla $x=40$. **Zapisz obliczenia.**",
+          rozwiazanie: "Cena pizzy po obniżce: $x-0{,}2x=0{,}8x$ zł.\n\nTrzy pizze: $3\\cdot0{,}8x=2{,}4x$ zł.\n\nRazem z dostawą: $2{,}4x+5$ zł.\n\nDla $x=40$: $2{,}4\\cdot40+5=96+5=101$ zł.\n\nOdpowiedź: Za $3$ pizze z dostawą zapłacimy $2{,}4x+5$ zł, czyli $101$ zł dla $x=40$.",
         },
       ],
       generatory: [
@@ -795,15 +1064,15 @@ export default {
           nazwa: "Który wzór?",
           opis: "Wybierz wyrażenie opisujące cenę po podwyżce lub obniżce o dany procent.",
           generuj(r) {
-            const rzecz = r.pick(RZECZY);
-            const p = r.pick([5, 10, 15, 20, 25, 30, 40, 60, 70, 75]);
+            const [rzecz] = r.pick(RZECZY);
             const wzrost = r.chance();
+            const p = r.pick(wzrost ? [5, 10, 15, 20, 25, 30] : [5, 10, 15, 20, 25, 30, 40, 60, 70, 75]);
             const s = wzrost ? 1 : -1;
             const poprawne = `${dz(q(100 + s * p, 100))}x`;
             const bledne = [`${dz(q(p, 100))}x`, `x ${wzrost ? "+" : "-"} ${p}`, `${dz(q(100 - s * p, 100))}x`];
             const opcje = r.shuffle([poprawne, ...bledne]).map((o) => `$${o}$`);
             return {
-              tresc: `Cena ${rzecz} wynosi $x$ zł. Sklep ${wzrost ? "podwyższył" : "obniżył"} tę cenę o $${p}\\%$. Które wyrażenie opisuje nową cenę?`,
+              tresc: `Cena ${rzecz} wynosi $x$ zł. Tę cenę ${wzrost ? "podwyższono" : "obniżono"} o $${p}\\%$. Które wyrażenie opisuje nową cenę?`,
               pola: [{ id: "w", typ: "wybor", etykieta: "Nowa cena", opcje }],
               odpowiedz: { w: opcje.indexOf(`$${poprawne}$`) },
               wynik: `$${poprawne}$`,
@@ -821,16 +1090,17 @@ export default {
           generuj(r) {
             return probuj(() => {
               const p = r.pick([5, 10, 15, 20, 25, 30, 40, 50, 60, 75]);
-              const N = r.pick([20, 40, 50, 60, 80, 100, 120, 150, 200, 250, 300, 400]);
               const wzrost = r.chance();
               const s = wzrost ? 1 : -1;
               if (r.chance()) {
-                const rzecz = r.pick(RZECZY);
+                const [rzecz, ceny] = r.pick(RZECZY);
+                const N = r.pick(ceny);
+                if (wzrost && p > 30) return null;
                 const wsp = q(100 + s * p, 100);
                 const w = wsp.mul(N);
                 if (w.d > 2) return null;
                 return {
-                  tresc: `Cena ${rzecz} wynosi $x$ zł. Sklep ${wzrost ? "podwyższył" : "obniżył"} tę cenę o $${p}\\%$. Zapisz nową cenę wyrażeniem z $x$ i oblicz ją dla $x=${N}$ zł.`,
+                  tresc: `Cena ${rzecz} wynosi $x$ zł. Tę cenę ${wzrost ? "podwyższono" : "obniżono"} o $${p}\\%$. Zapisz nową cenę wyrażeniem z $x$ i oblicz ją dla $x=${N}$ zł.`,
                   pola: [pole("w", "Nowa cena (w zł) $=$")],
                   odpowiedz: { w },
                   wynik: `$${dz(w)}$ zł`,
@@ -841,6 +1111,7 @@ export default {
                   ],
                 };
               }
+              const N = r.pick([20, 40, 50, 60, 80, 100, 120, 150, 200]);
               const [A, B] = r.pick([["Ala", "Ola"], ["Kuba", "Paweł"], ["Ewa", "Marta"]]);
               const wspB = q(100 + s * p, 100);
               const wspRazem = q(200 + s * p, 100);
@@ -855,6 +1126,37 @@ export default {
                   `${B} ma $x ${wzrost ? "+" : "-"} ${dz(q(p, 100))}x = ${dz(wspB)}x$ zł.`,
                   `Razem: $x + ${dz(wspB)}x = ${dz(wspRazem)}x$ zł.`,
                   `Wstawiamy $x=${N}$: $${dz(wspRazem)} \\cdot ${N} = ${dz(w)}$ zł.`,
+                ],
+              };
+            });
+          },
+        },
+        {
+          id: "dwie-zmiany",
+          nazwa: "Dwie zmiany ceny",
+          opis: "Cenę zmieniono dwa razy po kolei. Podaj liczbę, przez którą mnożymy $x$, żeby dostać cenę końcową.",
+          generuj(r) {
+            const [rzecz] = r.pick(RZECZY);
+            return probuj(() => {
+              const p1 = r.pick([10, 20, 25, 30, 40, 50]);
+              const p2 = r.pick([10, 20, 25, 30, 40, 50]);
+              const s1 = r.chance() ? 1 : -1;
+              const s2 = r.chance() ? 1 : -1;
+              const f1 = q(100 + s1 * p1, 100);
+              const f2 = q(100 + s2 * p2, 100);
+              const c = f1.mul(f2);
+              if (!c.mul(1000).calkowita || (c.n === 1 && c.d === 1)) return null;
+              if ((s1 > 0 && p1 > 30) || (s2 > 0 && p2 > 30)) return null;
+              const cz = (s) => (s > 0 ? "podwyższono" : "obniżono");
+              return {
+                tresc: `Cena ${rzecz} wynosi $x$ zł. Najpierw tę cenę ${cz(s1)} o $${p1}\\%$, a potem nową cenę ${cz(s2)} o $${p2}\\%$. Cena końcowa to $c\\cdot x$ zł. Ile wynosi $c$?`,
+                pola: [pole("c", "$c$ $=$")],
+                odpowiedz: { c },
+                wynik: `$${dz(c)}$`,
+                rozwiazanie: [
+                  `Po pierwszej zmianie cena to $${dz(f1)}x$ zł.`,
+                  `Druga zmiana liczy się od nowej ceny: $${dz(f2)}\\cdot${dz(f1)}x$ zł.`,
+                  `Mnożymy: $${dz(f2)}\\cdot${dz(f1)}=${dz(c)}$. Cena końcowa to $${dz(c)}x$ zł.`,
                 ],
               };
             });
