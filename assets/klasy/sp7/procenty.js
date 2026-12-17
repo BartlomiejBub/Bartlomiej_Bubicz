@@ -1,6 +1,6 @@
 // Klasa 7 (szkoła podstawowa) · rozdział I „Proporcjonalność i procenty” – Matematyka z kluczem 7 (Nowa Era).
 // Własne materiały rozdziału: ściąga, zadania i generatory dla tej klasy (nic nie jest współdzielone z innymi rozdziałami).
-// Bez rysunków i bez równań z niewiadomą (te są dalej w klasie 7): zadania rozwiązujemy przez „ile wynosi 1” i „ile wynosi 1%”.
+// Bez równań z niewiadomą (te są dalej w klasie 7): zadania rozwiązujemy przez „ile wynosi 1” i „ile wynosi 1%”.
 import { Q, q } from "../../generatory/wspolne.js";
 
 // --- Pomocnicze (tylko dla tego pliku)
@@ -21,6 +21,12 @@ function dz(x) {
     }
   }
   return v.tex();
+}
+
+/** Kwota w złotych: z dwoma miejscami po przecinku, gdy są grosze (np. 42{,}50), bez przecinka dla pełnych złotych. */
+function zl(x) {
+  const s = dz(x);
+  return /\{,\}\d$/.test(s) ? `${s}0` : s;
 }
 
 /** „Ładny” wynik dla ucznia klasy 7 bez kalkulatora: liczba całkowita albo z częścią 0,5 / 0,25 / 0,2 / 0,1. */
@@ -56,7 +62,14 @@ const PRZEPISY = [
   { skl: "makaronu", unit: "g", p: "Przepis na zupę dla" },
 ];
 
-const RZECZY = ["kurtki", "roweru", "plecaka", "gry komputerowej", "butów"];
+/** Rzeczy z realistycznymi cenami (zł); n – dopełniacz do zdania „Cena … wynosi”. */
+const RZECZY = [
+  { n: "kurtki", x: [120, 150, 200, 240, 250, 300, 400] },
+  { n: "roweru", x: [800, 1000, 1200, 1500, 2000, 2500] },
+  { n: "plecaka", x: [80, 100, 120, 150, 200] },
+  { n: "gry komputerowej", x: [60, 80, 100, 120, 150, 200, 250] },
+  { n: "butów", x: [150, 200, 240, 250, 300, 400] },
+];
 
 // --- Zadania i ściągi
 
@@ -75,7 +88,7 @@ export default {
         },
         {
           nazwa: "Iloraz stały",
-          slownie: "Gdy wielkości są wprost proporcjonalne, to po podzieleniu jednej przez drugą zawsze wychodzi ta sama liczba. Ta liczba mówi, ile przypada na jedną sztukę (jedną godzinę, jeden metr).",
+          slownie: "Gdy wielkości są wprost proporcjonalne, to po podzieleniu jednej przez drugą zawsze wychodzi ta sama liczba (wynik dzielenia nazywamy ilorazem). Ta liczba mówi, ile przypada na jedną sztukę (jedną godzinę, jeden metr).",
           tex: "\\frac{\\text{cena}}{\\text{ilość}}=\\text{stała}",
           przyklad: "$4$ zeszyty kosztują $12$ zł, a $7$ zeszytów $21$ zł. Sprawdzamy: $12:4=3$ i $21:7=3$. Za każdy zeszyt płacimy $3$ zł, więc wielkości są proporcjonalne.",
         },
@@ -84,6 +97,7 @@ export default {
           slownie: "Najpierw liczymy, ile przypada na jedną sztukę: dzielimy. Potem liczymy dla potrzebnej ilości: mnożymy.",
           tex: "\\text{na 1}=\\text{razem}:\\text{ile}\\qquad\\text{na }n=n\\cdot\\text{na 1}",
           litery: "$n$ – ile sztuk (godzin, metrów) nas interesuje.",
+          rysunek: `<svg viewBox="0 0 300 146"><rect class="w" x="80" y="18" width="60" height="28"/><rect class="l" x="80" y="18" width="60" height="28"/><rect class="w2" x="160" y="18" width="60" height="28"/><rect class="l" x="160" y="18" width="60" height="28"/><text class="t" x="110" y="37" text-anchor="middle">5 kg</text><text class="t" x="190" y="37" text-anchor="middle">15 zł</text><rect class="w" x="80" y="60" width="60" height="28"/><rect class="l" x="80" y="60" width="60" height="28"/><rect class="w2" x="160" y="60" width="60" height="28"/><rect class="l" x="160" y="60" width="60" height="28"/><text class="t" x="110" y="79" text-anchor="middle">1 kg</text><text class="t" x="190" y="79" text-anchor="middle">3 zł</text><rect class="w" x="80" y="102" width="60" height="28"/><rect class="l" x="80" y="102" width="60" height="28"/><rect class="w2" x="160" y="102" width="60" height="28"/><rect class="l" x="160" y="102" width="60" height="28"/><text class="t" x="110" y="121" text-anchor="middle">8 kg</text><text class="t" x="190" y="121" text-anchor="middle">24 zł</text><path class="a" d="M78 32 H66 V74 H76"/><polygon class="k" points="78 74,72 70,72 78"/><text class="ta" x="46" y="58" text-anchor="middle">: 5</text><path class="a" d="M78 74 H66 V116 H76"/><polygon class="k" points="78 116,72 112,72 120"/><text class="ta" x="46" y="100" text-anchor="middle">· 8</text><path class="a" d="M222 32 H234 V74 H224"/><polygon class="k" points="222 74,228 70,228 78"/><text class="ta" x="254" y="58" text-anchor="middle">: 5</text><path class="a" d="M222 74 H234 V116 H224"/><polygon class="k" points="222 116,228 112,228 120"/><text class="ta" x="254" y="100" text-anchor="middle">· 8</text></svg>`,
           przyklad: "$5$ kg ziemniaków kosztuje $15$ zł. Jeden kilogram: $15:5=3$ zł. Osiem kilogramów: $8\\cdot 3=24$ zł.",
           uwaga: "Nie dodawaj tej samej liczby do obu wielkości. Jeśli $5$ kg kosztuje $15$ zł, to $8$ kg wcale nie kosztuje $15+3=18$ zł.",
         },
@@ -94,6 +108,12 @@ export default {
           litery: "$a$, $b$, $c$, $d$ – liczby w proporcji.",
           przyklad: "$\\frac{3}{12}=\\frac{5}{20}$, bo $3\\cdot 20=60$ i $12\\cdot 5=60$. Obie strony to po prostu $\\frac{1}{4}$.",
           uwaga: "Gdy jedna wielkość rośnie, a druga maleje (więcej osób – krócej trwa praca), to nie jest proporcjonalność prosta.",
+        },
+        {
+          nazwa: "Kurs waluty i cena za jedną sztukę",
+          slownie: "Kurs waluty mówi, ile złotych kosztuje jedna jednostka obcej waluty, np. jedno euro. Liczba euro i liczba złotych są wprost proporcjonalne. Cenę za jedną sztukę (jeden litr, jeden kilogram) liczymy dzieleniem. Dzięki niej porównasz dwie oferty.",
+          przyklad: "Kurs: $1$ euro to $4{,}30$ zł. Za $10$ euro zapłacimy $10\\cdot 4{,}30=43$ zł. Sok: $3$ l za $12$ zł to $12:3=4$ zł za litr, a $5$ l za $22$ zł to $22:5=4{,}40$ zł za litr. Taniej jest w pierwszym sklepie.",
+          uwaga: "Nie porównuj samych cen opakowań. Większe opakowanie kosztuje więcej, ale wcale nie musi być droższe w przeliczeniu na litr.",
         },
       ],
       jak: [
@@ -141,19 +161,42 @@ export default {
           opcje: ["$\\frac{3}{4}=\\frac{9}{16}$", "$\\frac{5}{2}=\\frac{10}{5}$", "$\\frac{2}{3}=\\frac{8}{12}$", "$\\frac{6}{9}=\\frac{3}{4}$"],
           poprawna: 2,
         },
+        {
+          nr: "6",
+          tresc: "W kantorze $1$ euro kosztuje $4{,}30$ zł. Ile złotych zapłacimy za $20$ euro? **Wybierz właściwą odpowiedź.**",
+          opcje: ["$86$ zł", "$24{,}30$ zł", "$8{,}60$ zł", "$860$ zł"],
+          poprawna: 0,
+        },
+        {
+          nr: "7",
+          tresc: "W sklepie A $3$ litry soku kosztują $12$ zł. W sklepie B $5$ litrów tego soku kosztuje $22$ zł. Gdzie litr soku jest tańszy? **Wybierz właściwą odpowiedź.**",
+          opcje: [
+            "W sklepie B: litr kosztuje tam $4$ zł, a w sklepie A $4{,}40$ zł.",
+            "W sklepie A: litr kosztuje tam $4$ zł, a w sklepie B $4{,}40$ zł.",
+            "W obu sklepach litr soku kosztuje tyle samo.",
+            "Nie da się tego porównać, bo butelki mają różną pojemność.",
+          ],
+          poprawna: 1,
+        },
       ],
       otwarte: [
         {
-          nr: "6",
+          nr: "8",
           punkty: 2,
           tresc: "Za $6$ biletów do kina zapłacono $90$ zł. Ile kosztuje jeden bilet? Ile zapłacimy za $11$ takich biletów? **Zapisz obliczenia.**",
           rozwiazanie: "Jeden bilet kosztuje $90:6=15$ zł.\n\nZa $11$ biletów zapłacimy $11\\cdot 15=165$ zł.\n\nOdpowiedź: Jeden bilet kosztuje $15$ zł, a $11$ biletów kosztuje $165$ zł.",
         },
         {
-          nr: "7",
+          nr: "9",
           punkty: 3,
           tresc: "Na $8$ porcji sałatki potrzeba $600$ g warzyw i $200$ g sera. Ile gramów warzyw i ile gramów sera potrzeba na $20$ porcji tej sałatki? **Zapisz obliczenia.**",
           rozwiazanie: "Na jedną porcję potrzeba $600:8=75$ g warzyw i $200:8=25$ g sera.\n\nNa $20$ porcji potrzeba $20\\cdot 75=1500$ g warzyw.\n\nNa $20$ porcji potrzeba też $20\\cdot 25=500$ g sera.\n\nOdpowiedź: Na $20$ porcji potrzeba $1500$ g warzyw i $500$ g sera.",
+        },
+        {
+          nr: "10",
+          punkty: 2,
+          tresc: "W kantorze $1$ euro kosztuje $4{,}30$ zł. Ola kupiła $40$ euro. Ile złotych zapłaciła? Ile euro kupiłaby za $215$ zł? **Zapisz obliczenia.**",
+          rozwiazanie: "Za $40$ euro Ola zapłaciła $40\\cdot 4{,}30=172$ zł.\n\nZa $10$ euro zapłaciłaby $10\\cdot 4{,}30=43$ zł. Kwota $215$ zł to $215:43=5$ takich części, więc kupiłaby $5\\cdot 10=50$ euro.\n\nOdpowiedź: Ola zapłaciła $172$ zł, a za $215$ zł kupiłaby $50$ euro.",
         },
       ],
       generatory: [
@@ -210,6 +253,27 @@ export default {
             });
           },
         },
+        {
+          id: "kurs-waluty",
+          nazwa: "Kurs waluty",
+          opis: "Znasz kurs euro w złotych – oblicz, ile złotych kosztuje kilka euro.",
+          generuj(r) {
+            const gr = r.pick([420, 425, 430, 435, 440, 450]);
+            const e = r.pick([10, 20, 30, 40, 50, 60, 80, 100]);
+            const kurs = q(gr, 100);
+            const w = kurs.mul(e);
+            return {
+              tresc: `W kantorze $1$ euro kosztuje $${zl(kurs)}$ zł. Ile złotych zapłacimy za $${e}$ euro?`,
+              pola: [pole("w", "Kwota (w zł) $=$")],
+              odpowiedz: { w },
+              wynik: `$${zl(w)}$ zł`,
+              rozwiazanie: [
+                `Jedno euro kosztuje $${zl(kurs)}$ zł, a euro mamy $${e}$, więc mnożymy.`,
+                `$${e} \\cdot ${zl(kurs)} = ${zl(w)}$ zł.`,
+              ],
+            };
+          },
+        },
       ],
     },
 
@@ -223,6 +287,7 @@ export default {
           slownie: "Liczbę dzielimy przez mianownik (dostajemy jedną część), a potem mnożymy przez licznik (bierzemy tyle części, ile mówi licznik).",
           tex: "\\frac{a}{b}\\text{ z }N=N:b\\cdot a",
           litery: "$N$ – dana liczba, $a$ – licznik, $b$ – mianownik.",
+          rysunek: `<svg viewBox="0 0 300 130"><text class="ta" x="150" y="16" text-anchor="middle">20 zł</text><path class="p" d="M30 24H270"/><rect class="w" x="30" y="34" width="60" height="32"/><path class="l" d="M30 34V66"/><text class="t" x="60" y="55" text-anchor="middle">5</text><rect class="w" x="90" y="34" width="60" height="32"/><path class="l" d="M90 34V66"/><text class="t" x="120" y="55" text-anchor="middle">5</text><rect class="w" x="150" y="34" width="60" height="32"/><path class="l" d="M150 34V66"/><text class="t" x="180" y="55" text-anchor="middle">5</text><path class="l" d="M210 34V66"/><text class="t" x="240" y="55" text-anchor="middle">5</text><path class="l" d="M270 34V66M30 34H270M30 66H270"/><path class="a" d="M30 74V78H210V74"/><text class="ta" x="120" y="96" text-anchor="middle">3 części: 3 · 5 = 15 zł</text><text class="tm" x="150" y="118" text-anchor="middle">1 część: 20 : 4 = 5 zł</text></svg>`,
           przyklad: "$\\frac{3}{4}$ z $20$ zł: $20:4=5$ zł to jedna czwarta, a trzy czwarte to $3\\cdot 5=15$ zł.",
           uwaga: "Nie zapomnij o liczniku. $\\frac{1}{4}$ z $20$ to $5$, ale $\\frac{3}{4}$ z $20$ to już $15$.",
         },
@@ -255,31 +320,31 @@ export default {
       ],
       zadania: [
         {
-          nr: "8",
+          nr: "11",
           tresc: "Ile wynosi $\\frac{3}{5}$ liczby $45$? **Wybierz właściwą odpowiedź.**",
           opcje: ["$9$", "$15$", "$27$", "$75$"],
           poprawna: 2,
         },
         {
-          nr: "9",
+          nr: "12",
           tresc: "Ala miała $60$ zł. Wydała $\\frac{2}{5}$ tej kwoty na książkę. Ile złotych jej zostało? **Wybierz właściwą odpowiedź.**",
           opcje: ["$36$ zł", "$24$ zł", "$12$ zł", "$40$ zł"],
           poprawna: 0,
         },
         {
-          nr: "10",
+          nr: "13",
           tresc: "W klasie jest $28$ uczniów, a $7$ z nich jedzie na wycieczkę rowerem. Jaką częścią klasy są ci uczniowie? **Wybierz właściwą odpowiedź.**",
           opcje: ["$\\frac{1}{7}$", "$\\frac{1}{3}$", "$\\frac{21}{28}$", "$\\frac{1}{4}$"],
           poprawna: 3,
         },
         {
-          nr: "11",
+          nr: "14",
           tresc: "$\\frac{3}{8}$ pewnej liczby to $12$. Jaka to liczba? **Wybierz właściwą odpowiedź.**",
           opcje: ["$36$", "$32$", "$4{,}5$", "$20$"],
           poprawna: 1,
         },
         {
-          nr: "12",
+          nr: "15",
           tresc: "Turysta ma do przejścia $36$ km. Pierwszego dnia przeszedł $\\frac{1}{3}$ trasy, a drugiego dnia $\\frac{1}{4}$ trasy. **Dla każdego zdania wybierz P, jeśli jest prawdziwe, albo F, jeśli jest fałszywe.**",
           czesci: [
             { tekst: "Pierwszego dnia turysta przeszedł $12$ km.", litery: "PF", poprawna: 0 },
@@ -287,16 +352,22 @@ export default {
             { tekst: "Po dwóch dniach zostało mu do przejścia $20$ km.", litery: "PF", poprawna: 1 },
           ],
         },
+        {
+          nr: "16",
+          tresc: "Maciek wydał $\\frac{3}{5}$ swojego kieszonkowego. Zostało mu $24$ zł. Ile wynosiło jego kieszonkowe? **Wybierz właściwą odpowiedź.**",
+          opcje: ["$60$ zł", "$40$ zł", "$14{,}40$ zł", "$84$ zł"],
+          poprawna: 0,
+        },
       ],
       otwarte: [
         {
-          nr: "13",
+          nr: "17",
           punkty: 2,
           tresc: "W sadzie rośnie $72$ drzewa. Jabłonie to $\\frac{5}{8}$ wszystkich drzew, wiśnie to $\\frac{1}{6}$ wszystkich drzew, a pozostałe drzewa to grusze. Ile jest gruszy? **Zapisz obliczenia.**",
           rozwiazanie: "Jabłonie: $72:8=9$, więc $5\\cdot 9=45$ drzew.\n\nWiśnie: $72:6=12$ drzew.\n\nJabłonie i wiśnie razem: $45+12=57$ drzew.\n\nGrusze: $72-57=15$.\n\nOdpowiedź: W sadzie jest $15$ gruszy.",
         },
         {
-          nr: "14",
+          nr: "18",
           punkty: 3,
           tresc: "Karol przeczytał $\\frac{3}{7}$ książki, czyli $90$ stron. Ile stron ma cała książka? Ile stron zostało mu do przeczytania? **Zapisz obliczenia.**",
           rozwiazanie: "$\\frac{3}{7}$ książki to $90$ stron, więc $\\frac{1}{7}$ książki to $90:3=30$ stron.\n\nCała książka to $7\\cdot 30=210$ stron.\n\nDo przeczytania zostało $210-90=120$ stron.\n\nOdpowiedź: Książka ma $210$ stron, a do przeczytania zostało $120$ stron.",
@@ -313,39 +384,41 @@ export default {
               const x = r.int(2, b - 1);
               return x < b && nwd(x, b) === 1 ? x : null;
             });
-            const k = r.int(2, 12);
+            const k = r.int(3, 12);
             const N = b * k;
             const P = a * k;
             const u = ulamek(a, b);
+            // każde zadanie ma przedział całości N, który ma sens w życiu (klasa 20–30 osób, bluza nie za 6 zł itd.)
+            const pasuje = (lista) => lista.filter((x) => N >= x.min && N <= x.max);
             if (r.chance()) {
-              const t = r.pick([
-                `Ala miała $${N}$ zł. Wydała $${u}$ tej kwoty. Ile złotych wydała?`,
-                `W klasie jest $${N}$ uczniów. $${u}$ z nich ma rower. Ilu uczniów ma rower?`,
-                `Trasa wycieczki ma $${N}$ km. Turyści przeszli $${u}$ trasy. Ile kilometrów przeszli?`,
-                `Butelka mieści $${N}$ ml soku. Wypito $${u}$ soku. Ile mililitrów soku wypito?`,
-              ]);
+              const z = r.pick(pasuje([
+                { min: 9, max: 120, j: "zł", t: `Ala miała $${N}$ zł. Wydała $${u}$ tej kwoty. Ile złotych wydała?` },
+                { min: 20, max: 30, j: "uczniów", t: `W klasie jest $${N}$ uczniów. $${u}$ z nich ma rower. Ilu uczniów ma rower?` },
+                { min: 12, max: 120, j: "km", t: `Trasa wycieczki ma $${N}$ km. Turyści przeszli $${u}$ trasy. Ile kilometrów przeszli?` },
+                { min: 12, max: 120, j: "l", t: `Zbiornik na deszczówkę mieści $${N}$ l wody. Napełniono $${u}$ zbiornika. Ile litrów wody wlano?` },
+              ]));
               return {
-                tresc: t,
+                tresc: z.t,
                 pola: [pole("w", "Wynik $=$")],
                 odpowiedz: { w: q(P) },
-                wynik: `$${P}$`,
+                wynik: `$${P}$ ${z.j}`,
                 rozwiazanie: [
                   `Dzielimy przez mianownik, żeby dostać jedną część: $${N} : ${b} = ${k}$.`,
                   `Mnożymy przez licznik: $${a} \\cdot ${k} = ${P}$.`,
                 ],
               };
             }
-            const t = r.pick([
-              `Tomek przeczytał $${u}$ książki. Liczba przeczytanych przez niego stron to $${P}$. Ile stron ma cała książka?`,
-              `$${u}$ uczniów szkoły, czyli $${P}$ uczniów, jedzie na wycieczkę. Ilu uczniów jest w szkole?`,
-              `Ula zaoszczędziła $${P}$ zł, czyli $${u}$ ceny roweru. Ile złotych kosztuje rower?`,
-              `Kuba przejechał $${P}$ km, czyli $${u}$ całej trasy. Ile kilometrów ma cała trasa?`,
-            ]);
+            const z = r.pick(pasuje([
+              { min: 40, max: 120, j: "stron", t: `Tomek przeczytał $${u}$ książki. Liczba przeczytanych przez niego stron to $${P}$. Ile stron ma cała książka?` },
+              { min: 90, max: 120, j: "uczniów", t: `$${u}$ uczniów szkoły, czyli $${P}$ uczniów, jedzie na wycieczkę. Ilu uczniów jest w szkole?` },
+              { min: 40, max: 120, j: "zł", t: `Ula zaoszczędziła $${P}$ zł, czyli $${u}$ ceny gry. Ile złotych kosztuje gra?` },
+              { min: 9, max: 80, j: "km", t: `Kuba przejechał $${P}$ km, czyli $${u}$ całej trasy. Ile kilometrów ma cała trasa?` },
+            ]));
             return {
-              tresc: t,
+              tresc: z.t,
               pola: [pole("w", "Cała liczba $=$")],
               odpowiedz: { w: q(N) },
-              wynik: `$${N}$`,
+              wynik: `$${N}$ ${z.j}`,
               rozwiazanie: [
                 `Dzielimy część przez licznik, żeby dostać jedną część: $${P} : ${a} = ${k}$.`,
                 `Mnożymy przez mianownik, bo całość to $${b}$ takich części: $${b} \\cdot ${k} = ${N}$.`,
@@ -359,7 +432,7 @@ export default {
           opis: "Zapisz, jaką częścią całości jest dana liczba. Wynik podaj jako ułamek nieskracalny (np. 3/8).",
           generuj(r) {
             return probuj(() => {
-              const N = r.pick([12, 15, 16, 18, 20, 24, 25, 30, 32, 36, 40]);
+              const N = r.pick([12, 15, 16, 18, 20, 24, 25, 30]);
               const k = r.int(2, N - 2);
               const reszta = r.chance();
               const wynik = reszta ? q(N - k, N) : q(k, N);
@@ -403,6 +476,7 @@ export default {
           slownie: "Każdy procent możemy zapisać jako ułamek o mianowniku $100$ i jako ułamek dziesiętny. Ułamek zwykły warto skrócić.",
           tex: "p\\%=\\frac{p}{100}",
           litery: "$p$ – liczba procent.",
+          rysunek: `<svg viewBox="0 0 300 134"><rect class="w" x="20" y="7" width="12" height="12"/><rect class="w" x="32" y="7" width="12" height="12"/><rect class="w" x="44" y="7" width="12" height="12"/><rect class="w" x="56" y="7" width="12" height="12"/><rect class="w" x="68" y="7" width="12" height="12"/><rect class="w" x="80" y="7" width="12" height="12"/><rect class="w" x="92" y="7" width="12" height="12"/><rect class="w" x="104" y="7" width="12" height="12"/><rect class="w" x="116" y="7" width="12" height="12"/><rect class="w" x="128" y="7" width="12" height="12"/><rect class="w" x="20" y="19" width="12" height="12"/><rect class="w" x="32" y="19" width="12" height="12"/><rect class="w" x="44" y="19" width="12" height="12"/><rect class="w" x="56" y="19" width="12" height="12"/><rect class="w" x="68" y="19" width="12" height="12"/><rect class="w" x="80" y="19" width="12" height="12"/><rect class="w" x="92" y="19" width="12" height="12"/><rect class="w" x="104" y="19" width="12" height="12"/><rect class="w" x="116" y="19" width="12" height="12"/><rect class="w" x="128" y="19" width="12" height="12"/><rect class="w" x="20" y="31" width="12" height="12"/><rect class="w" x="32" y="31" width="12" height="12"/><rect class="w" x="44" y="31" width="12" height="12"/><rect class="w" x="56" y="31" width="12" height="12"/><rect class="w" x="68" y="31" width="12" height="12"/><rect class="w" x="80" y="31" width="12" height="12"/><rect class="w" x="92" y="31" width="12" height="12"/><rect class="w" x="104" y="31" width="12" height="12"/><rect class="w" x="116" y="31" width="12" height="12"/><rect class="w" x="128" y="31" width="12" height="12"/><rect class="w" x="20" y="43" width="12" height="12"/><rect class="w" x="32" y="43" width="12" height="12"/><rect class="w" x="44" y="43" width="12" height="12"/><rect class="w" x="56" y="43" width="12" height="12"/><rect class="w" x="68" y="43" width="12" height="12"/><path class="siatka" d="M32 7V127M20 19H140M44 7V127M20 31H140M56 7V127M20 43H140M68 7V127M20 55H140M80 7V127M20 67H140M92 7V127M20 79H140M104 7V127M20 91H140M116 7V127M20 103H140M128 7V127M20 115H140"/><path class="l" d="M20 7H140V127H20Z"/><text class="ta" x="158" y="52" text-anchor="start">35 kratek = 35%</text><text class="tm" x="158" y="76" text-anchor="start">100 kratek = 100%</text></svg>`,
           przyklad: "$35\\%=\\frac{35}{100}=\\frac{7}{20}=0{,}35$. Odwrotnie: $\\frac{3}{5}=\\frac{60}{100}=60\\%$.",
         },
         {
@@ -417,7 +491,8 @@ export default {
           slownie: "Najpierw liczymy $1\\%$: dzielimy liczbę przez $100$. Potem mnożymy przez liczbę procent.",
           tex: "p\\%\\text{ z }N=N:100\\cdot p",
           litery: "$N$ – dana liczba (całość), $p$ – liczba procent.",
-          przyklad: "$35\\%$ z $80$: $1\\%$ to $80:100=0{,}8$, więc $35\\%$ to $35\\cdot 0{,}8=28$.",
+          rysunek: `<svg viewBox="0 0 300 128"><text class="ta" x="150" y="16" text-anchor="middle">80 zł = 100%</text><rect class="w" x="20" y="28" width="26" height="30"/><rect class="w" x="46" y="28" width="26" height="30"/><rect class="w" x="72" y="28" width="26" height="30"/><rect class="w2" x="98" y="28" width="13" height="30"/><path class="l" d="M20 28V58M46 28V58M72 28V58M98 28V58M124 28V58M150 28V58M176 28V58M202 28V58M228 28V58M254 28V58M280 28V58M20 28H280M20 58H280"/><text class="tm" x="33" y="48" text-anchor="middle">8</text><text class="tm" x="59" y="48" text-anchor="middle">8</text><text class="tm" x="85" y="48" text-anchor="middle">8</text><text class="tm" x="111" y="48" text-anchor="middle">8</text><text class="tm" x="137" y="48" text-anchor="middle">8</text><text class="tm" x="163" y="48" text-anchor="middle">8</text><text class="tm" x="189" y="48" text-anchor="middle">8</text><text class="tm" x="215" y="48" text-anchor="middle">8</text><text class="tm" x="241" y="48" text-anchor="middle">8</text><text class="tm" x="267" y="48" text-anchor="middle">8</text><path class="a" d="M20 66V70H98V66"/><text class="ta" x="59" y="88" text-anchor="middle">30% = 24</text><path class="a" d="M98 66V70H111V66"/><text class="ta" x="115" y="88" text-anchor="start">5% = 4</text><text class="t" x="150" y="114" text-anchor="middle">10% z 80 to 8, razem 35% = 28</text></svg>`,
+          przyklad: "$35\\%$ z $80$: $1\\%$ to $80:100=0{,}8$, więc $35\\%$ to $35\\cdot 0{,}8=28$. Można też w pamięci: $10\\%$ to $8$, więc $30\\%$ to $24$, a $5\\%$ to połowa z $8$, czyli $4$. Razem $24+4=28$.",
         },
         {
           nazwa: "Jaki to procent",
@@ -425,6 +500,13 @@ export default {
           tex: "\\frac{\\text{część}}{\\text{całość}}=\\frac{p}{100}",
           przyklad: "$9$ zł z $36$ zł: $\\frac{9}{36}=\\frac{1}{4}=\\frac{25}{100}=25\\%$.",
           uwaga: "Całość to liczba, z którą porównujemy, i zawsze jest w mianowniku.",
+        },
+        {
+          nazwa: "Procent większy niż 100% i procent z ułamkiem",
+          slownie: "Procent może być większy niż $100\\%$. Wtedy część jest większa od całości: $100\\%$ to jedna całość, $200\\%$ to dwie całości, a $150\\%$ to półtorej całości. Procent może też mieć ułamek: $12{,}5\\%$ to $\\frac{1}{8}$ całości.",
+          tex: "150\\%=1{,}5\\qquad200\\%=2\\qquad12{,}5\\%=\\frac{1}{8}",
+          przyklad: "$150\\%$ z $40$ zł to $1{,}5\\cdot 40=60$ zł (całość i jeszcze połowa). $12{,}5\\%$ z $80$ zł to $80:8=10$ zł. A $5\\%=0{,}05$, więc $5\\%$ z $80$ zł to $4$ zł.",
+          uwaga: "$5\\%$ to $0{,}05$, a nie $0{,}5$. Liczba $0{,}5$ to $50\\%$, czyli połowa.",
         },
       ],
       jak: [
@@ -435,31 +517,31 @@ export default {
       ],
       zadania: [
         {
-          nr: "15",
+          nr: "19",
           tresc: "Ile wynosi $15\\%$ z $200$ zł? **Wybierz właściwą odpowiedź.**",
           opcje: ["$15$ zł", "$30$ zł", "$185$ zł", "$3000$ zł"],
           poprawna: 1,
         },
         {
-          nr: "16",
+          nr: "20",
           tresc: "Ile procent to ułamek $\\frac{7}{20}$? **Wybierz właściwą odpowiedź.**",
           opcje: ["$7\\%$", "$20\\%$", "$35\\%$", "$3{,}5\\%$"],
           poprawna: 2,
         },
         {
-          nr: "17",
+          nr: "21",
           tresc: "W klasie jest $25$ uczniów, a $40\\%$ z nich to chłopcy. Ile dziewcząt jest w tej klasie? **Wybierz właściwą odpowiedź.**",
           opcje: ["$15$", "$10$", "$60$", "$35$"],
           poprawna: 0,
         },
         {
-          nr: "18",
+          nr: "22",
           tresc: "Jaki procent kwoty $72$ zł stanowi kwota $18$ zł? **Wybierz właściwą odpowiedź.**",
           opcje: ["$18\\%$", "$4\\%$", "$25\\%$", "$54\\%$"],
           poprawna: 2,
         },
         {
-          nr: "19",
+          nr: "23",
           tresc: "W sklepie sportowym było $80$ piłek. Piłki do siatkówki to $25\\%$ wszystkich piłek, a piłki do koszykówki to $10\\%$ wszystkich piłek. **Dla każdego zdania wybierz P, jeśli jest prawdziwe, albo F, jeśli jest fałszywe.**",
           czesci: [
             { tekst: "Piłek do siatkówki było $25$.", litery: "PF", poprawna: 1 },
@@ -467,19 +549,43 @@ export default {
             { tekst: "Pozostałych piłek było $52$.", litery: "PF", poprawna: 0 },
           ],
         },
+        {
+          nr: "24",
+          tresc: "Ile wynosi $150\\%$ liczby $40$? **Wybierz właściwą odpowiedź.**",
+          opcje: ["$15$", "$60$", "$190$", "$600$"],
+          poprawna: 1,
+        },
+        {
+          nr: "25",
+          tresc: "W klasie jest $20$ uczniów, w tym $12$ dziewcząt. Jaki procent klasy stanowią chłopcy? **Wybierz właściwą odpowiedź.**",
+          opcje: ["$60\\%$", "$8\\%$", "$20\\%$", "$40\\%$"],
+          poprawna: 3,
+        },
+        {
+          nr: "26",
+          tresc: "Ile wynosi $12{,}5\\%$ liczby $80$? **Wybierz właściwą odpowiedź.**",
+          opcje: ["$10$", "$12{,}5$", "$640$", "$9{,}6$"],
+          poprawna: 0,
+        },
       ],
       otwarte: [
         {
-          nr: "20",
+          nr: "27",
           punkty: 2,
           tresc: "W kinie jest $120$ miejsc. Na seans sprzedano bilety na $45\\%$ miejsc. Ile biletów sprzedano? Ile miejsc zostało wolnych? **Zapisz obliczenia.**",
           rozwiazanie: "$1\\%$ miejsc to $120:100=1{,}2$.\n\nSprzedano $45\\%$ miejsc, czyli $45\\cdot 1{,}2=54$ bilety.\n\nWolnych miejsc zostało $120-54=66$.\n\nOdpowiedź: Sprzedano $54$ bilety, a wolnych miejsc zostało $66$.",
         },
         {
-          nr: "21",
+          nr: "28",
           punkty: 2,
           tresc: "W sklepie jest $40$ koszulek, a $14$ z nich jest niebieskich. Jaki procent koszulek jest niebieskich? Jaki procent koszulek ma inny kolor? **Zapisz obliczenia.**",
           rozwiazanie: "Niebieskie koszulki to ułamek $\\frac{14}{40}=\\frac{7}{20}$ wszystkich.\n\nZapisujemy go z mianownikiem $100$: $\\frac{7}{20}=\\frac{35}{100}=35\\%$.\n\nWszystkie koszulki to $100\\%$, więc pozostałe to $100\\%-35\\%=65\\%$.\n\nOdpowiedź: Niebieskich koszulek jest $35\\%$, a koszulek w innym kolorze $65\\%$.",
+        },
+        {
+          nr: "29",
+          punkty: 2,
+          tresc: "W klasie jest $25$ uczniów, w tym $14$ dziewcząt. Jaki procent klasy stanowią dziewczęta? Jaki procent klasy stanowią chłopcy? Ilu chłopców jest w klasie? **Zapisz obliczenia.**",
+          rozwiazanie: "Dziewczęta to ułamek $\\frac{14}{25}$ klasy. Zapisujemy go z mianownikiem $100$: $\\frac{14}{25}=\\frac{56}{100}=56\\%$.\n\nChłopcy to reszta klasy: $100\\%-56\\%=44\\%$.\n\nChłopców jest $25-14=11$.\n\nOdpowiedź: Dziewczęta stanowią $56\\%$ klasy, chłopcy $44\\%$, a chłopców jest $11$.",
         },
       ],
       generatory: [
@@ -508,7 +614,7 @@ export default {
                 pola: [pole("w", "Ułamek dziesiętny $=$")],
                 odpowiedz: { w },
                 wynik: `$${dz(w)}$`,
-                rozwiazanie: [`$${p}\\% = ${ulamek(p, 100)}$, czyli $${p}$ setnych.`, `Zapis dziesiętny: $${dz(w)}$.`],
+                rozwiazanie: [`$${p}\\% = ${ulamek(p, 100)}$, czyli $${p}$ ${p % 10 >= 2 && p % 10 <= 4 && (p % 100 < 12 || p % 100 > 14) ? "setne" : "setnych"}.`, `Zapis dziesiętny: $${dz(w)}$.`],
               };
             }
             if (tryb === 2) {
@@ -535,11 +641,10 @@ export default {
               const k = r.int(1, N - 1);
               const p = q(100 * k, N);
               if (!p.calkowita) return null;
-              const t = r.pick([
-                `W klasie jest $${N}$ uczniów, a $${k}$ z nich jedzie na wycieczkę. Jaki procent klasy stanowią ci uczniowie? Podaj liczbę bez znaku %.`,
-                `W pudełku jest $${N}$ kredek. Czerwonych kredek jest $${k}$. Jaki procent wszystkich kredek stanowią czerwone? Podaj liczbę bez znaku %.`,
-                `Ola ma $${N}$ zł. Wydała $${k}$ zł. Jaki procent swoich pieniędzy wydała? Podaj liczbę bez znaku %.`,
-              ]);
+              const teksty = [`Ola ma $${N}$ zł. Wydała $${k}$ zł. Jaki procent swoich pieniędzy wydała? Podaj liczbę bez znaku %.`];
+              if (N <= 30) teksty.push(`W klasie jest $${N}$ uczniów, a $${k}$ z nich jedzie na wycieczkę. Jaki procent klasy stanowią ci uczniowie? Podaj liczbę bez znaku %.`);
+              if (N <= 50) teksty.push(`W pudełku jest $${N}$ kredek. Czerwonych kredek jest $${k}$. Jaki procent wszystkich kredek stanowią czerwone? Podaj liczbę bez znaku %.`);
+              const t = r.pick(teksty);
               return {
                 tresc: t,
                 pola: [pole("p", "Procent $=$")],
@@ -559,15 +664,15 @@ export default {
           opis: "Oblicz, ile wynosi dany procent liczby: najpierw 1%, potem mnożenie.",
           generuj(r) {
             const KONT = [
-              { t: (N, p) => `Kurtka kosztuje $${N}$ zł. Zniżka wynosi $${p}\\%$ ceny. Ile złotych wynosi zniżka?`, calk: false },
-              { t: (N, p) => `W szkole jest $${N}$ uczniów. $${p}\\%$ z nich jeździ do szkoły rowerem. Ilu uczniów jeździ rowerem?`, calk: true },
-              { t: (N, p) => `Książka ma $${N}$ stron. Jacek przeczytał $${p}\\%$ stron. Ile stron przeczytał?`, calk: true },
-              { t: (N, p) => `Trasa rajdu ma $${N}$ km. Uczestnicy przejechali $${p}\\%$ trasy. Ile kilometrów przejechali?`, calk: false },
-              { t: (N, p) => `W butelce jest $${N}$ ml soku. Wypito $${p}\\%$ soku. Ile mililitrów soku wypito?`, calk: false },
+              { t: (N, p) => `Kurtka kosztuje $${N}$ zł. Zniżka wynosi $${p}\\%$ ceny. Ile złotych wynosi zniżka?`, calk: true, j: "zł", N: [120, 150, 200, 240, 250, 300, 400] },
+              { t: (N, p) => `W szkole jest $${N}$ uczniów. $${p}\\%$ z nich jeździ do szkoły rowerem. Ilu uczniów jeździ rowerem?`, calk: true, j: "uczniów", N: [200, 250, 300, 400, 500] },
+              { t: (N, p) => `Książka ma $${N}$ stron. Jacek przeczytał $${p}\\%$ stron. Ile stron przeczytał?`, calk: true, j: "stron", N: [120, 150, 200, 240, 250, 300, 400] },
+              { t: (N, p) => `Trasa rajdu ma $${N}$ km. Uczestnicy przejechali $${p}\\%$ trasy. Ile kilometrów przejechali?`, calk: false, j: "km", N: [20, 40, 60, 80, 120, 150, 200] },
+              { t: (N, p) => `W butelce jest $${N}$ ml soku. Wypito $${p}\\%$ soku. Ile mililitrów soku wypito?`, calk: false, j: "ml", N: [200, 250, 300, 400, 500] },
             ];
             const k = r.pick(KONT);
             return probuj(() => {
-              const N = r.pick([20, 40, 60, 80, 120, 150, 200, 240, 250, 300, 400, 500]);
+              const N = r.pick(k.N);
               const p = r.pick([5, 10, 12, 15, 20, 25, 30, 35, 40, 45, 60, 65, 70, 75, 80, 90]);
               const jeden = q(N, 100);
               const w = jeden.mul(p);
@@ -576,10 +681,48 @@ export default {
                 tresc: k.t(N, p),
                 pola: [pole("w", "Wynik $=$")],
                 odpowiedz: { w },
-                wynik: `$${dz(w)}$`,
+                wynik: `$${dz(w)}$ ${k.j}`,
                 rozwiazanie: [
                   `$1\\%$ to $${N} : 100 = ${dz(jeden)}$.`,
                   `$${p}\\%$ to $${p} \\cdot ${dz(jeden)} = ${dz(w)}$.`,
+                ],
+              };
+            });
+          },
+        },
+        {
+          id: "procent-ponad-100",
+          nazwa: "Procent większy niż 100% i procent z ułamkiem",
+          opis: "Oblicz procent liczby, gdy procent jest większy niż 100% (np. 150%) albo ma ułamek (12,5%).",
+          generuj(r) {
+            const rodzaj = r.int(0, 2);
+            return probuj(() => {
+              if (rodzaj === 2) {
+                const N = r.pick([40, 80, 120, 160, 200, 240]);
+                const w = q(N, 8);
+                return {
+                  tresc: `Z $${N}$ zł oszczędności Ola wydała $12{,}5\\%$. Ile złotych wydała?`,
+                  pola: [pole("w", "Wynik $=$")],
+                  odpowiedz: { w },
+                  wynik: `$${dz(w)}$ zł`,
+                  rozwiazanie: [`$12{,}5\\%=\\frac{1}{8}$, bo $8\\cdot 12{,}5=100$.`, `Dzielimy przez $8$: $${N} : 8 = ${dz(w)}$ zł.`],
+                };
+              }
+              const p = r.pick([110, 120, 125, 150, 200, 250]);
+              const N = r.pick(rodzaj === 0 ? [20, 25, 30, 40] : [20, 30, 40, 50, 60]);
+              const mnoznik = q(p, 100);
+              const w = mnoznik.mul(N);
+              if (!w.calkowita) return null;
+              return {
+                tresc: rodzaj === 0
+                  ? `Zwykły bilet do kina kosztuje $${N}$ zł, a bilet z popcornem kosztuje $${p}\\%$ ceny zwykłego biletu. Ile złotych kosztuje bilet z popcornem?`
+                  : `Rok temu do klubu szachowego zapisało się $${N}$ uczniów, a w tym roku zapisało się $${p}\\%$ tej liczby. Ilu uczniów zapisało się w tym roku?`,
+                pola: [pole("w", "Wynik $=$")],
+                odpowiedz: { w },
+                wynik: `$${w.n}$ ${rodzaj === 0 ? "zł" : "uczniów"}`,
+                rozwiazanie: [
+                  `$${p}\\%=\\frac{${p}}{100}=${dz(mnoznik)}$, czyli więcej niż jedna całość.`,
+                  `$${dz(mnoznik)} \\cdot ${N} = ${w.n}$.`,
                 ],
               };
             });
@@ -598,7 +741,8 @@ export default {
           slownie: "Gdy znamy, ile wynosi $p\\%$ liczby, najpierw liczymy $1\\%$: dzielimy przez $p$. Potem liczymy $100\\%$: mnożymy przez $100$.",
           tex: "1\\%=\\text{część}:p\\qquad100\\%=1\\%\\cdot100",
           litery: "$p$ – liczba procent, której wartość znamy.",
-          przyklad: "$30\\%$ liczby to $12$. Wtedy $1\\%$ to $12:30=0{,}4$, a $100\\%$ to $0{,}4\\cdot 100=40$. Sprawdzenie: $30\\%$ z $40$ to $12$.",
+          rysunek: `<svg viewBox="0 0 300 96"><rect class="w2" x="30" y="24" width="24" height="36"/><rect class="w2" x="54" y="24" width="24" height="36"/><rect class="w2" x="78" y="24" width="24" height="36"/><path class="l" d="M30 24V60M54 24V60M78 24V60M102 24V60M126 24V60M150 24V60M174 24V60M198 24V60M222 24V60M246 24V60M270 24V60M30 24H270M30 60H270"/><path class="a" d="M30 21V17H102V21"/><text class="ta" x="66" y="13" text-anchor="middle">30% = 12</text><text class="tm" x="150" y="86" text-anchor="middle">każda część (10%): 4, całość (100%): 40</text></svg>`,
+          przyklad: "$30\\%$ liczby to $12$. Wtedy $1\\%$ to $12:30=0{,}4$, a $100\\%$ to $0{,}4\\cdot 100=40$. Sprawdzenie: $30\\%$ z $40$ to $12$. Inaczej: $10\\%$ to $12:3=4$, więc $100\\%$ to $10\\cdot 4=40$.",
         },
         {
           nazwa: "Część czy całość",
@@ -627,25 +771,25 @@ export default {
       ],
       zadania: [
         {
-          nr: "22",
+          nr: "30",
           tresc: "$20\\%$ pewnej liczby to $14$. Jaka to liczba? **Wybierz właściwą odpowiedź.**",
           opcje: ["$2{,}8$", "$34$", "$70$", "$280$"],
           poprawna: 2,
         },
         {
-          nr: "23",
+          nr: "31",
           tresc: "Ola kupiła książkę ze zniżką $25\\%$. Zniżka wyniosła $12$ zł. Ile kosztowała książka przed obniżką? **Wybierz właściwą odpowiedź.**",
           opcje: ["$48$ zł", "$3$ zł", "$37$ zł", "$300$ zł"],
           poprawna: 0,
         },
         {
-          nr: "24",
+          nr: "32",
           tresc: "Na wycieczkę jedzie $45$ uczniów, czyli $30\\%$ wszystkich uczniów szkoły. Ilu uczniów uczy się w tej szkole? **Wybierz właściwą odpowiedź.**",
           opcje: ["$13{,}5$", "$75$", "$135$", "$150$"],
           poprawna: 3,
         },
         {
-          nr: "25",
+          nr: "33",
           tresc: "$75\\%$ długości drogi to $15$ km. **Dla każdego zdania wybierz P, jeśli jest prawdziwe, albo F, jeśli jest fałszywe.**",
           czesci: [
             { tekst: "Cała droga ma $20$ km.", litery: "PF", poprawna: 0 },
@@ -654,21 +798,27 @@ export default {
           ],
         },
         {
-          nr: "26",
+          nr: "34",
           tresc: "W piórniku jest $24$ czerwonych kredek, co stanowi $60\\%$ wszystkich kredek w piórniku. Pozostałe kredki są niebieskie. Ile jest niebieskich kredek? **Wybierz właściwą odpowiedź.**",
           opcje: ["$14{,}4$", "$40$", "$16$", "$9{,}6$"],
           poprawna: 2,
         },
+        {
+          nr: "35",
+          tresc: "$5\\%$ pewnej liczby to $9$. Jaka to liczba? **Wybierz właściwą odpowiedź.**",
+          opcje: ["$0{,}45$", "$45$", "$1{,}8$", "$180$"],
+          poprawna: 3,
+        },
       ],
       otwarte: [
         {
-          nr: "27",
+          nr: "36",
           punkty: 2,
           tresc: "Zniżka $15\\%$ obniżyła cenę kurtki o $45$ zł. Ile kosztowała kurtka przed obniżką? Ile kosztuje po obniżce? **Zapisz obliczenia.**",
           rozwiazanie: "$15\\%$ ceny to $45$ zł, więc $1\\%$ ceny to $45:15=3$ zł.\n\nCena przed obniżką to $100\\%$, czyli $100\\cdot 3=300$ zł.\n\nCena po obniżce: $300-45=255$ zł.\n\nOdpowiedź: Kurtka kosztowała $300$ zł, a po obniżce kosztuje $255$ zł.",
         },
         {
-          nr: "28",
+          nr: "37",
           punkty: 3,
           tresc: "Piotr kupił grę za $32$ zł, co stanowiło $40\\%$ jego pieniędzy. Za $25\\%$ swoich pieniędzy kupił jeszcze książkę. Ile pieniędzy miał Piotr na początku? Ile kosztowała książka? **Zapisz obliczenia.**",
           rozwiazanie: "$40\\%$ pieniędzy to $32$ zł, więc $10\\%$ to $32:4=8$ zł.\n\nWszystkie pieniądze to $100\\%$, czyli $10\\cdot 8=80$ zł.\n\nKsiążka kosztowała $25\\%$ z $80$ zł, czyli $80:4=20$ zł.\n\nOdpowiedź: Piotr miał na początku $80$ zł, a książka kosztowała $20$ zł.",
@@ -681,16 +831,16 @@ export default {
           opis: "Znasz, ile wynosi dany procent całości – oblicz całość. Najpierw 1%, potem 100%.",
           generuj(r) {
             const KONT = [
-              { t: (p, A) => `Zniżka $${p}\\%$ obniżyła cenę o $${A}$ zł. Ile złotych kosztował towar przed obniżką?`, et: "Cena $=$" },
-              { t: (p, A) => `Ala zebrała $${A}$ zł, czyli $${p}\\%$ potrzebnej kwoty. Ile złotych potrzeba w sumie?`, et: "Kwota $=$" },
-              { t: (p, A) => `Liczba uczniów jeżdżących do szkoły rowerem to $${A}$, czyli $${p}\\%$ wszystkich uczniów szkoły. Ilu uczniów jest w szkole?`, et: "Liczba uczniów $=$" },
-              { t: (p, A) => `Turysta przeszedł $${A}$ km, czyli $${p}\\%$ całej trasy. Ile kilometrów ma cała trasa?`, et: "Długość trasy $=$" },
-              { t: (p, A) => `Liczba stron przeczytanych przez Martę to $${A}$, czyli $${p}\\%$ wszystkich stron książki. Ile stron ma cała książka?`, et: "Liczba stron $=$" },
-              { t: (p, A) => `Drużyna zdobyła $${A}$ punktów, czyli $${p}\\%$ wszystkich punktów możliwych do zdobycia. Ile punktów można było zdobyć?`, et: "Liczba punktów $=$" },
+              { t: (p, A) => `Zniżka $${p}\\%$ obniżyła cenę o $${A}$ zł. Ile złotych kosztował towar przed obniżką?`, et: "Cena $=$", j: "zł", x: [60, 80, 120, 150, 160, 200, 240, 250, 300, 400, 500] },
+              { t: (p, A) => `Ala zebrała $${A}$ zł, czyli $${p}\\%$ potrzebnej kwoty. Ile złotych potrzeba w sumie?`, et: "Kwota $=$", j: "zł", x: [40, 50, 60, 80, 120, 150, 160, 200, 240, 250, 300, 400, 500, 600] },
+              { t: (p, A) => `Liczba uczniów jeżdżących do szkoły rowerem to $${A}$, czyli $${p}\\%$ wszystkich uczniów szkoły. Ilu uczniów jest w szkole?`, et: "Liczba uczniów $=$", j: "uczniów", x: [200, 240, 250, 300, 400, 500, 600] },
+              { t: (p, A) => `Turysta przeszedł $${A}$ km, czyli $${p}\\%$ całej trasy. Ile kilometrów ma cała trasa?`, et: "Długość trasy $=$", j: "km", x: [40, 50, 60, 80, 120, 150, 160, 200, 240, 250, 300] },
+              { t: (p, A) => `Liczba stron przeczytanych przez Martę to $${A}$, czyli $${p}\\%$ wszystkich stron książki. Ile stron ma cała książka?`, et: "Liczba stron $=$", j: "stron", x: [80, 120, 150, 160, 200, 240, 250, 300, 400, 500] },
+              { t: (p, A) => `Liczba punktów zdobytych przez drużynę to $${A}$, czyli $${p}\\%$ wszystkich punktów możliwych do zdobycia. Ile punktów można było zdobyć?`, et: "Liczba punktów $=$", j: "punktów", x: [40, 50, 60, 80, 120, 150, 160, 200] },
             ];
             const k = r.pick(KONT);
             return probuj(() => {
-              const x = r.pick([40, 50, 60, 80, 120, 150, 160, 200, 240, 250, 300, 400, 500, 600]);
+              const x = r.pick(k.x);
               const p = r.pick([4, 5, 8, 10, 12, 15, 20, 25, 30, 40, 45, 60, 75, 80]);
               const A = (x * p) / 100;
               if (!Number.isInteger(A) || A < 2) return null;
@@ -700,7 +850,7 @@ export default {
                 tresc: k.t(p, A),
                 pola: [pole("x", k.et)],
                 odpowiedz: { x: q(x) },
-                wynik: `$${x}$`,
+                wynik: `$${x}$ ${k.j}`,
                 rozwiazanie: [
                   `Liczba $${A}$ to $${p}\\%$ całości.`,
                   `$1\\%$ całości to $${A} : ${p} = ${dz(jeden)}$.`,
@@ -715,23 +865,25 @@ export default {
           nazwa: "Inny procent tej liczby",
           opis: "Znasz, ile wynosi jeden procent całości – oblicz, ile wynosi inny procent tej samej całości.",
           generuj(r) {
+            // umax: największa „jedna setna” całości, żeby całość (100 · u) miała sens w życiu
+            const KONT = [
+              { umax: 6, j: "uczniów", t: (p1, A, p2) => `W szkole $${p1}\\%$ uczniów, czyli $${A}$ osób, uczy się niemieckiego. Ilu uczniów to $${p2}\\%$ wszystkich uczniów szkoły?` },
+              { umax: 12, j: "zł", t: (p1, A, p2) => `Ola wydała $${p1}\\%$ swoich oszczędności, czyli $${A}$ zł. Ile złotych stanowi $${p2}\\%$ jej oszczędności?` },
+              { umax: 3, j: "km", t: (p1, A, p2) => `Rowerzyści przejechali $${p1}\\%$ trasy, czyli $${A}$ km. Ile kilometrów to $${p2}\\%$ całej trasy?` },
+            ];
+            const k = r.pick(KONT);
             return probuj(() => {
               const p1 = r.pick([10, 20, 25, 30, 40, 50, 60, 75, 80]);
-              const u = r.int(2, 15);
+              const u = r.int(2, k.umax);
               const A = p1 * u;
               const p2 = r.pick([5, 10, 15, 20, 25, 30, 40, 45, 50, 60, 70, 75, 90]);
               if (p2 === p1) return null;
               const w = u * p2;
-              const t = r.pick([
-                `W szkole $${p1}\\%$ uczniów, czyli $${A}$ osób, uczy się niemieckiego. Ilu uczniów to $${p2}\\%$ wszystkich uczniów szkoły?`,
-                `Ola wydała $${p1}\\%$ swoich oszczędności, czyli $${A}$ zł. Ile złotych stanowi $${p2}\\%$ jej oszczędności?`,
-                `Turyści przeszli $${p1}\\%$ trasy, czyli $${A}$ km. Ile kilometrów to $${p2}\\%$ całej trasy?`,
-              ]);
               return {
-                tresc: t,
+                tresc: k.t(p1, A, p2),
                 pola: [pole("w", "Wynik $=$")],
                 odpowiedz: { w: q(w) },
-                wynik: `$${w}$`,
+                wynik: `$${w}$ ${k.j}`,
                 rozwiazanie: [
                   `$${p1}\\%$ całości to $${A}$, więc $1\\%$ całości to $${A} : ${p1} = ${u}$.`,
                   `$${p2}\\%$ całości to $${p2} \\cdot ${u} = ${w}$.`,
@@ -752,11 +904,13 @@ export default {
           nazwa: "O ile procent więcej",
           slownie: "Liczymy różnicę dwóch liczb, a potem sprawdzamy, jaką częścią liczby wyjściowej jest ta różnica. Liczba, od której zaczynamy (z którą porównujemy), to $100\\%$.",
           tex: "\\frac{\\text{różnica}}{\\text{wyjściowa}}\\cdot100\\%",
+          rysunek: `<svg viewBox="0 0 300 122"><rect class="w" x="40" y="20" width="200" height="24"/><path class="l" d="M40 20h200v24h-200Z"/><text class="t" x="140" y="37" text-anchor="middle">20 zł = 100%</text><rect class="w" x="40" y="62" width="200" height="24"/><path class="l" d="M40 62h200v24h-200Z"/><rect class="w2" x="240" y="62" width="50" height="24"/><path class="l" d="M240 62h50v24h-50Z"/><text class="t" x="140" y="79" text-anchor="middle">25 zł = 125%</text><path class="p" d="M240 14V92"/><text class="tm" x="265" y="79" text-anchor="middle">5 zł</text><text class="ta" x="265" y="108" text-anchor="middle">+25%</text></svg>`,
           przyklad: "Bilet kosztował $20$ zł, a teraz kosztuje $25$ zł. Różnica to $5$ zł, a $\\frac{5}{20}=\\frac{1}{4}=25\\%$. Bilet zdrożał o $25\\%$.",
         },
         {
           nazwa: "O ile procent mniej",
           slownie: "Tak samo, ale liczbą wyjściową (stuprocentową) jest ta, od której zmniejszamy – czyli większa, dawna liczba.",
+          rysunek: `<svg viewBox="0 0 300 122"><rect class="w" x="25" y="20" width="250" height="24"/><path class="l" d="M25 20h250v24h-250Z"/><text class="t" x="150" y="37" text-anchor="middle">50 zł = 100%</text><rect class="w" x="25" y="62" width="200" height="24"/><path class="l" d="M25 62h200v24h-200Z"/><path class="p" d="M225 62h50v24h-50"/><text class="t" x="125" y="79" text-anchor="middle">40 zł = 80%</text><path class="p" d="M225 14V92"/><text class="tm" x="250" y="79" text-anchor="middle">10 zł</text><text class="ta" x="250" y="108" text-anchor="middle">−20%</text></svg>`,
           przyklad: "Było $50$ zł, a jest $40$ zł. Różnica to $10$ zł, a $\\frac{10}{50}=\\frac{1}{5}=20\\%$. Cena spadła o $20\\%$.",
           uwaga: "Z $40$ na $50$ to wzrost o $25\\%$ (bo $\\frac{10}{40}$), ale z $50$ na $40$ to spadek tylko o $20\\%$ (bo $\\frac{10}{50}$). Dzielimy przez inne liczby, więc procenty są różne.",
         },
@@ -782,31 +936,31 @@ export default {
       ],
       zadania: [
         {
-          nr: "29",
+          nr: "38",
           tresc: "Cena zeszytu wzrosła z $4$ zł do $5$ zł. O ile procent wzrosła cena? **Wybierz właściwą odpowiedź.**",
           opcje: ["$25\\%$", "$20\\%$", "$1\\%$", "$125\\%$"],
           poprawna: 0,
         },
         {
-          nr: "30",
+          nr: "39",
           tresc: "Cena spadła z $50$ zł do $40$ zł. O ile procent spadła cena? **Wybierz właściwą odpowiedź.**",
           opcje: ["$10\\%$", "$20\\%$", "$25\\%$", "$80\\%$"],
           poprawna: 1,
         },
         {
-          nr: "31",
+          nr: "40",
           tresc: "Liczbę $80$ zwiększono o $15\\%$. Jaką liczbę otrzymano? **Wybierz właściwą odpowiedź.**",
           opcje: ["$95$", "$12$", "$68$", "$92$"],
           poprawna: 3,
         },
         {
-          nr: "32",
+          nr: "41",
           tresc: "Jaki procent liczby $40$ stanowi liczba $60$? **Wybierz właściwą odpowiedź.**",
           opcje: ["$40\\%$", "$50\\%$", "$150\\%$", "$20\\%$"],
           poprawna: 2,
         },
         {
-          nr: "33",
+          nr: "42",
           tresc: "Zeszyt kosztował $20$ zł, a teraz kosztuje $16$ zł. **Dla każdego zdania wybierz P, jeśli jest prawdziwe, albo F, jeśli jest fałszywe.**",
           czesci: [
             { tekst: "Zeszyt stał się tańszy o $5$ zł.", litery: "PF", poprawna: 1 },
@@ -814,19 +968,37 @@ export default {
             { tekst: "Nowa cena to $120\\%$ dawnej ceny.", litery: "PF", poprawna: 1 },
           ],
         },
+        {
+          nr: "43",
+          tresc: "Jaś ma $120$ zł, a Kasia ma $150$ zł. O ile procent mniej pieniędzy ma Jaś niż Kasia? **Wybierz właściwą odpowiedź.**",
+          opcje: ["$25\\%$", "$20\\%$", "$30\\%$", "$80\\%$"],
+          poprawna: 1,
+        },
+        {
+          nr: "44",
+          tresc: "Cena karnetu na basen wzrosła o $20\\%$ i teraz wynosi $60$ zł. Ile kosztował karnet przed podwyżką? **Wybierz właściwą odpowiedź.**",
+          opcje: ["$50$ zł", "$48$ zł", "$72$ zł", "$40$ zł"],
+          poprawna: 0,
+        },
       ],
       otwarte: [
         {
-          nr: "34",
+          nr: "45",
           punkty: 2,
           tresc: "W środę w sklepiku szkolnym sprzedano $80$ bułek, a w czwartek $100$ bułek. O ile procent więcej bułek sprzedano w czwartek niż w środę? O ile procent mniej bułek sprzedano w środę niż w czwartek? **Zapisz obliczenia.**",
           rozwiazanie: "Różnica: $100-80=20$ bułek.\n\nCzwartek w porównaniu ze środą: liczbą wyjściową jest $80$, więc $\\frac{20}{80}=\\frac{1}{4}=25\\%$.\n\nŚroda w porównaniu z czwartkiem: liczbą wyjściową jest $100$, więc $\\frac{20}{100}=20\\%$.\n\nOdpowiedź: W czwartek sprzedano o $25\\%$ więcej bułek niż w środę, a w środę o $20\\%$ mniej niż w czwartek.",
         },
         {
-          nr: "35",
+          nr: "46",
           punkty: 3,
           tresc: "W szkole uczyło się $400$ uczniów, a po roku jest ich $440$. O ile procent wzrosła liczba uczniów? Za rok liczba uczniów ma wzrosnąć o $5\\%$ w stosunku do obecnej liczby $440$. Ilu uczniów będzie wtedy w szkole? **Zapisz obliczenia.**",
           rozwiazanie: "Przybyło $440-400=40$ uczniów.\n\nLiczbą wyjściową jest $400$, więc $\\frac{40}{400}=\\frac{1}{10}=10\\%$.\n\n$1\\%$ z $440$ to $4{,}4$, więc $5\\%$ to $5\\cdot 4{,}4=22$ uczniów.\n\nZa rok będzie $440+22=462$ uczniów.\n\nOdpowiedź: Liczba uczniów wzrosła o $10\\%$. Za rok w szkole będzie $462$ uczniów.",
+        },
+        {
+          nr: "47",
+          punkty: 2,
+          tresc: "Cena biletu do kina wzrosła o $20\\%$ i teraz wynosi $30$ zł. Ile kosztował bilet przed podwyżką? O ile złotych wzrosła cena biletu? **Zapisz obliczenia.**",
+          rozwiazanie: "Nowa cena to $100\\%+20\\%=120\\%$ dawnej ceny, czyli $30$ zł.\n\n$1\\%$ dawnej ceny to $30:120=0{,}25$ zł, więc $100\\%$ to $100\\cdot 0{,}25=25$ zł.\n\nCena wzrosła o $30-25=5$ zł.\n\nOdpowiedź: Bilet kosztował $25$ zł, a cena wzrosła o $5$ zł.",
         },
       ],
       generatory: [
@@ -836,16 +1008,17 @@ export default {
           opis: "Liczba wzrosła albo zmalała – oblicz o ile procent. Albo: ile procent jednej liczby stanowi druga.",
           generuj(r) {
             const KONT = [
-              { w: (s, B) => `Cena biletu wzrosła z $${s}$ zł do $${B}$ zł. O ile procent wzrosła cena biletu?`, m: (s, B) => `Cena biletu spadła z $${B}$ zł do $${s}$ zł. O ile procent spadła cena biletu?` },
-              { w: (s, B) => `W szkolnym klubie było $${s}$ osób, a teraz jest $${B}$ osób. O ile procent wzrosła liczba osób w klubie?`, m: (s, B) => `W szkolnym klubie było $${B}$ osób, a teraz jest $${s}$ osób. O ile procent zmalała liczba osób w klubie?` },
-              { w: (s, B) => `Czas biegu Kuby wzrósł z $${s}$ s do $${B}$ s. O ile procent wzrósł czas biegu?`, m: (s, B) => `Czas biegu Kuby skrócił się z $${B}$ s do $${s}$ s. O ile procent skrócił się czas biegu?` },
-              { w: (s, B) => `Masa paczki wzrosła z $${s}$ g do $${B}$ g. O ile procent wzrosła masa paczki?`, m: (s, B) => `Masa paczki zmalała z $${B}$ g do $${s}$ g. O ile procent zmalała masa paczki?` },
+              { w: (s, B) => `Cena biletu wzrosła z $${s}$ zł do $${B}$ zł. O ile procent wzrosła cena biletu?`, m: (s, B) => `Cena biletu spadła z $${B}$ zł do $${s}$ zł. O ile procent spadła cena biletu?`, s: [20, 25, 40, 50, 60], pMax: 50 },
+              { w: (s, B) => `W szkolnym klubie szachowym było $${s}$ uczniów, a teraz jest $${B}$ uczniów. O ile procent wzrosła liczba uczniów w klubie?`, m: (s, B) => `W szkolnym klubie szachowym było $${B}$ uczniów, a teraz jest $${s}$ uczniów. O ile procent zmalała liczba uczniów w klubie?`, s: [20, 25, 40, 50, 60], pMax: 100 },
+              { w: (s, B) => `Czas dojazdu Kuby do szkoły wzrósł z $${s}$ min do $${B}$ min. O ile procent wzrósł czas dojazdu?`, m: (s, B) => `Czas dojazdu Kuby do szkoły skrócił się z $${B}$ min do $${s}$ min. O ile procent skrócił się czas dojazdu?`, s: [20, 25, 40, 50, 60], pMax: 50 },
+              { w: (s, B) => `Masa paczki wzrosła z $${s}$ g do $${B}$ g. O ile procent wzrosła masa paczki?`, m: (s, B) => `Masa paczki zmalała z $${B}$ g do $${s}$ g. O ile procent zmalała masa paczki?`, s: [20, 25, 40, 50, 60, 80, 100, 120, 150, 200, 250, 400], pMax: 100 },
             ];
             const k = r.pick(KONT);
             const tryb = r.int(0, 2);
             return probuj(() => {
-              const s = r.pick([20, 25, 40, 50, 60, 80, 100, 120, 150, 200, 250, 400]);
-              const p = r.pick([10, 20, 25, 40, 50, 60, 75, 100]);
+              // zadanie o cenie zeszytu / plecaka (tryb 2) ma własne, realistyczne ceny i podwyżkę najwyżej o 50%
+              const s = r.pick(tryb === 2 ? [40, 50, 60, 80, 100, 120, 150, 200] : k.s);
+              const p = r.pick([10, 20, 25, 40, 50, 60, 75, 100].filter((x) => x <= (tryb === 2 ? 50 : k.pMax)));
               const B = (s * (100 + p)) / 100;
               if (!Number.isInteger(B)) return null;
               const d = B - s;
@@ -877,12 +1050,12 @@ export default {
               }
               const sto = 100 + p;
               return {
-                tresc: `Zeszyt A kosztuje $${s}$ zł, a zeszyt B kosztuje $${B}$ zł. Ile procent ceny zeszytu A stanowi cena zeszytu B? Podaj liczbę bez znaku %.`,
+                tresc: `Plecak A kosztuje $${s}$ zł, a plecak B kosztuje $${B}$ zł. Ile procent ceny plecaka A stanowi cena plecaka B? Podaj liczbę bez znaku %.`,
                 pola: [pole("p", "Procent $=$")],
                 odpowiedz: { p: q(sto) },
                 wynik: `$${sto}\\%$`,
                 rozwiazanie: [
-                  `Całością ($100\\%$) jest cena zeszytu A: $${s}$ zł.`,
+                  `Całością ($100\\%$) jest cena plecaka A: $${s}$ zł.`,
                   `$${ulamek(B, s)} = ${ulamek(sto, 100)} = ${sto}\\%$.`,
                 ],
               };
@@ -895,16 +1068,16 @@ export default {
           opis: "Liczba wzrosła albo zmalała o dany procent – oblicz nową liczbę.",
           generuj(r) {
             const KONT = [
-              { w: (N, p) => `Cena roweru wynosiła $${N}$ zł. Sklep podniósł ją o $${p}\\%$. Ile złotych wynosi nowa cena?`, m: (N, p) => `Cena roweru wynosiła $${N}$ zł. Sklep obniżył ją o $${p}\\%$. Ile złotych wynosi nowa cena?`, calk: false },
-              { w: (N, p) => `W szkole było $${N}$ uczniów. W tym roku liczba uczniów wzrosła o $${p}\\%$. Ilu uczniów jest teraz w szkole?`, m: (N, p) => `W szkole było $${N}$ uczniów. W tym roku liczba uczniów zmalała o $${p}\\%$. Ilu uczniów jest teraz w szkole?`, calk: true },
-              { w: (N, p) => `Na koncie było $${N}$ zł. Kwota wzrosła o $${p}\\%$. Ile złotych jest teraz na koncie?`, m: (N, p) => `Na koncie było $${N}$ zł. Kwota zmalała o $${p}\\%$. Ile złotych jest teraz na koncie?`, calk: false },
-              { w: (N, p) => `Trasa liczyła $${N}$ km. Po zmianie przebiegu wydłużyła się o $${p}\\%$. Ile kilometrów ma teraz trasa?`, m: (N, p) => `Trasa liczyła $${N}$ km. Po zmianie przebiegu skróciła się o $${p}\\%$. Ile kilometrów ma teraz trasa?`, calk: false },
+              { w: (N, p) => `Cena roweru wynosiła $${N}$ zł. Sklep podniósł ją o $${p}\\%$. Ile złotych wynosi nowa cena?`, m: (N, p) => `Cena roweru wynosiła $${N}$ zł. Sklep obniżył ją o $${p}\\%$. Ile złotych wynosi nowa cena?`, calk: true, j: "zł", N: [800, 1000, 1200, 1500, 2000], pW: 20, pM: 30 },
+              { w: (N, p) => `W szkole było $${N}$ uczniów. W tym roku liczba uczniów wzrosła o $${p}\\%$. Ilu uczniów jest teraz w szkole?`, m: (N, p) => `W szkole było $${N}$ uczniów. W tym roku liczba uczniów zmalała o $${p}\\%$. Ilu uczniów jest teraz w szkole?`, calk: true, j: "uczniów", N: [200, 250, 300, 400, 500], pW: 10, pM: 20 },
+              { w: (N, p) => `Na koncie było $${N}$ zł. Kwota wzrosła o $${p}\\%$. Ile złotych jest teraz na koncie?`, m: (N, p) => `Na koncie było $${N}$ zł. Kwota zmalała o $${p}\\%$. Ile złotych jest teraz na koncie?`, calk: true, j: "zł", N: [200, 250, 400, 500, 1000, 2000], pW: 10, pM: 30 },
+              { w: (N, p) => `Trasa liczyła $${N}$ km. Po zmianie przebiegu wydłużyła się o $${p}\\%$. Ile kilometrów ma teraz trasa?`, m: (N, p) => `Trasa liczyła $${N}$ km. Po zmianie przebiegu skróciła się o $${p}\\%$. Ile kilometrów ma teraz trasa?`, calk: false, j: "km", N: [20, 40, 60, 80, 120, 150, 200], pW: 50, pM: 25 },
             ];
             const k = r.pick(KONT);
             const wzrost = r.chance();
             return probuj(() => {
-              const N = r.pick([20, 40, 50, 60, 80, 120, 150, 200, 240, 250, 300, 400, 500]);
-              const p = r.pick([5, 10, 15, 20, 25, 30, 40, 50]);
+              const N = r.pick(k.N);
+              const p = r.pick([5, 10, 15, 20, 25, 30, 40, 50].filter((x) => x <= (wzrost ? k.pW : k.pM)));
               const jeden = q(N, 100);
               const x = jeden.mul(p);
               const w = wzrost ? q(N).add(x) : q(N).sub(x);
@@ -914,7 +1087,7 @@ export default {
                 tresc: (wzrost ? k.w : k.m)(N, p),
                 pola: [pole("w", "Wynik $=$")],
                 odpowiedz: { w },
-                wynik: `$${dz(w)}$`,
+                wynik: `$${dz(w)}$ ${k.j}`,
                 rozwiazanie: [
                   `$1\\%$ to $${N} : 100 = ${dz(jeden)}$, więc $${p}\\%$ to $${p} \\cdot ${dz(jeden)} = ${dz(x)}$.`,
                   wzrost ? `Liczba wzrosła: $${N} + ${dz(x)} = ${dz(w)}$.` : `Liczba zmalała: $${N} - ${dz(x)} = ${dz(w)}$.`,
@@ -933,8 +1106,9 @@ export default {
       sciaga: [
         {
           nazwa: "Obniżka i podwyżka",
-          slownie: "Po obniżce o $p\\%$ cena to $(100-p)\\%$ dawnej ceny. Po podwyżce o $p\\%$ cena to $(100+p)\\%$ dawnej ceny. Liczymy $1\\%$ i mnożymy.",
+          slownie: "Obniżka to zmniejszenie ceny, a podwyżka to jej zwiększenie. Po obniżce o $p\\%$ cena to $(100-p)\\%$ dawnej ceny. Po podwyżce o $p\\%$ cena to $(100+p)\\%$ dawnej ceny. Liczymy $1\\%$ i mnożymy.",
           tex: "\\text{obniżka}:(100-p)\\%\\qquad\\text{podwyżka}:(100+p)\\%",
+          rysunek: `<svg viewBox="0 0 300 116"><rect class="w" x="20" y="12" width="200" height="24"/><path class="l" d="M20 12h200v24h-200Z"/><text class="t" x="120" y="29" text-anchor="middle">200 zł = 100%</text><rect class="w" x="20" y="46" width="140" height="24"/><path class="l" d="M20 46h140v24h-140Z"/><text class="t" x="90" y="63" text-anchor="middle">140 zł = 70%</text><text class="ta" x="168" y="63" text-anchor="start">−30%</text><rect class="w" x="20" y="80" width="200" height="24"/><path class="l" d="M20 80h200v24h-200Z"/><rect class="w2" x="220" y="80" width="20" height="24"/><path class="l" d="M220 80h20v24h-20Z"/><text class="t" x="120" y="97" text-anchor="middle">220 zł = 110%</text><path class="p" d="M220 6V110"/><text class="ta" x="246" y="97" text-anchor="start">+10%</text></svg>`,
           przyklad: "Kurtka kosztowała $200$ zł. Po obniżce o $30\\%$ to $70\\%$ ceny: $1\\%$ to $2$ zł, więc $70\\cdot 2=140$ zł. Po podwyżce o $10\\%$ byłoby $110\\%$, czyli $220$ zł.",
         },
         {
@@ -946,8 +1120,22 @@ export default {
         {
           nazwa: "Dwie zmiany z rzędu",
           slownie: "Druga zmiana dotyczy nowej ceny, a nie pierwotnej. Liczymy pierwszą zmianę, a potem drugą od wyniku. Procentów nie dodajemy.",
+          rysunek: `<svg viewBox="0 0 300 122"><rect class="w" x="20" y="10" width="200" height="24"/><path class="l" d="M20 10h200v24h-200Z"/><text class="t" x="120" y="27" text-anchor="middle">200 zł</text><rect class="w" x="20" y="44" width="180" height="24"/><path class="l" d="M20 44h180v24h-180Z"/><text class="t" x="110" y="61" text-anchor="middle">180 zł (−10%)</text><rect class="w" x="20" y="78" width="198" height="24"/><path class="l" d="M20 78h198v24h-198Z"/><text class="t" x="119" y="95" text-anchor="middle">198 zł (+10%)</text><path class="p" d="M220 4V104"/><text class="tm" x="228" y="95" text-anchor="start">brakuje 2 zł</text><text class="tm" x="150" y="118" text-anchor="middle">druga zmiana liczy się od 180 zł</text></svg>`,
           przyklad: "Cena $200$ zł spadła o $10\\%$, czyli do $180$ zł. Potem wzrosła o $10\\%$ z $180$ zł, czyli o $18$ zł, do $198$ zł. Nie wróciła do $200$ zł.",
           uwaga: "Obniżka o $10\\%$ i podwyżka o $10\\%$ nie znoszą się, bo liczymy je od różnych cen.",
+        },
+        {
+          nazwa: "Cena z VAT",
+          slownie: "VAT to podatek, który sklep dolicza do ceny. Cena bez podatku to cena netto, a cena z podatkiem to cena brutto. Przy VAT równym $23\\%$ cena brutto to $123\\%$ ceny netto.",
+          tex: "\\text{brutto}=123\\%\\cdot\\text{netto}",
+          przyklad: "Cena netto to $200$ zł. $1\\%$ to $2$ zł, więc $23\\%$ to $46$ zł, a cena brutto to $200+46=246$ zł. Odwrotnie: cena brutto $123$ zł to $123\\%$, więc $1\\%$ to $1$ zł, a cena netto to $100$ zł.",
+          uwaga: "Nie odejmuj $23\\%$ od ceny brutto, żeby dostać cenę netto. Podziel cenę brutto przez $123$ i pomnóż przez $100$.",
+        },
+        {
+          nazwa: "Która oferta jest lepsza",
+          slownie: "Aby porównać dwie oferty, policz w każdej z nich, ile naprawdę zapłacisz za tę samą liczbę sztuk. Dopiero potem porównuj wyniki.",
+          przyklad: "Koszulka kosztuje $30$ zł, a chcemy kupić $3$ koszulki. Oferta A: zniżka $20\\%$ na każdą, czyli $3\\cdot 24=72$ zł. Oferta B: $3$ koszulki w cenie $2$, czyli płacimy za $2$ koszulki: $2\\cdot 30=60$ zł. Oferta B jest tańsza.",
+          uwaga: "Hasło „$3$ w cenie $2$” oznacza, że jedna z trzech sztuk jest za darmo. To zniżka o jedną trzecią, czyli prawie $33\\%$.",
         },
         {
           nazwa: "Punkty procentowe",
@@ -966,26 +1154,26 @@ export default {
       ],
       zadania: [
         {
-          nr: "36",
+          nr: "48",
           tresc: "Rower kosztował $600$ zł. Cenę obniżono o $20\\%$. Ile kosztuje rower po obniżce? **Wybierz właściwą odpowiedź.**",
           opcje: ["$580$ zł", "$480$ zł", "$720$ zł", "$120$ zł"],
           poprawna: 1,
         },
         {
-          nr: "37",
+          nr: "49",
           tresc: "Po obniżce o $30\\%$ buty kosztują $140$ zł. Ile kosztowały przed obniżką? **Wybierz właściwą odpowiedź.**",
           opcje: ["$98$ zł", "$170$ zł", "$182$ zł", "$200$ zł"],
           poprawna: 3,
         },
         {
-          nr: "38",
+          nr: "50",
           tresc: "Cena kurtki wynosiła $200$ zł. Najpierw obniżono ją o $10\\%$, a potem nową cenę podwyższono o $10\\%$. Jaka jest cena kurtki po obu zmianach? **Wybierz właściwą odpowiedź.**",
           opcje: ["$180$ zł", "$200$ zł", "$198$ zł", "$220$ zł"],
           poprawna: 2,
         },
         {
-          nr: "39",
-          tresc: "Frekwencja na zebraniach rodziców wzrosła z $60\\%$ do $75\\%$. **Dla każdego zdania wybierz P, jeśli jest prawdziwe, albo F, jeśli jest fałszywe.**",
+          nr: "51",
+          tresc: "Frekwencja, czyli procent rodziców, którzy przyszli na zebranie, wzrosła z $60\\%$ do $75\\%$. **Dla każdego zdania wybierz P, jeśli jest prawdziwe, albo F, jeśli jest fałszywe.**",
           czesci: [
             { tekst: "Frekwencja wzrosła o $15$ punktów procentowych.", litery: "PF", poprawna: 0 },
             { tekst: "Frekwencja wzrosła o $15\\%$.", litery: "PF", poprawna: 1 },
@@ -993,30 +1181,54 @@ export default {
           ],
         },
         {
-          nr: "40",
+          nr: "52",
           tresc: "Cena towaru wynosiła $80$ zł. Obniżono ją o $25\\%$, a po tygodniu nową cenę obniżono jeszcze o $20\\%$. Ile kosztuje towar po dwóch obniżkach? **Wybierz właściwą odpowiedź.**",
           opcje: ["$48$ zł", "$44$ zł", "$36$ zł", "$55$ zł"],
           poprawna: 0,
         },
         {
-          nr: "41",
+          nr: "53",
           tresc: "Bluzka kosztowała $50$ zł. Najpierw podrożała o $20\\%$, a potem jej nową cenę obniżono o $10\\%$. Ile kosztuje bluzka po obu zmianach? **Wybierz właściwą odpowiedź.**",
           opcje: ["$55$ zł", "$60$ zł", "$45$ zł", "$54$ zł"],
+          poprawna: 3,
+        },
+        {
+          nr: "54",
+          tresc: "Bluza kosztowała $120$ zł, a po obniżce kosztuje $90$ zł. O ile procent obniżono cenę bluzy? **Wybierz właściwą odpowiedź.**",
+          opcje: ["$25\\%$", "$30\\%$", "$75\\%$", "$33\\%$"],
+          poprawna: 0,
+        },
+        {
+          nr: "55",
+          tresc: "Cena butów z VAT wynosi $246$ zł. VAT wynosi $23\\%$ ceny bez podatku. Ile wynosi cena netto tych butów? **Wybierz właściwą odpowiedź.**",
+          opcje: ["$223$ zł", "$200$ zł", "$189{,}42$ zł", "$56{,}58$ zł"],
+          poprawna: 1,
+        },
+        {
+          nr: "56",
+          tresc: "Cena netto telewizora wynosi $2000$ zł. Do tej ceny doliczono VAT w wysokości $23\\%$. Ile wynosi cena brutto telewizora? **Wybierz właściwą odpowiedź.**",
+          opcje: ["$460$ zł", "$1540$ zł", "$2023$ zł", "$2460$ zł"],
           poprawna: 3,
         },
       ],
       otwarte: [
         {
-          nr: "42",
+          nr: "57",
           punkty: 2,
           tresc: "Rower kosztował $800$ zł. W sezonie obniżono jego cenę o $15\\%$, a w ostatnim dniu sprzedaży obniżono nową cenę jeszcze o $10\\%$. Ile kosztował rower w ostatnim dniu sprzedaży? **Zapisz obliczenia.**",
           rozwiazanie: "Po pierwszej obniżce cena to $100\\%-15\\%=85\\%$ z $800$ zł. $1\\%$ to $8$ zł, więc $85\\cdot 8=680$ zł.\n\nDruga obniżka dotyczy nowej ceny $680$ zł. Cena to $100\\%-10\\%=90\\%$ z $680$ zł. $1\\%$ to $6{,}8$ zł, więc $90\\cdot 6{,}8=612$ zł.\n\nOdpowiedź: W ostatnim dniu rower kosztował $612$ zł.",
         },
         {
-          nr: "43",
+          nr: "58",
           punkty: 3,
-          tresc: "W klasie 7a jest $25$ uczniów, a w klasie 7b jest $20$ uczniów. Wczoraj do szkoły przyszło $80\\%$ uczniów klasy 7a i $90\\%$ uczniów klasy 7b. Ilu uczniów było obecnych w każdej klasie? O ile punktów procentowych frekwencja w 7b była wyższa niż w 7a? Ilu uczniów łącznie było nieobecnych? **Zapisz obliczenia.**",
+          tresc: "W klasie 7a jest $25$ uczniów, a w klasie 7b jest $20$ uczniów. Wczoraj do szkoły przyszło $80\\%$ uczniów klasy 7a i $90\\%$ uczniów klasy 7b. Ilu uczniów było obecnych w każdej klasie? O ile punktów procentowych frekwencja (procent obecnych uczniów) w 7b była wyższa niż w 7a? Ilu uczniów łącznie było nieobecnych? **Zapisz obliczenia.**",
           rozwiazanie: "W 7a: $1\\%$ to $25:100=0{,}25$, więc $80\\%$ to $80\\cdot 0{,}25=20$ uczniów.\n\nW 7b: $1\\%$ to $20:100=0{,}2$, więc $90\\%$ to $90\\cdot 0{,}2=18$ uczniów.\n\nRóżnica frekwencji: $90\\%-80\\%=10$ punktów procentowych.\n\nNieobecni: w 7a $25-20=5$ uczniów, w 7b $20-18=2$ uczniów, razem $5+2=7$.\n\nOdpowiedź: Obecnych było $20$ uczniów w 7a i $18$ w 7b. Frekwencja w 7b była wyższa o $10$ punktów procentowych. Nieobecnych było łącznie $7$ uczniów.",
+        },
+        {
+          nr: "59",
+          punkty: 3,
+          tresc: "Bluza kosztuje $100$ zł w sklepie A i w sklepie B. W sklepie A cenę obniżono o $20\\%$, a potem nową cenę obniżono jeszcze o $10\\%$. W sklepie B cenę obniżono od razu o $30\\%$. Ile kosztuje bluza w każdym sklepie? W którym sklepie bluza jest tańsza i o ile złotych? **Zapisz obliczenia.**",
+          rozwiazanie: "Sklep A, pierwsza obniżka: $100\\%-20\\%=80\\%$ ze $100$ zł to $80$ zł.\n\nSklep A, druga obniżka dotyczy nowej ceny $80$ zł: $90\\%$ z $80$ zł to $72$ zł.\n\nSklep B: $100\\%-30\\%=70\\%$ ze $100$ zł to $70$ zł.\n\nBluza jest tańsza w sklepie B, bo $72-70=2$ zł.\n\nOdpowiedź: W sklepie A bluza kosztuje $72$ zł, w sklepie B $70$ zł. Taniej jest w sklepie B, o $2$ zł.",
         },
       ],
       generatory: [
@@ -1028,17 +1240,18 @@ export default {
             const co = r.pick(RZECZY);
             const tryb = r.int(0, 3);
             return probuj(() => {
-              const x = r.pick([40, 50, 60, 80, 100, 120, 150, 200, 240, 250, 300, 400, 500, 600]);
-              const p = r.pick([5, 10, 15, 20, 25, 30, 40, 50]);
+              const x = r.pick(co.x);
+              const podwyzka = tryb === 1 || tryb === 3;
+              const p = r.pick([5, 10, 15, 20, 25, 30, 40, 50].filter((v) => v <= (podwyzka ? 25 : 50)));
               const jeden = q(x, 100);
               if (tryb <= 1) {
                 const f = tryb === 0 ? 100 - p : 100 + p;
                 const w = jeden.mul(f);
-                if (!ladna(w)) return null;
+                if (!w.calkowita) return null;
                 return {
                   tresc: tryb === 0
-                    ? `Cena ${co} wynosi $${x}$ zł. Sklep obniżył ją o $${p}\\%$. Ile złotych wynosi nowa cena?`
-                    : `Cena ${co} wynosiła $${x}$ zł. Sklep podniósł ją o $${p}\\%$. Ile złotych wynosi nowa cena?`,
+                    ? `Cena ${co.n} wynosi $${x}$ zł. Sklep obniżył ją o $${p}\\%$. Ile złotych wynosi nowa cena?`
+                    : `Cena ${co.n} wynosiła $${x}$ zł. Sklep podniósł ją o $${p}\\%$. Ile złotych wynosi nowa cena?`,
                   pola: [pole("w", "Cena $=$")],
                   odpowiedz: { w },
                   wynik: `$${dz(w)}$ zł`,
@@ -1054,8 +1267,8 @@ export default {
               if (!y.calkowita) return null;
               return {
                 tresc: tryb === 2
-                  ? `Po obniżce o $${p}\\%$ cena ${co} wynosi $${y.n}$ zł. Ile złotych wynosiła cena przed obniżką?`
-                  : `Po podwyżce o $${p}\\%$ cena ${co} wynosi $${y.n}$ zł. Ile złotych wynosiła cena przed podwyżką?`,
+                  ? `Po obniżce o $${p}\\%$ cena ${co.n} wynosi $${y.n}$ zł. Ile złotych wynosiła cena przed obniżką?`
+                  : `Po podwyżce o $${p}\\%$ cena ${co.n} wynosi $${y.n}$ zł. Ile złotych wynosiła cena przed podwyżką?`,
                 pola: [pole("x", "Cena przed zmianą $=$")],
                 odpowiedz: { x: q(x) },
                 wynik: `$${x}$ zł`,
@@ -1075,21 +1288,21 @@ export default {
           generuj(r) {
             const co = r.pick(RZECZY);
             return probuj(() => {
-              const x = r.pick([100, 200, 250, 300, 400, 500, 600, 800, 1000]);
+              const x = r.pick(co.x);
               const z1 = r.chance();
               const z2 = r.chance();
-              const p1 = r.pick([10, 20, 25, 30, 40, 50]);
-              const p2 = r.pick([10, 20, 25, 30, 40, 50]);
+              const p1 = r.pick([10, 20, 25, 30, 40, 50].filter((v) => z1 || v <= 25));
+              const p2 = r.pick([10, 20, 25, 30, 40, 50].filter((v) => z2 || v <= 25));
               const f1 = z1 ? 100 - p1 : 100 + p1;
               const f2 = z2 ? 100 - p2 : 100 + p2;
               const u1 = q(x, 100);
               const y1 = u1.mul(f1);
               const u2 = y1.div(100);
               const y2 = u2.mul(f2);
-              if (!ladna(y1, [1, 2]) || !ladna(y2, [1, 2])) return null;
+              if (!y1.calkowita || !y2.calkowita) return null;
               const v = (z) => (z ? "obniżono" : "podniesiono");
               return {
-                tresc: `Cena ${co} wynosiła $${x}$ zł. Najpierw cenę ${v(z1)} o $${p1}\\%$, a potem nową cenę ${v(z2)} o $${p2}\\%$. Ile złotych wynosi cena po obu zmianach?`,
+                tresc: `Cena ${co.n} wynosiła $${x}$ zł. Najpierw cenę ${v(z1)} o $${p1}\\%$, a potem nową cenę ${v(z2)} o $${p2}\\%$. Ile złotych wynosi cena po obu zmianach?`,
                 pola: [pole("w", "Cena $=$")],
                 odpowiedz: { w: y2 },
                 wynik: `$${dz(y2)}$ zł`,
@@ -1099,6 +1312,44 @@ export default {
                 ],
               };
             });
+          },
+        },
+        {
+          id: "cena-z-vat",
+          nazwa: "Cena z VAT",
+          opis: "Do ceny netto dolicz VAT w wysokości 23% albo z ceny brutto oblicz cenę netto.",
+          generuj(r) {
+            const co = r.pick([
+              { g: "telefonu", x: [1000, 1500, 2000, 2500] },
+              { g: "roweru", x: [1000, 1500, 2000] },
+              { g: "butów", x: [200, 300, 400] },
+              { g: "plecaka", x: [100, 200, 300] },
+            ]);
+            const x = r.pick(co.x);
+            const vat = q(x * 23, 100);
+            const y = q(x).add(vat);
+            if (r.chance()) {
+              return {
+                tresc: `Cena netto ${co.g} wynosi $${x}$ zł. Do ceny netto doliczono VAT w wysokości $23\\%$. Ile złotych wynosi cena brutto ${co.g}?`,
+                pola: [pole("w", "Cena brutto $=$")],
+                odpowiedz: { w: y },
+                wynik: `$${y.n}$ zł`,
+                rozwiazanie: [
+                  `$1\\%$ ceny netto to $${x} : 100 = ${x / 100}$ zł, więc VAT ($23\\%$) to $23 \\cdot ${x / 100} = ${vat.n}$ zł.`,
+                  `Cena brutto to cena netto plus VAT: $${x} + ${vat.n} = ${y.n}$ zł.`,
+                ],
+              };
+            }
+            return {
+              tresc: `Cena brutto ${co.g} (z VAT w wysokości $23\\%$) wynosi $${y.n}$ zł. Ile złotych wynosi cena netto ${co.g}?`,
+              pola: [pole("x", "Cena netto $=$")],
+              odpowiedz: { x: q(x) },
+              wynik: `$${x}$ zł`,
+              rozwiazanie: [
+                `Cena brutto to $100\\% + 23\\% = 123\\%$ ceny netto, czyli $${y.n}$ zł.`,
+                `$1\\%$ ceny netto to $${y.n} : 123 = ${x / 100}$ zł, więc cena netto ($100\\%$) to $100 \\cdot ${x / 100} = ${x}$ zł.`,
+              ],
+            };
           },
         },
       ],
